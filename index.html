@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NANDA NUTRITIONS - Gate Entry, GR & DC Portal</title>
+  <style>
+    :root {
+      --navy: #0b3c5d;
+      --navy-dark: #07273d;
+      --saffron: #ff9933;
+      --green: #138808;
+      --bg: #f3f6f9;
+      --card: #ffffff;
+      --text: #1c2833;
+      --muted: #5d6d7e;
+      --border: #d5dce4;
+      --accent: #1d6fa5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .tricolor {
+      height: 5px;
+      background: linear-gradient(90deg, var(--saffron) 0 33.3%, #ffffff 33.3% 66.6%, var(--green) 66.6% 100%);
+    }
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 3px solid var(--saffron);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo-box {
+      width: 48px; height: 48px; border-radius: 6px;
+      background: #fff; color: var(--navy);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px; overflow: hidden;
+    }
+    .logo-box img { width: 100%; height: 100%; object-fit: contain; }
+    .brand h1 { margin: 0; font-size: 19px; letter-spacing: 0.4px; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: #d6e4f0; }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .badge {
+      font-size: 11px; padding: 5px 9px; border-radius: 999px;
+      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28);
+    }
+    .user-badge {
+      background: rgba(255,153,51,0.22);
+      border-color: var(--saffron);
+      font-weight: 600;
+    }
+    button, .btn {
+      border: 1px solid transparent; border-radius: 5px; padding: 8px 12px;
+      font-size: 13px; font-weight: 600; cursor: pointer; background: var(--accent); color: #fff;
+    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button.secondary { background: #eef3f7; color: var(--navy); border-color: var(--border); }
+    button.success { background: var(--green); color: #fff; }
+    button.danger { background: #b03a2e; color: #fff; }
+    button.sm { padding: 4px 8px; font-size: 12px; }
+    nav {
+      background: var(--navy-dark);
+      padding: 0 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .tab-btn {
+      background: transparent; color: #d6e4f0; border-radius: 0;
+      padding: 11px 14px; border-bottom: 3px solid transparent;
+    }
+    .tab-btn.active { color: #fff; border-bottom-color: var(--saffron); background: rgba(255,255,255,0.08); }
+    .admin-only { display: none; }
+    main { max-width: 1260px; margin: 18px auto; padding: 0 14px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px; margin-bottom: 16px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 6px; padding: 14px;
+    }
+    .card .label { font-size: 12px; color: var(--muted); }
+    .card .val { font-size: 24px; font-weight: 700; color: var(--navy); margin-top: 4px; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: var(--navy); }
+    .field input, .field select {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+      border-radius: 4px; font-size: 13px; background: #fff;
+    }
+    .field input[readonly] { background: #eef3f7; color: var(--navy); font-weight: 600; }
+    .hint { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { background: #eef3f7; color: var(--navy); font-weight: 700; }
+    h2 { font-size: 16px; margin: 0 0 12px; color: var(--navy); }
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; align-items: end; }
+    .toast {
+      position: fixed; right: 16px; bottom: 16px; z-index: 100;
+      background: var(--navy); color: #fff; padding: 10px 14px; border-radius: 6px;
+      font-size: 13px; display: none; box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+    }
+    .toast.show { display: block; }
+    .slip-overlay, .login-overlay {
+      position: fixed; inset: 0; background: rgba(7,39,61,0.92);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 80;
+    }
+    .slip-overlay { background: rgba(0,0,0,0.55); z-index: 60; }
+    .slip-overlay.open, .login-overlay.open { display: flex; }
+    .login-box {
+      background: #fff; width: 100%; max-width: 400px; border-radius: 8px;
+      overflow: hidden; border: 2px solid var(--saffron);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+    }
+    .login-head {
+      background: var(--navy); color: #fff; padding: 18px; text-align: center;
+    }
+    .login-head h2 { color: #fff; margin: 0; font-size: 19px; }
+    .login-head p { margin: 4px 0 0; font-size: 12px; color: #d6e4f0; }
+    .login-body { padding: 18px; display: grid; gap: 12px; }
+    .login-note {
+      background: #eef3f7; border: 1px solid var(--border); border-radius: 5px;
+      padding: 8px 10px; font-size: 11.5px; color: var(--navy); line-height: 1.5;
+    }
+    .login-err { color: #b03a2e; font-size: 12px; font-weight: 600; display: none; }
+    .slip-box {
+      background: #fff; width: 100%; max-width: 740px; border-radius: 6px;
+      padding: 18px; border: 2px solid var(--navy); max-height: 92vh; overflow-y: auto;
+    }
+    .slip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13px; margin: 10px 0; }
+    .slip-signs { display: flex; justify-content: space-between; margin-top: 26px; font-size: 12px; }
+    .slip-signs div { border-top: 1px solid #333; padding-top: 4px; width: 30%; text-align: center; }
+    @media print {
+      @page { size: A4 landscape; margin: 10mm; }
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      body > *:not(#slipModal) { display: none !important; }
+      #slipModal {
+        position: static !important;
+        display: block !important;
+        background: #fff !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      .slip-box, #printArea {
+        position: static !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: none !important;
+        overflow: visible !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+      }
+      #printArea table { width: 100% !important; border-collapse: collapse !important; font-size: 11px !important; }
+      #printArea th, #printArea td { white-space: normal !important; word-break: break-word !important; padding: 5px 6px !important; }
+      #printArea tr { break-inside: avoid; page-break-inside: avoid; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Login Overlay -->
+  <div class="login-overlay open" id="loginOverlay">
+    <div class="login-box">
+      <div class="tricolor"></div>
+      <div class="login-head">
+        <h2>NANDA NUTRITIONS</h2>
+        <p>Gate Entry, GR &amp; DC Portal — Login</p>
+      </div>
+      <form class="login-body" id="loginForm">
+        <div class="field">
+          <label>Username</label>
+          <input type="text" id="loginUser" placeholder="Enter username" required autocomplete="username" />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="loginPass" placeholder="Enter password" required autocomplete="current-password" />
+        </div>
+        <div class="login-err" id="loginErr">తప్పు Username లేదా Password (లేదా account inactive). <button type="button" class="secondary sm" style="margin-left:6px;" onclick="resetDefaultUsers()">Reset Default Admin</button></div>
+        <button type="submit" class="success" style="width:100%;">Login</button>
+        <div class="login-note">
+          <strong>Default Master Admin:</strong> <code>admin</code> / <code>admin123</code><br/>
+          <strong>Operators:</strong> పైన <strong>Admin Login</strong> బటన్ ద్వారా Admin Password + Operator Username/Password తో లాగిన్ అవ్వాలి.
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="tricolor"></div>
+  <header>
+    <div class="brand">
+      <div class="logo-box" id="logoBox">NN</div>
+      <div>
+        <h1>NANDA NUTRITIONS</h1>
+        <p>Vehicle Gate Entry, Goods Receipt (GR) &amp; Delivery Challan (DC) Portal</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="badge user-badge" id="userBadge">Not Logged In</span>
+      <span class="badge" id="syncBadge">Local Mode</span>
+      <label class="btn secondary admin-only" id="logoUploadLabel" style="margin:0;">
+        Upload Logo <input type="file" id="logoInput" accept="image/*" hidden />
+      </label>
+      <button class="secondary" onclick="syncFromCloud(true)">Sync Sheet</button>
+      <button class="success admin-only" onclick="exportExcelCSV(state.entries, 'nanda_all_entries.csv')">Export Excel (CSV)</button>
+      <button class="secondary" style="background:#ff9933;color:#07273d;border-color:#ff9933;" onclick="openAdminLoginModal()">Admin Login</button>
+      <button class="danger" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <nav>
+    <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+    <button class="tab-btn" data-tab="inward">Inward Entry (GR)</button>
+    <button class="tab-btn" data-tab="outward">Outward Entry (DC)</button>
+    <button class="tab-btn" data-tab="reports">Records &amp; Reports</button>
+    <button class="tab-btn admin-only" data-tab="master">Master Data</button>
+    <button class="tab-btn admin-only" data-tab="manage">Edit / Delete Records</button>
+    <button class="tab-btn admin-only" data-tab="users">Users (Admin)</button>
+  </nav>
+
+  <main>
+    <!-- Dashboard (Clean view: Entry + Slip only, no Edit/Delete) -->
+    <section class="panel active" id="panel-dashboard">
+      <div class="cards" id="kpiCards"></div>
+      <h2>Recent Inward Entries (GR)</h2>
+      <div class="table-wrap" style="margin-bottom:16px;"><table id="recentGrTable"></table></div>
+      <h2>Recent Outward Entries (DC)</h2>
+      <div class="table-wrap"><table id="recentDcTable"></table></div>
+    </section>
+
+    <!-- Entry Form (Shared for GR & DC) -->
+    <section class="panel" id="panel-entry">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <h2 id="entryTitle" style="margin:0;">Inward Entry (GR) — 15 Fields</h2>
+          <span class="badge" id="editModeBadge" style="display:none;background:#fff3cd;color:#7d5a00;border-color:#e0b84c;">Editing Record</span>
+        </div>
+        <form id="entryForm" class="form-grid">
+          <input type="hidden" id="entryType" value="INWARD" />
+          <input type="hidden" id="editRecordId" value="" />
+          <div class="field"><label>1. Date *</label><input type="date" id="date" required /></div>
+          <div class="field">
+            <label>2. Account / Branch (Master Only) *</label>
+            <select id="account" required></select>
+            <div class="hint">Master Data లో యాడ్ చేసిన బ్రాంచీ/అకౌంట్‌లే ఇక్కడ వస్తాయి</div>
+          </div>
+          <div class="field"><label>2b. Vehicle No *</label><input type="text" id="vehicleNo" placeholder="e.g., TS09UB1234" required style="text-transform:uppercase;" /></div>
+          <div class="field"><label>3. Driver Name *</label><input type="text" id="driverName" required /></div>
+          <div class="field"><label>4. Mobile No *</label><input type="tel" id="mobileNo" placeholder="98xxxxxxxx" required /></div>
+          <div class="field"><label>5. Invoice No *</label><input type="text" id="invoiceNo" required /></div>
+
+          <!-- Master-only Dropdowns -->
+          <div class="field">
+            <label>6. Party Name (Master Only) *</label>
+            <select id="partyName" required></select>
+            <div class="hint">Master Data లో యాడ్ చేసినవే ఇక్కడ వస్తాయి</div>
+          </div>
+          <div class="field">
+            <label>7. Material (Master Only) *</label>
+            <select id="material" required></select>
+          </div>
+          <div class="field"><label>8. Bags *</label><input type="number" id="bags" min="1" step="1" required oninput="calcWeight()" /></div>
+          <div class="field"><label>9. Bag Weight (kg) *</label><input type="number" id="bagWeight" min="0.1" step="0.1" value="50" required oninput="calcWeight()" /></div>
+          <div class="field"><label>10. Kgs / Tons (Auto/Edit) *</label><input type="text" id="weightSummary" placeholder="0 kg / 0.000 T" required /></div>
+          <div class="field">
+            <label>11. Billing (Master Only) *</label>
+            <select id="billing" required></select>
+          </div>
+          <div class="field">
+            <label>12. Delivered Location (Master Only) *</label>
+            <select id="deliveredLocation" required></select>
+          </div>
+          <div class="field"><label>13. Amount (₹) *</label><input type="number" id="amount" min="0.01" step="0.01" required /></div>
+          <div class="field"><label>14. Remarks *</label><input type="text" id="remarks" required /></div>
+          <div class="field">
+            <label>15. Entry By / Operator (Auto Login)</label>
+            <input type="text" id="operatorName" readonly required />
+            <div class="hint">లాగిన్ అయిన వ్యక్తి పేరు ఆటోమేటిక్‌గా సేవ్ అవుతుంది</div>
+          </div>
+
+          <div class="field" style="grid-column: 1 / -1; display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="submit" class="success" id="saveEntryBtn">Save Entry &amp; Open Half-A4 Slip</button>
+            <button type="button" class="secondary" onclick="resetEntryForm(true)">Clear / Cancel Edit</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Records & Reports -->
+    <section class="panel" id="panel-reports">
+      <div class="card" style="margin-bottom:12px;">
+        <h2>Records &amp; Reports</h2>
+        <div class="filters">
+          <div class="field"><label>Type</label>
+            <select id="fltType">
+              <option value="ALL">All (GR &amp; DC)</option>
+              <option value="INWARD">Inward (GR)</option>
+              <option value="OUTWARD">Outward (DC)</option>
+            </select>
+          </div>
+          <div class="field"><label>From Date</label><input type="date" id="fltFromDate" /></div>
+          <div class="field"><label>To Date</label><input type="date" id="fltToDate" /></div>
+          <div class="field"><label>Party Name (List)</label>
+            <select id="fltParty">
+              <option value="">-- All Parties --</option>
+            </select>
+          </div>
+          <div class="field"><label>Material (List)</label>
+            <select id="fltMaterial">
+              <option value="">-- All Materials --</option>
+            </select>
+          </div>
+          <div class="field"><label>Billing (List)</label>
+            <select id="fltBilling">
+              <option value="">-- All Billings --</option>
+            </select>
+          </div>
+          <div class="field"><label>Search</label><input type="text" id="fltSearch" placeholder="Driver / Material / Entry By" /></div>
+          <button class="secondary" onclick="getReportData()">Get Data</button>
+          <button class="secondary" onclick="clearFilters()">Clear</button>
+          <button class="success" onclick="exportFilteredExcelCSV()">Download Excel (CSV)</button>
+          <button onclick="downloadReportPDF()">Download PDF</button>
+        </div>
+      </div>
+      <div class="cards" id="materialSummaryCards" style="margin-bottom:12px;"></div>
+      <div class="table-wrap"><table id="reportsTable"></table></div>
+    </section>
+
+    <!-- Master Data (Admin Only) -->
+    <section class="panel" id="panel-master">
+      <div class="card" style="margin-bottom:14px;">
+        <h2>Master Data Management (Admin Only)</h2>
+        <div class="form-grid">
+          <input type="hidden" id="masterEditType" value="" />
+          <input type="hidden" id="masterEditIdx" value="" />
+          <div class="field">
+            <label>Category</label>
+            <select id="masterType">
+              <option value="accounts">Account / Branch</option>
+              <option value="parties">Party Name</option>
+              <option value="materials">Material</option>
+              <option value="billings">Billing</option>
+              <option value="locations">Delivered Location</option>
+            </select>
+          </div>
+          <div class="field"><label>Name</label><input type="text" id="masterName" placeholder="Enter exact name" /></div>
+          <div class="field"><label>Notes / GST / Phone / Address</label><input type="text" id="masterMeta" /></div>
+          <div class="field" style="align-self:end; display:flex; gap:8px;">
+            <button type="button" id="saveMasterBtn" onclick="saveMasterItem()">Add Item</button>
+            <button type="button" class="secondary" onclick="resetMasterForm()">Cancel</button>
+          </div>
+        </div>
+      </div>
+      <div class="table-wrap"><table id="masterTable"></table></div>
+    </section>
+
+    <!-- Separate Edit / Delete Records Tab (Admin Only) -->
+    <section class="panel" id="panel-manage">
+      <div class="card" style="margin-bottom:12px;">
+        <h2>Edit / Delete Records (Master Admin Only)</h2>
+        <div class="filters">
+          <div class="field"><label>Type</label>
+            <select id="mngType" onchange="renderManageTable()">
+              <option value="ALL">All (GR &amp; DC)</option>
+              <option value="INWARD">Inward (GR)</option>
+              <option value="OUTWARD">Outward (DC)</option>
+            </select>
+          </div>
+          <div class="field"><label>Date</label><input type="date" id="mngDate" onchange="renderManageTable()" /></div>
+          <div class="field"><label>Party Name (List)</label>
+            <select id="mngParty" onchange="renderManageTable()">
+              <option value="">-- All Parties --</option>
+            </select>
+          </div>
+          <div class="field"><label>Search</label><input type="text" id="mngSearch" placeholder="Doc No / Driver / Entry By" oninput="renderManageTable()" /></div>
+          <button class="secondary" onclick="clearManageFilters()">Clear</button>
+        </div>
+        <div class="hint">ఏదైనా ఎంట్రీలో తప్పు జరిగితే Master Admin మాత్రమే ఇక్కడి నుంచి Edit లేదా Delete చేయగలరు.</div>
+      </div>
+      <div class="table-wrap"><table id="manageTable"></table></div>
+    </section>
+
+    <!-- User Management Tab (Master Admin Only) -->
+    <section class="panel" id="panel-users">
+      <div class="card" style="margin-bottom:14px;">
+        <h2>Backup &amp; Restore Data (Admin Only)</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+          <button type="button" class="success" onclick="downloadBackupJSON()">Download Backup (JSON)</button>
+          <label class="btn secondary" style="margin:0;">
+            Restore Backup (JSON) <input type="file" id="restoreBackupInput" accept="application/json,.json" hidden onchange="restoreBackupJSON(event)" />
+          </label>
+          <span class="hint" style="margin:0;">Entries, Master Data, Users, Admin Password &amp; Logo అన్నీ సేవ్/రిస్టోర్ అవుతాయి.</span>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:14px;">
+        <h2>Admin Login Password (Operator Authorization)</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label>Admin Login Password for Operators</label>
+            <input type="text" id="adminAuthPassSetting" placeholder="Set Admin Login Password" />
+            <div class="hint">ఆపరేటర్లు లాగిన్ అవ్వడానికి ఈ పాస్‌వర్డ్ తప్పనిసరిగా ఎంటర్ చేయాలి.</div>
+          </div>
+          <div class="field" style="align-self:end;">
+            <button type="button" class="success" onclick="saveAdminAuthPassword()">Save Admin Login Password</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:14px;">
+        <h2>User &amp; Supervisor Management (Master Admin Only)</h2>
+        <div class="form-grid">
+          <input type="hidden" id="userEditIdx" value="" />
+          <div class="field"><label>Person Full Name</label><input type="text" id="uName" placeholder="e.g., Ramesh Kumar" /></div>
+          <div class="field"><label>Username</label><input type="text" id="uUsername" placeholder="e.g., ramesh" /></div>
+          <div class="field"><label>Password</label><input type="text" id="uPassword" placeholder="Enter password" /></div>
+          <div class="field">
+            <label>Role</label>
+            <select id="uRole">
+              <option value="OPERATOR">Entry Operator / Supervisor</option>
+              <option value="ADMIN">Master Admin</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Status</label>
+            <select id="uActive">
+              <option value="true">Active</option>
+              <option value="false">Inactive (Blocked)</option>
+            </select>
+          </div>
+          <div class="field" style="align-self:end; display:flex; gap:8px;">
+            <button type="button" id="saveUserBtn" onclick="saveUser()">Add User</button>
+            <button type="button" class="secondary" onclick="resetUserForm()">Cancel</button>
+          </div>
+        </div>
+      </div>
+      <div class="table-wrap"><table id="usersTable"></table></div>
+    </section>
+  </main>
+
+  <!-- Operator / User Login via Admin Password Modal -->
+  <div class="login-overlay" id="adminAuthModal" style="z-index:90;">
+    <div class="login-box">
+      <div class="tricolor"></div>
+      <div class="login-head">
+        <h2>ADMIN LOGIN (OPERATOR ACCESS)</h2>
+        <p>Admin Login Password ఉంటేనే Operator లాగిన్ అవుతారు</p>
+      </div>
+      <form class="login-body" id="adminAuthForm">
+        <div class="field">
+          <label>Admin Login Password (Authorization)</label>
+          <input type="password" id="adminAuthPassInput" placeholder="Enter Admin Login Password" required />
+        </div>
+        <div class="field">
+          <label>Operator Username</label>
+          <input type="text" id="opLoginUser" placeholder="Enter Operator Username" required />
+        </div>
+        <div class="field">
+          <label>Operator Password</label>
+          <input type="password" id="opLoginPass" placeholder="Enter Operator Password" required />
+        </div>
+        <div class="login-err" id="adminAuthErr">Admin Login Password లేదా Operator Credentials తప్పు (లేదా inactive).</div>
+        <div style="display:flex;gap:8px;">
+          <button type="submit" class="success" style="flex:1;">Verify &amp; Login Operator</button>
+          <button type="button" class="secondary" onclick="closeAdminLoginModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal (Slip / PDF Preview) -->
+  <div class="slip-overlay" id="slipModal">
+    <div class="slip-box" id="printArea"></div>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    // Paste your Google Apps Script Web App URL below to sync across all devices
+    const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbxfuGI0sveOV-J2_rD1uOQ7cjrFc_rI2JheSFSPSc9VySKUUHPJIa-QeaU5s_qn4o08/exec';
+
+    const STORAGE_KEY = 'NANDA_PORTAL_STATE_V11';
+    const SESSION_KEY = 'NANDA_PORTAL_SESSION_V11';
+    const defaultMaster = {
+      accounts: [],
+      parties: [],
+      materials: [],
+      billings: [],
+      locations: []
+    };
+    const defaultUsers = [
+      { name: 'Master Admin', username: 'admin', password: 'admin123', role: 'ADMIN', active: true }
+    ];
+    const DEFAULT_ADMIN_AUTH_PASS = 'admin123';
+    const defaultState = {
+      logo: '',
+      entries: [],
+      master: structuredClone(defaultMaster),
+      users: structuredClone(defaultUsers),
+      adminAuthPassword: DEFAULT_ADMIN_AUTH_PASS
+    };
+
+    let state = loadLocal();
+    let currentUser = loadSession();
+    let reportRows = [];
+    let isSubmittingEntry = false;
+    let lastSubmitFingerprint = '';
+    let lastSubmitTime = 0;
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          logo: parsed.logo || '',
+          entries: Array.isArray(parsed.entries) ? parsed.entries : [],
+          master: { ...structuredClone(defaultMaster), ...(parsed.master || {}) },
+          users: Array.isArray(parsed.users) && parsed.users.length ? parsed.users : structuredClone(defaultUsers),
+          adminAuthPassword: parsed.adminAuthPassword || DEFAULT_ADMIN_AUTH_PASS
+        };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function loadSession() {
+      try {
+        const raw = sessionStorage.getItem(SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveSession(user) {
+      currentUser = user;
+      if (user) {
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify(user));
+      } else {
+        sessionStorage.removeItem(SESSION_KEY);
+      }
+    }
+
+    function isAdmin() {
+      return !!(currentUser && String(currentUser.role || '').toUpperCase() === 'ADMIN');
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.add('show');
+      clearTimeout(box._t);
+      box._t = setTimeout(() => box.classList.remove('show'), 2800);
+    }
+
+    function setBadge(text) {
+      document.getElementById('syncBadge').textContent = text;
+    }
+
+    // Login / Logout
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const u = document.getElementById('loginUser').value.trim();
+      const p = document.getElementById('loginPass').value;
+      const found = state.users.find(x =>
+        String(x.username || '').trim().toLowerCase() === u.toLowerCase() &&
+        String(x.password || '') === p &&
+        x.active !== false
+      );
+      const err = document.getElementById('loginErr');
+      if (!found) {
+        err.style.display = 'block';
+        return;
+      }
+      err.style.display = 'none';
+      saveSession({ name: found.name, username: found.username, role: found.role });
+      document.getElementById('loginOverlay').classList.remove('open');
+      document.getElementById('loginPass').value = '';
+      applyRoleUI();
+      switchTab('dashboard');
+      showToast(`Welcome, ${found.name}`);
+    });
+
+
+    function openAdminLoginModal() {
+      document.getElementById('adminAuthErr').style.display = 'none';
+      document.getElementById('adminAuthPassInput').value = '';
+      document.getElementById('opLoginUser').value = '';
+      document.getElementById('opLoginPass').value = '';
+      document.getElementById('adminAuthModal').classList.add('open');
+    }
+
+    function closeAdminLoginModal() {
+      document.getElementById('adminAuthModal').classList.remove('open');
+    }
+
+    document.getElementById('adminAuthForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const adminPass = document.getElementById('adminAuthPassInput').value;
+      const opUser = document.getElementById('opLoginUser').value.trim().toLowerCase();
+      const opPass = document.getElementById('opLoginPass').value;
+      const err = document.getElementById('adminAuthErr');
+
+      if (!state.adminAuthPassword || adminPass !== state.adminAuthPassword) {
+        err.style.display = 'block';
+        return;
+      }
+
+      const foundOp = state.users.find(x =>
+        String(x.role || '').toUpperCase() === 'OPERATOR' &&
+        String(x.username || '').trim().toLowerCase() === opUser &&
+        String(x.password || '') === opPass &&
+        x.active !== false
+      );
+
+      if (!foundOp) {
+        err.style.display = 'block';
+        return;
+      }
+
+      err.style.display = 'none';
+      saveSession({ name: foundOp.name, username: foundOp.username, role: foundOp.role, authByAdmin: true });
+      closeAdminLoginModal();
+      applyRoleUI();
+      switchTab('dashboard');
+      showToast(`Operator logged in: ${foundOp.name}`);
+    });
+
+    function saveAdminAuthPassword() {
+      if (!isAdmin()) return;
+      const val = document.getElementById('adminAuthPassSetting').value.trim();
+      if (!val) return alert('Admin Login Password ఖాళీగా ఉండకూడదు.');
+      state.adminAuthPassword = val;
+      saveLocal();
+      showToast('Admin Login Password updated');
+    }
+
+    function resetDefaultUsers() {
+      state.users = structuredClone(defaultUsers);
+      saveLocal();
+      renderUsersTable();
+      document.getElementById('loginErr').style.display = 'none';
+      showToast('Default admin (admin / admin123) restored');
+    }
+
+    function logout() {
+      saveSession(null);
+      document.getElementById('loginOverlay').classList.add('open');
+      document.getElementById('userBadge').textContent = 'Not Logged In';
+    }
+
+    function applyRoleUI() {
+      if (!currentUser) {
+        document.getElementById('loginOverlay').classList.add('open');
+        return;
+      }
+      document.getElementById('loginOverlay').classList.remove('open');
+      const roleLabel = isAdmin() ? 'MASTER ADMIN' : 'OPERATOR';
+      document.getElementById('userBadge').textContent = `${currentUser.name} (${roleLabel})`;
+
+      const adminVisible = isAdmin();
+      document.querySelectorAll('nav .admin-only').forEach(el => {
+        el.style.display = adminVisible ? 'inline-block' : 'none';
+      });
+      document.querySelectorAll('header .admin-only').forEach(el => {
+        el.style.display = adminVisible ? 'inline-flex' : 'none';
+      });
+      document.getElementById('operatorName').value = currentUser.name;
+    }
+
+    function calcWeight() {
+      const bags = Number(document.getElementById('bags').value || 0);
+      const wt = Number(document.getElementById('bagWeight').value || 0);
+      const totalKg = bags * wt;
+      const tons = (totalKg / 1000).toFixed(3);
+      document.getElementById('weightSummary').value = `${totalKg} kg / ${tons} T`;
+    }
+
+    function switchTab(tab) {
+      if ((tab === 'master' || tab === 'manage' || tab === 'users') && !isAdmin()) {
+        alert('ఈ ట్యాబ్ Master Admin కు మాత్రమే అందుబాటులో ఉంది.');
+        return;
+      }
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      if (tab === 'inward' || tab === 'outward') {
+        const nextType = tab === 'inward' ? 'INWARD' : 'OUTWARD';
+        if (document.getElementById('entryType').value !== nextType) {
+          document.getElementById('editRecordId').value = '';
+          document.getElementById('editModeBadge').style.display = 'none';
+          document.getElementById('saveEntryBtn').textContent = 'Save Entry & Open Half-A4 Slip';
+        }
+        document.getElementById('entryType').value = nextType;
+        document.getElementById('entryTitle').textContent =
+          nextType === 'INWARD' ? 'Inward Entry (GR) — 15 Fields' : 'Outward Entry (DC) — 15 Fields';
+        document.getElementById('panel-entry').classList.add('active');
+        if (currentUser) document.getElementById('operatorName').value = currentUser.name;
+      } else {
+        document.getElementById('panel-' + tab).classList.add('active');
+      }
+      renderAll();
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn =>
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab))
+    );
+
+    document.getElementById('logoInput').addEventListener('change', (e) => {
+      if (!isAdmin()) return;
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.logo = reader.result;
+        saveLocal();
+        renderLogo();
+        showToast('Logo updated');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function renderLogo() {
+      const box = document.getElementById('logoBox');
+      box.innerHTML = state.logo ? `<img src="${state.logo}" alt="Logo" />` : 'NN';
+    }
+
+    function populateDropdown(selectId, items, placeholder, selectedValue = '') {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      const list = Array.isArray(items) ? items : [];
+      const opts = [`<option value="">${placeholder}</option>`];
+      list.forEach(item => {
+        const name = typeof item === 'string' ? item : (item.name || '');
+        if (!name) return;
+        const esc = name.replace(/"/g, '&quot;');
+        opts.push(`<option value="${esc}">${name}</option>`);
+      });
+      sel.innerHTML = opts.join('');
+      if (selectedValue && list.some(x => (typeof x === 'string' ? x : x.name) === selectedValue)) {
+        sel.value = selectedValue;
+      } else {
+        sel.value = '';
+      }
+    }
+
+    function renderMasterDropdowns(preserve = {}) {
+      populateDropdown('account', state.master.accounts, '-- Select Account / Branch (Master) --', preserve.account || document.getElementById('account').value);
+      populateDropdown('partyName', state.master.parties, '-- Select Party (Master) --', preserve.partyName || document.getElementById('partyName').value);
+      populateDropdown('material', state.master.materials, '-- Select Material (Master) --', preserve.material || document.getElementById('material').value);
+      populateDropdown('billing', state.master.billings, '-- Select Billing (Master) --', preserve.billing || document.getElementById('billing').value);
+      populateDropdown('deliveredLocation', state.master.locations, '-- Select Location (Master) --', preserve.deliveredLocation || document.getElementById('deliveredLocation').value);
+      populateDropdown('fltParty', state.master.parties, '-- All Parties --', preserve.fltParty || document.getElementById('fltParty').value);
+      populateDropdown('fltMaterial', state.master.materials, '-- All Materials --', preserve.fltMaterial || document.getElementById('fltMaterial').value);
+      populateDropdown('fltBilling', state.master.billings, '-- All Billings --', preserve.fltBilling || document.getElementById('fltBilling').value);
+      populateDropdown('mngParty', state.master.parties, '-- All Parties --', preserve.mngParty || document.getElementById('mngParty').value);
+    }
+
+    function resetEntryForm(clearTypeEdit = false) {
+      const type = document.getElementById('entryType').value;
+      document.getElementById('entryForm').reset();
+      document.getElementById('entryType').value = type;
+      document.getElementById('date').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('bagWeight').value = 50;
+      if (currentUser) document.getElementById('operatorName').value = currentUser.name;
+      calcWeight();
+      if (clearTypeEdit) {
+        document.getElementById('editRecordId').value = '';
+        document.getElementById('editModeBadge').style.display = 'none';
+        document.getElementById('saveEntryBtn').textContent = 'Save Entry & Open Half-A4 Slip';
+      }
+      renderMasterDropdowns();
+    }
+
+    function nextDocNo(type, existingId = '') {
+      const prefix = type === 'OUTWARD' ? 'DC-' : 'GR-';
+      let maxNum = 0;
+      state.entries.forEach(x => {
+        if (x.type === type && x.id !== existingId) {
+          const m = String(x.docNo || '').match(/(\d+)$/);
+          if (m) maxNum = Math.max(maxNum, Number(m[1]));
+        }
+      });
+      return prefix + String(maxNum + 1).padStart(4, '0');
+    }
+
+    document.getElementById('entryForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser) return logout();
+      if (isSubmittingEntry) return;
+
+      const editId = document.getElementById('editRecordId').value.trim();
+      const type = document.getElementById('entryType').value;
+      const partyName = document.getElementById('partyName').value;
+      const material = document.getElementById('material').value;
+
+      const vehicleNo = document.getElementById('vehicleNo').value.trim().toUpperCase();
+      const accountVal = document.getElementById('account').value.trim();
+      const requiredVals = [
+        document.getElementById('date').value.trim(),
+        accountVal,
+        vehicleNo,
+        document.getElementById('driverName').value.trim(),
+        document.getElementById('mobileNo').value.trim(),
+        document.getElementById('invoiceNo').value.trim(),
+        partyName,
+        material,
+        document.getElementById('bags').value.trim(),
+        document.getElementById('bagWeight').value.trim(),
+        document.getElementById('weightSummary').value.trim(),
+        document.getElementById('billing').value.trim(),
+        document.getElementById('deliveredLocation').value.trim(),
+        document.getElementById('amount').value.trim(),
+        document.getElementById('remarks').value.trim()
+      ];
+      if (requiredVals.some(v => !v) || Number(document.getElementById('bags').value) <= 0 || Number(document.getElementById('amount').value) <= 0) {
+        alert('అన్ని ఫీల్డ్‌లు తప్పనిసరిగా ఎంటర్ చేయాలి (Bags మరియు Amount 0 కంటే ఎక్కువ ఉండాలి).');
+        return;
+      }
+
+      const existing = editId ? state.entries.find(x => x.id === editId) : null;
+      const record = {
+        id: existing ? existing.id : ('NN-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+        type,
+        docNo: existing ? existing.docNo : nextDocNo(type, ''),
+        date: document.getElementById('date').value,
+        account: accountVal,
+        vehicleNo,
+        driverName: document.getElementById('driverName').value.trim(),
+        mobileNo: document.getElementById('mobileNo').value.trim(),
+        invoiceNo: document.getElementById('invoiceNo').value.trim(),
+        partyName,
+        material,
+        bags: Number(document.getElementById('bags').value || 0),
+        bagWeight: Number(document.getElementById('bagWeight').value || 0),
+        weightSummary: document.getElementById('weightSummary').value.trim(),
+        billing: document.getElementById('billing').value,
+        deliveredLocation: document.getElementById('deliveredLocation').value,
+        amount: Number(document.getElementById('amount').value || 0),
+        remarks: document.getElementById('remarks').value.trim(),
+        operatorName: existing ? existing.operatorName : currentUser.name,
+        enteredByUsername: existing ? (existing.enteredByUsername || '') : currentUser.username,
+        updatedBy: existing ? currentUser.name : ''
+      };
+
+      const fingerprint = `${record.type}|${record.date}|${record.account}|${record.vehicleNo}|${record.partyName}|${record.material}|${record.bags}|${record.invoiceNo}|${record.driverName}`;
+      const now = Date.now();
+      if (!existing && fingerprint === lastSubmitFingerprint && (now - lastSubmitTime) < 5000) {
+        showToast('Duplicate click blocked (Double entry prevented)');
+        return;
+      }
+
+      isSubmittingEntry = true;
+      const btn = document.getElementById('saveEntryBtn');
+      btn.disabled = true;
+
+      try {
+        if (existing) {
+          const idx = state.entries.findIndex(x => x.id === existing.id);
+          state.entries[idx] = record;
+          showToast(`Updated ${record.docNo}`);
+        } else {
+          state.entries.unshift(record);
+          lastSubmitFingerprint = fingerprint;
+          lastSubmitTime = now;
+          showToast(`Saved ${record.docNo} by ${record.operatorName}`);
+        }
+
+        saveLocal();
+        resetEntryForm(true);
+        renderAll();
+        openSlip(record);
+
+        if (CLOUD_API_URL) {
+          try {
+            await fetch(CLOUD_API_URL, {
+              method: 'POST',
+              mode: 'no-cors',
+              body: JSON.stringify({
+                action: existing ? 'updateEntry' : 'addEntry',
+                entry: record
+              })
+            });
+            setBadge('Synced to Sheet');
+          } catch {
+            setBadge('Saved Locally');
+          }
+        }
+      } finally {
+        isSubmittingEntry = false;
+        btn.disabled = false;
+      }
+    });
+
+    function editEntry(id) {
+      if (!isAdmin()) return alert('Master Admin మాత్రమే Edit చేయగలరు.');
+      const r = state.entries.find(x => x.id === id);
+      if (!r) return;
+      switchTab(r.type === 'OUTWARD' ? 'outward' : 'inward');
+      document.getElementById('editRecordId').value = r.id;
+      document.getElementById('editModeBadge').style.display = 'inline-block';
+      document.getElementById('saveEntryBtn').textContent = `Update ${r.docNo} & Open Slip`;
+
+      document.getElementById('date').value = r.date || '';
+      document.getElementById('vehicleNo').value = r.vehicleNo || '';
+      document.getElementById('driverName').value = r.driverName || '';
+      document.getElementById('mobileNo').value = r.mobileNo || '';
+      document.getElementById('invoiceNo').value = r.invoiceNo || '';
+      document.getElementById('bags').value = r.bags ?? 0;
+      document.getElementById('bagWeight').value = r.bagWeight ?? 50;
+      document.getElementById('weightSummary').value = r.weightSummary || '';
+      document.getElementById('amount').value = r.amount ?? 0;
+      document.getElementById('remarks').value = r.remarks || '';
+      document.getElementById('operatorName').value = r.operatorName || currentUser.name;
+
+      renderMasterDropdowns({
+        account: r.account,
+        partyName: r.partyName,
+        material: r.material,
+        billing: r.billing,
+        deliveredLocation: r.deliveredLocation
+      });
+    }
+
+    function deleteEntry(id) {
+      if (!isAdmin()) return alert('Master Admin మాత్రమే Delete చేయగలరు.');
+      const r = state.entries.find(x => x.id === id);
+      if (!r) return;
+      if (!confirm(`${r.docNo} ఎంట్రీని డిలీట్ చేయాలా?`)) return;
+      state.entries = state.entries.filter(x => x.id !== id);
+      reportRows = reportRows.filter(x => x.id !== id);
+      saveLocal();
+      renderAll();
+      showToast(`Deleted ${r.docNo}`);
+
+      if (CLOUD_API_URL) {
+        fetch(CLOUD_API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          body: JSON.stringify({ action: 'deleteEntry', id })
+        }).catch(() => {});
+      }
+    }
+
+    // Master CRUD (Admin Only)
+    function saveMasterItem() {
+      if (!isAdmin()) return;
+      const type = document.getElementById('masterType').value;
+      const name = document.getElementById('masterName').value.trim();
+      const meta = document.getElementById('masterMeta').value.trim();
+      if (!name) return alert('Name ఎంటర్ చేయండి.');
+
+      const editType = document.getElementById('masterEditType').value;
+      const editIdx = document.getElementById('masterEditIdx').value;
+
+      if (editType && editIdx !== '') {
+        const oldList = state.master[editType] || [];
+        const oldItem = oldList[Number(editIdx)];
+        if (oldItem) oldList.splice(Number(editIdx), 1);
+        state.master[type].push({ name, meta });
+        showToast('Master item updated');
+      } else {
+        const exists = (state.master[type] || []).some(x => x.name.toLowerCase() === name.toLowerCase());
+        if (exists) return alert('ఈ పేరు Master లో ఇప్పటికే ఉంది.');
+        state.master[type].push({ name, meta });
+        showToast('Master item added');
+      }
+
+      saveLocal();
+      resetMasterForm();
+      renderMaster();
+      renderMasterDropdowns();
+
+      if (CLOUD_API_URL) {
+        fetch(CLOUD_API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          body: JSON.stringify({ action: 'saveMaster', master: state.master })
+        }).catch(() => {});
+      }
+    }
+
+    function editMasterItem(type, idx) {
+      if (!isAdmin()) return;
+      const item = (state.master[type] || [])[idx];
+      if (!item) return;
+      document.getElementById('masterEditType').value = type;
+      document.getElementById('masterEditIdx').value = String(idx);
+      document.getElementById('masterType').value = type;
+      document.getElementById('masterName').value = item.name || '';
+      document.getElementById('masterMeta').value = item.meta || '';
+      document.getElementById('saveMasterBtn').textContent = 'Update Item';
+    }
+
+    function resetMasterForm() {
+      document.getElementById('masterEditType').value = '';
+      document.getElementById('masterEditIdx').value = '';
+      document.getElementById('masterName').value = '';
+      document.getElementById('masterMeta').value = '';
+      document.getElementById('saveMasterBtn').textContent = 'Add Item';
+    }
+
+    function deleteMasterItem(type, idx) {
+      if (!isAdmin()) return;
+      if (!confirm('ఈ Master item ను డిలీట్ చేయాలా?')) return;
+      state.master[type].splice(idx, 1);
+      saveLocal();
+      renderMaster();
+      renderMasterDropdowns();
+      showToast('Master item deleted');
+      if (CLOUD_API_URL) {
+        fetch(CLOUD_API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          body: JSON.stringify({ action: 'saveMaster', master: state.master })
+        }).catch(() => {});
+      }
+    }
+
+    // User Management CRUD (Master Admin Only)
+    function saveUser() {
+      if (!isAdmin()) return;
+      const name = document.getElementById('uName').value.trim();
+      const username = document.getElementById('uUsername').value.trim();
+      const password = document.getElementById('uPassword').value;
+      const role = document.getElementById('uRole').value;
+      const active = document.getElementById('uActive').value === 'true';
+
+      if (!name || !username || !password) return alert('Name, Username, Password అన్నీ ఎంటర్ చేయండి.');
+
+      const editIdx = document.getElementById('userEditIdx').value;
+      if (editIdx !== '') {
+        state.users[Number(editIdx)] = { name, username, password, role, active };
+        showToast('User updated');
+      } else {
+        const exists = state.users.some(x => x.username.toLowerCase() === username.toLowerCase());
+        if (exists) return alert('ఈ Username ఇప్పటికే ఉంది.');
+        state.users.push({ name, username, password, role, active });
+        showToast('User added');
+      }
+      saveLocal();
+      resetUserForm();
+      renderUsersTable();
+      const adminInput = document.getElementById('adminAuthPassSetting');
+      if (adminInput) adminInput.value = state.adminAuthPassword || DEFAULT_ADMIN_AUTH_PASS;
+    }
+
+    function editUser(idx) {
+      const u = state.users[idx];
+      if (!u) return;
+      document.getElementById('userEditIdx').value = String(idx);
+      document.getElementById('uName').value = u.name;
+      document.getElementById('uUsername').value = u.username;
+      document.getElementById('uPassword').value = u.password;
+      document.getElementById('uRole').value = u.role;
+      document.getElementById('uActive').value = String(u.active !== false);
+      document.getElementById('saveUserBtn').textContent = 'Update User';
+    }
+
+    function resetUserForm() {
+      document.getElementById('userEditIdx').value = '';
+      document.getElementById('uName').value = '';
+      document.getElementById('uUsername').value = '';
+      document.getElementById('uPassword').value = '';
+      document.getElementById('uRole').value = 'OPERATOR';
+      document.getElementById('uActive').value = 'true';
+      document.getElementById('saveUserBtn').textContent = 'Add User';
+    }
+
+    function deleteUser(idx) {
+      const u = state.users[idx];
+      if (!u) return;
+      if (currentUser && u.username === currentUser.username) {
+        return alert('ప్రస్తుతం లాగిన్ అయిన Admin ను డిలీట్ చేయలేరు.');
+      }
+      if (!confirm(`${u.name} (${u.username}) ను డిలీట్ చేయాలా?`)) return;
+      state.users.splice(idx, 1);
+      saveLocal();
+      renderUsersTable();
+      showToast('User deleted');
+    }
+
+    function renderUsersTable() {
+      const head = '<thead><tr><th>Full Name</th><th>Username</th><th>Password</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>';
+      const body = state.users.map((u, idx) => `
+        <tr>
+          <td>${u.name}</td>
+          <td>${u.username}</td>
+          <td>${u.password}</td>
+          <td>${u.role === 'ADMIN' ? 'Master Admin' : 'Operator'}</td>
+          <td>${u.active !== false ? 'Active' : 'Inactive'}</td>
+          <td style="display:flex;gap:4px;">
+            <button class="secondary sm" onclick="editUser(${idx})">Edit</button>
+            <button class="danger sm" onclick="deleteUser(${idx})">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+      document.getElementById('usersTable').innerHTML = head + `<tbody>${body}</tbody>`;
+    }
+
+    async function syncFromCloud(showMsg = false) {
+      if (!CLOUD_API_URL) {
+        if (showMsg) alert('CLOUD_API_URL ఖాళీగా ఉంది. Apps Script URL చేర్చండి.');
+        return;
+      }
+      try {
+        const res = await fetch(CLOUD_API_URL);
+        const data = await res.json();
+        if (data.ok) {
+          state.entries = Array.isArray(data.entries) ? data.entries : state.entries;
+          if (data.master) state.master = { ...structuredClone(defaultMaster), ...data.master };
+          saveLocal();
+          renderAll();
+          setBadge('Synced to Sheet');
+          if (showMsg) showToast('Synced from Google Sheet');
+        }
+      } catch {
+        setBadge('Sync Failed');
+        if (showMsg) showToast('Sync failed');
+      }
+    }
+
+    function openSlip(r) {
+      const logoHtml = state.logo ? `<img src="${state.logo}" style="height:36px;vertical-align:middle;margin-right:8px;" />` : '';
+      document.getElementById('printArea').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0b3c5d;padding-bottom:8px;">
+          <div>${logoHtml}<strong style="font-size:17px;color:#0b3c5d;">NANDA NUTRITIONS</strong><div style="font-size:12px;">Account: ${r.account || '-'}</div></div>
+          <div style="text-align:right;"><strong>${r.type === 'OUTWARD' ? 'DELIVERY CHALLAN (DC)' : 'GOODS RECEIPT (GR)'}</strong><div style="font-size:12px;">No: ${r.docNo} | ${r.date}</div></div>
+        </div>
+        <div class="slip-grid">
+          <div><strong>Account / Branch:</strong> ${r.account || '-'}</div>
+          <div><strong>Vehicle No:</strong> ${r.vehicleNo || '-'}</div>
+          <div><strong>Party:</strong> ${r.partyName}</div>
+          <div><strong>Invoice No:</strong> ${r.invoiceNo || '-'}</div>
+          <div><strong>Billing:</strong> ${r.billing || '-'}</div>
+          <div><strong>Driver:</strong> ${r.driverName} (${r.mobileNo || '-'})</div>
+          <div><strong>Location:</strong> ${r.deliveredLocation || '-'}</div>
+          <div><strong>Entry By:</strong> ${r.operatorName || '-'}</div>
+        </div>
+        <table>
+          <thead><tr><th>Material</th><th>Bags</th><th>Bag Wt</th><th>Kgs/Tons</th><th>Amount ₹</th></tr></thead>
+          <tbody><tr><td>${r.material}</td><td>${r.bags}</td><td>${r.bagWeight}</td><td>${r.weightSummary}</td><td>${Number(r.amount || 0).toFixed(2)}</td></tr></tbody>
+        </table>
+        <div style="margin-top:8px;font-size:12px;"><strong>Remarks:</strong> ${r.remarks || '-'}</div>
+        <div class="slip-signs"><div>Driver Sign</div><div>Gate Check</div><div>Authorized Sign</div></div>
+        <div class="no-print" style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end;">
+          <button onclick="window.print()">Print / Save PDF</button>
+          <button class="secondary" onclick="closeSlip()">Close</button>
+        </div>
+      `;
+      document.getElementById('slipModal').classList.add('open');
+    }
+
+    function closeSlip() {
+      document.getElementById('slipModal').classList.remove('open');
+    }
+
+    function renderKPIs() {
+      const today = new Date().toISOString().slice(0, 10);
+      const gr = state.entries.filter(x => x.type === 'INWARD');
+      const dc = state.entries.filter(x => x.type === 'OUTWARD');
+      const items = [
+        ['Total Inward', gr.length],
+        ['Total Outward', dc.length],
+        ['Today Inward', gr.filter(x => x.date === today).length],
+        ['Today Outward', dc.filter(x => x.date === today).length],
+        ['Total Combined', state.entries.length]
+      ];
+      document.getElementById('kpiCards').innerHTML = items.map(([l, v]) =>
+        `<div class="card"><div class="label">${l}</div><div class="val">${v}</div></div>`
+      ).join('');
+    }
+
+    function renderRecentTable(id, rows) {
+      const head = '<thead><tr><th>Doc No</th><th>Date</th><th>Account</th><th>Vehicle No</th><th>Party</th><th>Material</th><th>Bags</th><th>Kgs/Tons</th><th>Entry By</th><th>Slip</th></tr></thead>';
+      const body = rows.slice(0, 8).map(r => `
+        <tr>
+          <td>${r.docNo}</td><td>${r.date}</td><td>${r.account || '-'}</td><td>${r.vehicleNo || '-'}</td><td>${r.partyName}</td><td>${r.material}</td>
+          <td>${r.bags}</td><td>${r.weightSummary}</td><td>${r.operatorName || '-'}</td>
+          <td><button class="secondary sm" onclick='openSlip(${JSON.stringify(r).replace(/'/g, "&apos;")})'>Slip</button></td>
+        </tr>
+      `).join('');
+      document.getElementById(id).innerHTML = head + `<tbody>${body || '<tr><td colspan="11">No entries yet</td></tr>'}</tbody>`;
+    }
+
+    function renderMaster() {
+      const labels = {
+        accounts: 'Account / Branch',
+        parties: 'Party Name',
+        materials: 'Material',
+        billings: 'Billing',
+        locations: 'Delivered Location'
+      };
+      const rows = [];
+      Object.keys(labels).forEach(type => {
+        (state.master[type] || []).forEach((item, idx) => {
+          rows.push(`
+            <tr>
+              <td>${labels[type]}</td>
+              <td>${item.name}</td>
+              <td>${item.meta || ''}</td>
+              <td style="display:flex;gap:4px;">
+                <button class="secondary sm" onclick="editMasterItem('${type}',${idx})">Edit</button>
+                <button class="danger sm" onclick="deleteMasterItem('${type}',${idx})">Delete</button>
+              </td>
+            </tr>
+          `);
+        });
+      });
+      document.getElementById('masterTable').innerHTML =
+        '<thead><tr><th>Category</th><th>Name</th><th>Notes</th><th>Actions</th></tr></thead><tbody>' +
+        (rows.join('') || '<tr><td colspan="4">No master records</td></tr>') + '</tbody>';
+    }
+
+
+    function extractKg(r) {
+      const m = String(r.weightSummary || '').match(/([\d.]+)\s*kg/i);
+      return m ? Number(m[1]) : (Number(r.bags || 0) * Number(r.bagWeight || 0));
+    }
+
+    function formatINR(n) {
+      return Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function computeReportTotals(rows) {
+      let bags = 0, kg = 0, amount = 0;
+      rows.forEach(r => {
+        bags += Number(r.bags || 0);
+        kg += extractKg(r);
+        amount += Number(r.amount || 0);
+      });
+      return { bags, kg, tons: kg / 1000, amount };
+    }
+
+    function downloadBackupJSON() {
+      if (!isAdmin()) return;
+      const payload = {
+        app: 'NANDA_NUTRITIONS_PORTAL',
+        version: 'V11',
+        exportedAt: new Date().toISOString(),
+        state
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `nanda_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast('Backup JSON downloaded');
+    }
+
+    function restoreBackupJSON(event) {
+      if (!isAdmin()) return;
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const data = parsed.state || parsed;
+          if (!data || !Array.isArray(data.entries)) {
+            return alert('చెల్లని Backup JSON ఫైల్.');
+          }
+          if (!confirm(`Backup లో ${data.entries.length} entries ఉన్నాయి. ప్రస్తుత డేటాను రీప్లేస్ చేయాలా?`)) return;
+          state = {
+            logo: data.logo || '',
+            entries: data.entries,
+            master: { ...structuredClone(defaultMaster), ...(data.master || {}) },
+            users: Array.isArray(data.users) && data.users.length ? data.users : structuredClone(defaultUsers),
+            adminAuthPassword: data.adminAuthPassword || DEFAULT_ADMIN_AUTH_PASS
+          };
+          saveLocal();
+          reportRows = [];
+          renderAll();
+          showToast('Backup restored successfully');
+        } catch {
+          alert('JSON ఫైల్ చదవడంలో లోపం జరిగింది.');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function getReportData() {
+      const t = document.getElementById('fltType').value;
+      const fromD = document.getElementById('fltFromDate').value;
+      const toD = document.getElementById('fltToDate').value;
+      const p = document.getElementById('fltParty').value;
+      const m = document.getElementById('fltMaterial').value;
+      const b = document.getElementById('fltBilling').value;
+      const s = document.getElementById('fltSearch').value.trim().toLowerCase();
+
+      reportRows = state.entries.filter(r => {
+        if (t !== 'ALL' && r.type !== t) return false;
+        if (fromD && r.date < fromD) return false;
+        if (toD && r.date > toD) return false;
+        if (p && r.partyName !== p) return false;
+        if (m && r.material !== m) return false;
+        if (b && r.billing !== b) return false;
+        if (s) {
+          const blob = `${r.docNo} ${r.account} ${r.vehicleNo} ${r.driverName} ${r.material} ${r.invoiceNo} ${r.operatorName}`.toLowerCase();
+          if (!blob.includes(s)) return false;
+        }
+        return true;
+      });
+      renderReportsTable();
+      showToast(`Loaded ${reportRows.length} records`);
+    }
+
+    function renderMaterialSummary() {
+      const map = {};
+      reportRows.forEach(r => {
+        const key = r.material || 'Unknown';
+        if (!map[key]) map[key] = { bags: 0, kg: 0, count: 0 };
+        map[key].count += 1;
+        map[key].bags += Number(r.bags || 0);
+        const matchKg = String(r.weightSummary || '').match(/([\d.]+)\s*kg/i);
+        const kg = matchKg ? Number(matchKg[1]) : (Number(r.bags || 0) * Number(r.bagWeight || 0));
+        map[key].kg += kg;
+      });
+      const keys = Object.keys(map);
+      const box = document.getElementById('materialSummaryCards');
+      if (!box) return;
+      if (!keys.length) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = keys.map(k => `
+        <div class="card">
+          <div class="label">${k} (${map[k].count} entries)</div>
+          <div class="val">${map[k].bags} Bags</div>
+          <div class="hint">${map[k].kg.toFixed(1)} kg / ${(map[k].kg / 1000).toFixed(3)} T</div>
+        </div>
+      `).join('');
+    }
+
+    function renderReportsTable() {
+      renderMaterialSummary();
+      const head = '<thead><tr><th>Doc No</th><th>Type</th><th>Date</th><th>Party</th><th>Material</th><th>Billing</th><th>Bags</th><th>Kgs/Tons</th><th>Amount ₹</th><th>Entry By</th><th>Slip</th></tr></thead>';
+      const body = reportRows.map(r => `
+        <tr>
+          <td>${r.docNo}</td><td>${r.type}</td><td>${r.date}</td><td>${r.partyName}</td><td>${r.material}</td><td>${r.billing || '-'}</td>
+          <td>${r.bags}</td><td>${r.weightSummary}</td><td>${formatINR(r.amount)}</td><td>${r.operatorName || '-'}</td>
+          <td><button class="secondary sm" onclick='openSlip(${JSON.stringify(r).replace(/'/g, "&apos;")})'>Slip</button></td>
+        </tr>
+      `).join('');
+      const tot = computeReportTotals(reportRows);
+      const foot = reportRows.length
+        ? `<tfoot><tr style="background:#eef3f7;font-weight:700;color:#0b3c5d;"><td colspan="6" style="text-align:right;">GRAND TOTAL</td><td>${tot.bags}</td><td>${tot.kg.toFixed(1)} kg / ${tot.tons.toFixed(3)} T</td><td>₹${formatINR(tot.amount)}</td><td colspan="2"></td></tr></tfoot>`
+        : '';
+      document.getElementById('reportsTable').innerHTML = head + `<tbody>${body || '<tr><td colspan="11">Get Data బటన్ నొక్కండి లేదా రికార్డులు లేవు</td></tr>'}</tbody>` + foot;
+    }
+
+    function clearFilters() {
+      document.getElementById('fltType').value = 'ALL';
+      document.getElementById('fltFromDate').value = '';
+      document.getElementById('fltToDate').value = '';
+      document.getElementById('fltParty').value = '';
+      document.getElementById('fltMaterial').value = '';
+      document.getElementById('fltBilling').value = '';
+      document.getElementById('fltSearch').value = '';
+      reportRows = [];
+      renderReportsTable();
+    }
+
+    function clearManageFilters() {
+      document.getElementById('mngType').value = 'ALL';
+      document.getElementById('mngDate').value = '';
+      document.getElementById('mngParty').value = '';
+      document.getElementById('mngSearch').value = '';
+      renderManageTable();
+    }
+
+    function renderManageTable() {
+      const t = document.getElementById('mngType').value;
+      const d = document.getElementById('mngDate').value;
+      const p = document.getElementById('mngParty').value;
+      const s = document.getElementById('mngSearch').value.trim().toLowerCase();
+
+      const rows = state.entries.filter(r => {
+        if (t !== 'ALL' && r.type !== t) return false;
+        if (d && r.date !== d) return false;
+        if (p && r.partyName !== p) return false;
+        if (s) {
+          const blob = `${r.docNo} ${r.account} ${r.vehicleNo} ${r.driverName} ${r.material} ${r.invoiceNo} ${r.operatorName}`.toLowerCase();
+          if (!blob.includes(s)) return false;
+        }
+        return true;
+      });
+
+      const head = '<thead><tr><th>Doc No</th><th>Type</th><th>Date</th><th>Party</th><th>Material</th><th>Bags</th><th>Kgs/Tons</th><th>Amount ₹</th><th>Entry By</th><th>Updated By</th><th>Actions</th></tr></thead>';
+      const body = rows.map(r => `
+        <tr>
+          <td>${r.docNo}</td><td>${r.type}</td><td>${r.date}</td><td>${r.partyName}</td><td>${r.material}</td>
+          <td>${r.bags}</td><td>${r.weightSummary}</td><td>${Number(r.amount || 0).toFixed(2)}</td>
+          <td>${r.operatorName || '-'}</td><td>${r.updatedBy || '-'}</td>
+          <td style="display:flex;gap:4px;">
+            <button class="secondary sm" onclick='openSlip(${JSON.stringify(r).replace(/'/g, "&apos;")})'>Slip</button>
+            <button class="secondary sm" onclick="editEntry('${r.id}')">Edit</button>
+            <button class="danger sm" onclick="deleteEntry('${r.id}')">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+      document.getElementById('manageTable').innerHTML = head + `<tbody>${body || '<tr><td colspan="11">No entries found</td></tr>'}</tbody>`;
+    }
+
+    function exportExcelCSV(rows, filename) {
+      const headers = ['docNo','type','date','account','vehicleNo','driverName','mobileNo','invoiceNo','partyName','material','bags','bagWeight','weightSummary','billing','deliveredLocation','amount','remarks','operatorName','enteredByUsername','updatedBy'];
+      const lines = ['\uFEFF' + headers.join(',')].concat(
+        rows.map(r => headers.map(h => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(','))
+      );
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    function exportFilteredExcelCSV() {
+      if (!reportRows.length) return alert('ముందుగా Get Data కొట్టి రిపోర్ట్ లోడ్ చేయండి.');
+      exportExcelCSV(reportRows, 'nanda_filtered_report.csv');
+    }
+
+    function downloadReportPDF() {
+      if (!reportRows.length) return alert('ముందుగా Get Data కొట్టి రిపోర్ట్ లోడ్ చేయండి.');
+      const t = document.getElementById('fltType').value;
+      const fD = document.getElementById('fltFromDate').value;
+      const tD = document.getElementById('fltToDate').value;
+      const d = (fD || tD) ? `${fD || 'Start'} to ${tD || 'Today'}` : 'All Dates';
+      const p = document.getElementById('fltParty').value || 'All Parties';
+      const m = document.getElementById('fltMaterial').value || 'All Materials';
+      const b = document.getElementById('fltBilling').value || 'All Billings';
+      const logoHtml = state.logo
+        ? `<img src="${state.logo}" alt="Nanda Nutritions Logo" style="height:44px;width:auto;object-fit:contain;vertical-align:middle;margin-right:10px;" />`
+        : `<span style="display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:6px;background:#0b3c5d;color:#fff;font-weight:800;margin-right:10px;">NN</span>`;
+      const rowsHtml = reportRows.map(r => `
+        <tr>
+          <td>${r.docNo}</td><td>${r.type}</td><td>${r.date}</td><td>${r.partyName}</td><td>${r.material}</td><td>${r.billing || '-'}</td>
+          <td>${r.bags}</td><td>${r.weightSummary}</td><td>${Number(r.amount || 0).toFixed(2)}</td><td>${r.operatorName || '-'}</td>
+        </tr>
+      `).join('');
+      document.getElementById('printArea').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0b3c5d;padding-bottom:8px;">
+          <div style="display:flex;align-items:center;">
+            ${logoHtml}
+            <div>
+              <strong style="font-size:18px;color:#0b3c5d;">NANDA NUTRITIONS — REPORT</strong>
+              <div style="font-size:12px;">Type: ${t} | Date: ${d} | Party: ${p} | Material: ${m} | Billing: ${b}</div>
+            </div>
+          </div>
+          <div style="font-size:12px;text-align:right;"><strong>Total Rows:</strong> ${reportRows.length}</div>
+        </div>
+        <table style="margin-top:10px;">
+          <thead><tr><th>Doc No</th><th>Type</th><th>Date</th><th>Party</th><th>Material</th><th>Billing</th><th>Bags</th><th>Kgs/Tons</th><th>Amount ₹</th><th>Entry By</th></tr></thead>
+          <tbody>${rowsHtml}</tbody>
+          <tfoot><tr style="background:#eef3f7;font-weight:700;"><td colspan="6" style="text-align:right;">GRAND TOTAL</td><td>${computeReportTotals(reportRows).bags}</td><td>${computeReportTotals(reportRows).kg.toFixed(1)} kg / ${computeReportTotals(reportRows).tons.toFixed(3)} T</td><td>₹${formatINR(computeReportTotals(reportRows).amount)}</td><td></td></tr></tfoot>
+        </table>
+        <div class="no-print" style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end;">
+          <button onclick="window.print()">Save as PDF / Print</button>
+          <button class="secondary" onclick="closeSlip()">Close</button>
+        </div>
+      `;
+      document.getElementById('slipModal').classList.add('open');
+    }
+
+    function renderAll() {
+      renderLogo();
+      renderMasterDropdowns();
+      renderKPIs();
+      renderRecentTable('recentGrTable', state.entries.filter(x => x.type === 'INWARD'));
+      renderRecentTable('recentDcTable', state.entries.filter(x => x.type === 'OUTWARD'));
+      renderMaster();
+      renderReportsTable();
+      renderManageTable();
+      renderUsersTable();
+    }
+
+    document.getElementById('date').value = new Date().toISOString().slice(0, 10);
+    calcWeight();
+    renderAll();
+    applyRoleUI();
+    if (CLOUD_API_URL) syncFromCloud(false);
+  </script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-const AUTH_API_URL = 'https://YOUR-AUTH-SERVER.onrender.com';
+const AUTH_API_URL = https://your-auth-server.onrender.com/
 const AUTH_TOKEN_KEY = 'nanda_auth_token';
 
 function getAuthToken() {

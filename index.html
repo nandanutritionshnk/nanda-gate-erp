@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NANDA NUTRITIONS — ERP & Gate Register</title>
+  <title>NANDA NUTRITIONS — ERP Portal</title>
   <style>
     :root {
-      --gov-navy: #0b2d48;
-      --gov-blue: #144b78;
-      --gov-accent: #c88a1e;
+      --navy: #0b2d48;
+      --blue: #144b78;
+      --gold: #c88a1e;
       --bg: #eef2f6;
       --card: #ffffff;
       --line: #cfd8e3;
@@ -18,127 +18,52 @@
       --err: #b42318;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-    }
+    body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); }
     .topbar {
-      background: var(--gov-navy);
-      color: #fff;
-      border-bottom: 4px solid var(--gov-accent);
-      padding: 10px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
+      background: var(--navy); color: #fff; border-bottom: 4px solid var(--gold);
+      padding: 10px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
     }
-    .brand-title { font-size: 17px; font-weight: 700; letter-spacing: 0.5px; }
-    .brand-sub { font-size: 11px; opacity: 0.88; }
-    .pill {
-      background: rgba(255,255,255,0.14);
-      border: 1px solid rgba(255,255,255,0.28);
-      padding: 4px 10px;
-      border-radius: 3px;
-      font-size: 12px;
-    }
-    .nav {
-      background: var(--gov-blue);
-      padding: 0 18px;
-      display: flex;
-      gap: 2px;
-      flex-wrap: wrap;
-    }
+    .title { font-size: 17px; font-weight: 700; }
+    .sub { font-size: 11px; opacity: 0.9; }
+    .pill { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); padding: 4px 10px; border-radius: 3px; font-size: 12px; }
+    .nav { background: var(--blue); padding: 0 18px; display: flex; flex-wrap: wrap; gap: 2px; }
     .nav button {
-      background: transparent;
-      color: #e6eef5;
-      border: 0;
-      padding: 10px 14px;
-      font-size: 13px;
-      cursor: pointer;
+      background: none; border: 0; color: #e6eef5; padding: 10px 14px; font-size: 13px; cursor: pointer;
       border-bottom: 3px solid transparent;
     }
-    .nav button.active, .nav button:hover {
-      background: rgba(255,255,255,0.1);
-      color: #fff;
-      border-bottom-color: var(--gov-accent);
-    }
-    .wrap { max-width: 1180px; margin: 16px auto; padding: 0 14px; }
-    .kpis {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .kpi {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-left: 4px solid var(--gov-blue);
-      padding: 10px 12px;
-    }
+    .nav button.active, .nav button:hover { color: #fff; background: rgba(255,255,255,0.1); border-bottom-color: var(--gold); }
+    .wrap { max-width: 1220px; margin: 16px auto; padding: 0 14px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--blue); padding: 10px 12px; }
     .kpi small { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; }
-    .kpi strong { font-size: 20px; margin-top: 3px; display: block; }
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--line);
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-    .panel-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--line);
-      padding-bottom: 8px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .panel-head h2 { margin: 0; font-size: 14px; color: var(--gov-navy); text-transform: uppercase; }
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
-      gap: 10px;
-    }
+    .kpi strong { font-size: 20px; display: block; margin-top: 3px; }
+    .panel { background: var(--card); border: 1px solid var(--line); padding: 14px; margin-bottom: 14px; }
+    .head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+    .head h2 { margin: 0; font-size: 14px; color: var(--navy); text-transform: uppercase; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
     label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 3px; }
-    input, select {
-      width: 100%;
-      padding: 7px 9px;
-      border: 1px solid #b8c4d0;
-      border-radius: 2px;
-      font-size: 13px;
-      background: #fff;
-    }
+    input, select { width: 100%; padding: 7px 9px; border: 1px solid #b8c4d0; border-radius: 2px; font-size: 13px; background: #fff; }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-    .btn {
-      background: var(--gov-blue);
-      color: #fff;
-      border: 0;
-      padding: 8px 13px;
-      font-size: 13px;
-      border-radius: 2px;
-      cursor: pointer;
-    }
+    .btn { background: var(--blue); color: #fff; border: 0; padding: 8px 13px; font-size: 13px; border-radius: 2px; cursor: pointer; }
     .btn.sec { background: #4b5d6b; }
     .btn.warn { background: #8a5a00; }
+    .btn.del { background: #991b1b; padding: 4px 8px; font-size: 11px; }
     .msg { margin-top: 8px; font-size: 12px; font-weight: 600; min-height: 16px; }
     .ok { color: var(--ok); }
     .err { color: var(--err); }
     .tbl-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; white-space: nowrap; }
-    th { background: #dce5ee; color: var(--gov-navy); font-weight: 700; }
+    th { background: #dce5ee; color: var(--navy); }
     .hidden { display: none; }
-    .login-box { max-width: 420px; margin: 36px auto; }
+    .login-box { max-width: 430px; margin: 36px auto; }
   </style>
 </head>
 <body>
   <div class="topbar">
     <div>
-      <div class="brand-title">NANDA NUTRITIONS — ERP & STOCK REGISTER</div>
-      <div class="brand-sub">Gate Entry • DC / GR • Inward / Outward • Shortage Control</div>
+      <div class="title">NANDA NUTRITIONS — ERP PORTAL</div>
+      <div class="sub">Register • Gate Entry • Master Records • Users & Admin • Backend Sync</div>
     </div>
     <div style="display:flex;gap:8px;align-items:center;">
       <span id="apiBadge" class="pill">API: Not Set</span>
@@ -149,40 +74,46 @@
   <div id="navBar" class="nav hidden">
     <button type="button" class="active" data-tab="register" onclick="switchTab('register')">Stock Register</button>
     <button type="button" data-tab="gate" onclick="switchTab('gate')">Gate Entry</button>
-    <button type="button" data-tab="dcgr" onclick="switchTab('dcgr')">DC / GR</button>
+    <button type="button" data-tab="master" onclick="switchTab('master')">Master Records</button>
+    <button type="button" data-tab="users" onclick="switchTab('users')">Users & Admin</button>
     <button type="button" data-tab="config" onclick="switchTab('config')">Backend & Auth</button>
   </div>
 
   <div class="wrap">
     <div id="loginView" class="panel login-box">
-      <div class="panel-head"><h2>Portal Login</h2></div>
+      <div class="head"><h2>ERP Login</h2></div>
       <label for="loginUrl">Apps Script Web App URL (/exec)</label>
       <input id="loginUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
       <div style="margin-top:10px;">
-        <label for="loginPass">Admin Password</label>
+        <label for="loginUser">Username</label>
+        <input id="loginUser" type="text" value="admin" />
+      </div>
+      <div style="margin-top:10px;">
+        <label for="loginPass">Password</label>
         <input id="loginPass" type="password" placeholder="admin123" />
       </div>
       <div class="actions">
         <button type="button" class="btn" onclick="doLogin()">Login</button>
-        <button type="button" class="btn sec" onclick="testEndpoint(true)">Test doGet</button>
+        <button type="button" class="btn sec" onclick="testGet(true)">Test doGet</button>
       </div>
       <div id="loginMsg" class="msg"></div>
     </div>
 
     <div id="appView" class="hidden">
       <div class="kpis">
-        <div class="kpi"><small>Opening Stock</small><strong id="kpiOpening">0</strong></div>
-        <div class="kpi"><small>Inward (IN)</small><strong id="kpiIn">0</strong></div>
-        <div class="kpi"><small>Outward (OUT)</small><strong id="kpiOut">0</strong></div>
-        <div class="kpi"><small>Shortage</small><strong id="kpiShort">0</strong></div>
-        <div class="kpi"><small>Closing Stock</small><strong id="kpiClose">0</strong></div>
+        <div class="kpi"><small>Opening Stock</small><input id="openingInput" type="number" step="0.01" value="0" onchange="renderRegister()" style="margin-top:4px;padding:4px 6px;" /></div>
+        <div class="kpi"><small>Inward (IN)</small><strong id="kpiIn">0.00</strong></div>
+        <div class="kpi"><small>Outward (OUT)</small><strong id="kpiOut">0.00</strong></div>
+        <div class="kpi"><small>Shortage</small><strong id="kpiShort">0.00</strong></div>
+        <div class="kpi"><small>Closing Stock</small><strong id="kpiClose">0.00</strong></div>
       </div>
 
       <div id="tab-register" class="panel">
-        <div class="panel-head">
-          <h2>Daily Stock & Gate Register</h2>
-          <div style="display:flex;gap:6px;">
-            <button type="button" class="btn sec" onclick="testEndpoint(false)">Sync Status</button>
+        <div class="head">
+          <h2>Stock & Gate Register</h2>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <input id="searchReg" type="text" placeholder="Search DC/GR, Vehicle, Party..." oninput="renderRegister()" style="width:210px;" />
+            <button type="button" class="btn sec" onclick="testGet(false)">Sync Status</button>
             <button type="button" class="btn warn" onclick="exportCsv()">Export CSV</button>
             <button type="button" class="btn sec" onclick="doLogout()">Logout</button>
           </div>
@@ -191,15 +122,7 @@
           <table>
             <thead>
               <tr>
-                <th>Date</th>
-                <th>Type</th>
-                <th>DC / GR No</th>
-                <th>Vehicle No</th>
-                <th>Party / Supplier</th>
-                <th>Material</th>
-                <th>Qty</th>
-                <th>Shortage</th>
-                <th>Sync</th>
+                <th>Date</th><th>Type</th><th>DC/GR</th><th>Vehicle</th><th>Party</th><th>Material</th><th>Qty</th><th>Shortage</th><th>Sync</th>
               </tr>
             </thead>
             <tbody id="regBody"></tbody>
@@ -209,44 +132,95 @@
       </div>
 
       <div id="tab-gate" class="panel hidden">
-        <div class="panel-head"><h2>Vehicle & Material Gate Entry</h2></div>
-        <div class="form-grid">
+        <div class="head"><h2>New Gate Entry</h2></div>
+        <div class="grid">
           <div><label for="gDate">Date</label><input id="gDate" type="date" /></div>
           <div>
-            <label for="gType">Movement</label>
-            <select id="gType">
-              <option value="IN">IN (Inward)</option>
-              <option value="OUT">OUT (Outward)</option>
-            </select>
+            <label for="gType">Type</label>
+            <select id="gType"><option value="IN">IN (Inward)</option><option value="OUT">OUT (Outward)</option></select>
           </div>
-          <div><label for="gDoc">DC / GR No</label><input id="gDoc" type="text" placeholder="GR-001 / DC-001" /></div>
-          <div><label for="gVeh">Vehicle No</label><input id="gVeh" type="text" placeholder="TG03T0539" /></div>
-          <div><label for="gParty">Party</label><input id="gParty" type="text" placeholder="Supplier / Customer" /></div>
-          <div><label for="gMat">Material</label><input id="gMat" type="text" placeholder="DDGS / Maize / Soya" /></div>
+          <div><label for="gDoc">DC / GR No</label><input id="gDoc" type="text" placeholder="GR-001" /></div>
+          <div>
+            <label for="gVeh">Vehicle No</label>
+            <input id="gVeh" list="vehList" type="text" placeholder="TG03T0539" />
+            <datalist id="vehList"></datalist>
+          </div>
+          <div>
+            <label for="gParty">Party / Supplier</label>
+            <input id="gParty" list="partyList" type="text" placeholder="RANJITH" />
+            <datalist id="partyList"></datalist>
+          </div>
+          <div>
+            <label for="gMat">Material</label>
+            <input id="gMat" list="matList" type="text" placeholder="DDGS" />
+            <datalist id="matList"></datalist>
+          </div>
           <div><label for="gQty">Quantity</label><input id="gQty" type="number" step="0.01" placeholder="25" /></div>
           <div><label for="gShort">Shortage</label><input id="gShort" type="number" step="0.01" value="0" /></div>
         </div>
-        <div class="actions">
-          <button type="button" class="btn" onclick="saveEntry()">Save Entry to Sheet</button>
-        </div>
+        <div class="actions"><button type="button" class="btn" onclick="addEntry()">Save Entry</button></div>
         <div id="gateMsg" class="msg"></div>
       </div>
 
-      <div id="tab-dcgr" class="panel hidden">
-        <div class="panel-head"><h2>DC / GR Quick Check</h2></div>
-        <div class="form-grid">
-          <div><label for="searchDoc">Search DC / GR or Vehicle</label><input id="searchDoc" type="text" oninput="renderRegister()" placeholder="Type to filter..." /></div>
+      <div id="tab-master" class="panel hidden">
+        <div class="head"><h2>Master Records (Vehicles / Parties / Materials)</h2></div>
+        <div class="grid">
+          <div>
+            <label for="mType">Category</label>
+            <select id="mType">
+              <option value="VEHICLE">Vehicle</option>
+              <option value="PARTY">Party / Supplier</option>
+              <option value="MATERIAL">Material</option>
+            </select>
+          </div>
+          <div><label for="mCode">Code / Short Name</label><input id="mCode" type="text" placeholder="e.g. TG03 / DDGS" /></div>
+          <div><label for="mName">Name / Details</label><input id="mName" type="text" placeholder="Full name or notes" /></div>
         </div>
-        <div id="dcgrInfo" class="msg" style="color:var(--muted);">Register లోని ఎంట్రీలు ఇక్కడ ఫిల్టర్ అవుతాయి.</div>
+        <div class="actions"><button type="button" class="btn" onclick="addMaster()">Add Master Record</button></div>
+        <div id="masterMsg" class="msg"></div>
+        <div class="tbl-wrap" style="margin-top:10px;">
+          <table>
+            <thead><tr><th>Category</th><th>Code</th><th>Name</th><th>Action</th></tr></thead>
+            <tbody id="masterBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tab-users" class="panel hidden">
+        <div class="head"><h2>Users & Admin Management</h2></div>
+        <div class="grid">
+          <div><label for="uName">Username</label><input id="uName" type="text" placeholder="gate_user1" /></div>
+          <div>
+            <label for="uRole">Role</label>
+            <select id="uRole">
+              <option value="ADMIN">ADMIN</option>
+              <option value="GATE_OPERATOR">GATE_OPERATOR</option>
+              <option value="VIEWER">VIEWER</option>
+            </select>
+          </div>
+          <div>
+            <label for="uStatus">Status</label>
+            <select id="uStatus"><option value="ACTIVE">ACTIVE</option><option value="DISABLED">DISABLED</option></select>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn" onclick="addUser()">Save User</button>
+          <button type="button" class="btn sec" onclick="testGet(false)">Check Auth Sheet</button>
+        </div>
+        <div id="userMsg" class="msg"></div>
+        <div class="tbl-wrap" style="margin-top:10px;">
+          <table>
+            <thead><tr><th>Username</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="usersBody"></tbody>
+          </table>
+        </div>
       </div>
 
       <div id="tab-config" class="panel hidden">
-        <div class="panel-head"><h2>Backend Connection (/exec)</h2></div>
+        <div class="head"><h2>Backend Connection (/exec)</h2></div>
         <label for="cfgUrl">Apps Script Web App URL</label>
         <input id="cfgUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
-        <div class="actions">
-          <button type="button" class="btn" onclick="saveConfig()">Save & Test doGet</button>
-        </div>
+        <div class="actions"><button type="button" class="btn" onclick="saveConfig()">Save & Test doGet</button></div>
         <div id="cfgMsg" class="msg"></div>
       </div>
     </div>
@@ -254,30 +228,44 @@
 
   <script>
     const URL_KEY = 'nanda_erp_exec_url';
-    const AUTH_KEY = 'nanda_erp_auth';
-    const rows = [];
+    const AUTH_KEY = 'nanda_erp_auth_user';
+    const MASTER_KEY = 'nanda_erp_masters_v1';
+    const USERS_KEY = 'nanda_erp_users_v1';
+
+    const entries = [];
+    let masters = JSON.parse(localStorage.getItem(MASTER_KEY) || 'null') || [
+      { type: 'MATERIAL', code: 'DDGS', name: 'Distillers Dried Grains' },
+      { type: 'MATERIAL', code: 'MAIZE', name: 'Feed Maize' },
+      { type: 'MATERIAL', code: 'SOYA', name: 'Soya DOC' }
+    ];
+    let users = JSON.parse(localStorage.getItem(USERS_KEY) || 'null') || [
+      { username: 'admin', role: 'ADMIN', status: 'ACTIVE' },
+      { username: 'gate1', role: 'GATE_OPERATOR', status: 'ACTIVE' }
+    ];
 
     const savedUrl = localStorage.getItem(URL_KEY) || '';
     document.getElementById('loginUrl').value = savedUrl;
     document.getElementById('cfgUrl').value = savedUrl;
     document.getElementById('gDate').value = new Date().toISOString().slice(0, 10);
-    updateApiBadge(savedUrl);
+    setBadge(savedUrl);
 
-    if (sessionStorage.getItem(AUTH_KEY) === '1') {
-      enterPortal();
+    if (sessionStorage.getItem(AUTH_KEY)) {
+      enterApp(sessionStorage.getItem(AUTH_KEY));
     }
 
-    function updateApiBadge(url) {
-      const el = document.getElementById('apiBadge');
-      el.textContent = url && url.includes('/exec') ? 'API: Connected' : 'API: Not Set';
+    function setBadge(url) {
+      document.getElementById('apiBadge').textContent = url && url.includes('/exec') ? 'API: Connected' : 'API: Not Set';
     }
-
     function setMsg(id, text, ok) {
       const el = document.getElementById(id);
       el.textContent = text;
       el.className = 'msg ' + (ok ? 'ok' : 'err');
     }
-
+    function esc(v) {
+      return String(v || '').replace(/[&<>"']/g, function(c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
     function getUrl(fromLogin) {
       const raw = (fromLogin ? document.getElementById('loginUrl').value : document.getElementById('cfgUrl').value).trim();
       const url = raw || (localStorage.getItem(URL_KEY) || '').trim();
@@ -285,11 +273,10 @@
       localStorage.setItem(URL_KEY, url);
       document.getElementById('loginUrl').value = url;
       document.getElementById('cfgUrl').value = url;
-      updateApiBadge(url);
+      setBadge(url);
       return url;
     }
-
-    async function testEndpoint(fromLogin) {
+    async function testGet(fromLogin) {
       try {
         const url = getUrl(fromLogin);
         const res = await fetch(url, { method: 'GET' });
@@ -301,7 +288,6 @@
         setMsg(fromLogin ? 'loginMsg' : 'regMsg', 'Error: ' + err.message, false);
       }
     }
-
     async function postExec(payload) {
       const url = getUrl(false);
       const res = await fetch(url, {
@@ -310,36 +296,33 @@
         body: JSON.stringify(payload)
       });
       const txt = await res.text();
-      try {
-        return JSON.parse(txt);
-      } catch (e) {
-        throw new Error('Invalid JSON response');
-      }
+      try { return JSON.parse(txt); } catch (e) { throw new Error('Invalid JSON response'); }
     }
-
     async function doLogin() {
       try {
+        const u = (document.getElementById('loginUser').value || 'admin').trim();
         const pass = document.getElementById('loginPass').value;
         if (!pass) throw new Error('Password ఇవ్వండి.');
         getUrl(true);
         setMsg('loginMsg', 'Logging in...', true);
         const data = await postExec({ action: 'login', password: pass });
         if (!data.ok) throw new Error(data.error || 'Login failed');
-        sessionStorage.setItem(AUTH_KEY, '1');
-        enterPortal();
+        sessionStorage.setItem(AUTH_KEY, u);
+        enterApp(u);
       } catch (err) {
         setMsg('loginMsg', 'Login failed: ' + err.message, false);
       }
     }
-
-    function enterPortal() {
+    function enterApp(user) {
       document.getElementById('loginView').classList.add('hidden');
       document.getElementById('appView').classList.remove('hidden');
       document.getElementById('navBar').classList.remove('hidden');
-      document.getElementById('roleBadge').textContent = 'ADMIN';
+      document.getElementById('roleBadge').textContent = 'USER: ' + user.toUpperCase();
+      renderDatalists();
+      renderMaster();
+      renderUsers();
       renderRegister();
     }
-
     function doLogout() {
       sessionStorage.removeItem(AUTH_KEY);
       document.getElementById('loginPass').value = '';
@@ -348,70 +331,79 @@
       document.getElementById('appView').classList.add('hidden');
       document.getElementById('loginView').classList.remove('hidden');
     }
-
-    function switchTab(name) {
-      ['register', 'gate', 'dcgr', 'config'].forEach(function(t) {
-        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+    function switchTab(tab) {
+      ['register', 'gate', 'master', 'users', 'config'].forEach(function(t) {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
       });
-      document.querySelectorAll('.nav button').forEach(function(btn) {
-        btn.classList.toggle('active', btn.getAttribute('data-tab') === name);
+      document.querySelectorAll('.nav button').forEach(function(b) {
+        b.classList.toggle('active', b.getAttribute('data-tab') === tab);
       });
     }
-
     function saveConfig() {
-      testEndpoint(false).then(function() {
-        setMsg('cfgMsg', 'URL saved & tested.', true);
-      });
+      testGet(false).then(function() { setMsg('cfgMsg', 'Saved & tested.', true); });
     }
-
-    function esc(v) {
-      return String(v || '').replace(/[&<>"']/g, function(c) {
-        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-      });
+    function renderDatalists() {
+      const fill = function(id, type) {
+        const list = masters.filter(function(m) { return m.type === type; });
+        document.getElementById(id).innerHTML = list.map(function(m) {
+          return '<option value="' + esc(m.code) + '">' + esc(m.name) + '</option>';
+        }).join('');
+      };
+      fill('vehList', 'VEHICLE');
+      fill('partyList', 'PARTY');
+      fill('matList', 'MATERIAL');
     }
-
-    function updateKpis() {
-      let inSum = 0, outSum = 0, shortSum = 0;
-      rows.forEach(function(r) {
-        const q = Number(r.qty) || 0;
-        const s = Number(r.shortage) || 0;
-        if (r.type === 'IN') inSum += q;
-        if (r.type === 'OUT') outSum += q;
-        shortSum += s;
-      });
-      document.getElementById('kpiOpening').textContent = '0';
-      document.getElementById('kpiIn').textContent = inSum.toFixed(2);
-      document.getElementById('kpiOut').textContent = outSum.toFixed(2);
-      document.getElementById('kpiShort').textContent = shortSum.toFixed(2);
-      document.getElementById('kpiClose').textContent = (inSum - outSum - shortSum).toFixed(2);
+    function addMaster() {
+      const type = document.getElementById('mType').value;
+      const code = document.getElementById('mCode').value.trim();
+      const name = document.getElementById('mName').value.trim();
+      if (!code) { setMsg('masterMsg', 'Code ఇవ్వండి.', false); return; }
+      masters.unshift({ type: type, code: code, name: name });
+      localStorage.setItem(MASTER_KEY, JSON.stringify(masters));
+      document.getElementById('mCode').value = '';
+      document.getElementById('mName').value = '';
+      renderMaster();
+      renderDatalists();
+      setMsg('masterMsg', 'Master record saved.', true);
     }
-
-    function renderRegister() {
-      const q = (document.getElementById('searchDoc').value || '').trim().toLowerCase();
-      const filtered = rows.filter(function(r) {
-        if (!q) return true;
-        return String(r.doc || '').toLowerCase().indexOf(q) >= 0 ||
-               String(r.vehicle || '').toLowerCase().indexOf(q) >= 0 ||
-               String(r.party || '').toLowerCase().indexOf(q) >= 0;
-      });
-      const body = document.getElementById('regBody');
-      body.innerHTML = filtered.map(function(r) {
-        return '<tr>' +
-          '<td>' + esc(r.date) + '</td>' +
-          '<td>' + esc(r.type) + '</td>' +
-          '<td>' + esc(r.doc) + '</td>' +
-          '<td>' + esc(r.vehicle) + '</td>' +
-          '<td>' + esc(r.party) + '</td>' +
-          '<td>' + esc(r.material) + '</td>' +
-          '<td>' + esc(r.qty) + '</td>' +
-          '<td>' + esc(r.shortage) + '</td>' +
-          '<td>' + esc(r.sync) + '</td>' +
-          '</tr>';
+    function delMaster(i) {
+      masters.splice(i, 1);
+      localStorage.setItem(MASTER_KEY, JSON.stringify(masters));
+      renderMaster();
+      renderDatalists();
+    }
+    function renderMaster() {
+      document.getElementById('masterBody').innerHTML = masters.map(function(m, i) {
+        return '<tr><td>' + esc(m.type) + '</td><td>' + esc(m.code) + '</td><td>' + esc(m.name) + '</td>' +
+          '<td><button type="button" class="btn del" onclick="delMaster(' + i + ')">Delete</button></td></tr>';
       }).join('');
-      updateKpis();
     }
-
-    async function saveEntry() {
+    function addUser() {
+      const username = document.getElementById('uName').value.trim();
+      const role = document.getElementById('uRole').value;
+      const status = document.getElementById('uStatus').value;
+      if (!username) { setMsg('userMsg', 'Username ఇవ్వండి.', false); return; }
+      const idx = users.findIndex(function(u) { return u.username.toLowerCase() === username.toLowerCase(); });
+      if (idx >= 0) users[idx] = { username: username, role: role, status: status };
+      else users.push({ username: username, role: role, status: status });
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+      document.getElementById('uName').value = '';
+      renderUsers();
+      setMsg('userMsg', 'User saved.', true);
+    }
+    function delUser(i) {
+      if (users[i] && users[i].username === 'admin') { setMsg('userMsg', 'Primary admin తీయలేరు.', false); return; }
+      users.splice(i, 1);
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+      renderUsers();
+    }
+    function renderUsers() {
+      document.getElementById('usersBody').innerHTML = users.map(function(u, i) {
+        return '<tr><td>' + esc(u.username) + '</td><td>' + esc(u.role) + '</td><td>' + esc(u.status) + '</td>' +
+          '<td><button type="button" class="btn del" onclick="delUser(' + i + ')">Delete</button></td></tr>';
+      }).join('');
+    }
+    async function addEntry() {
       const row = {
         date: document.getElementById('gDate').value,
         type: document.getElementById('gType').value,
@@ -422,32 +414,28 @@
         qty: document.getElementById('gQty').value.trim(),
         shortage: document.getElementById('gShort').value.trim() || '0'
       };
-      if (!row.vehicle || !row.material) {
-        setMsg('gateMsg', 'Vehicle మరియు Material తప్పనిసరి.', false);
-        return;
-      }
+      if (!row.vehicle || !row.material) { setMsg('gateMsg', 'Vehicle, Material తప్పనిసరి.', false); return; }
       const item = Object.assign({}, row, { sync: 'Saving...' });
-      rows.unshift(item);
+      entries.unshift(item);
       renderRegister();
       switchTab('register');
-
       try {
-        const payloadRow = {
-          date: row.date,
-          type: row.type,
-          vehicle: (row.doc ? row.doc + ' | ' : '') + row.vehicle,
-          party: row.party,
-          material: row.material,
-          qty: row.qty + (Number(row.shortage) ? ' (Short: ' + row.shortage + ')' : '')
-        };
-        const data = await postExec({ action: 'addEntry', row: payloadRow });
+        const data = await postExec({
+          action: 'addEntry',
+          row: {
+            date: row.date,
+            type: row.type,
+            vehicle: (row.doc ? row.doc + ' | ' : '') + row.vehicle,
+            party: row.party,
+            material: row.material,
+            qty: row.qty + (Number(row.shortage) ? ' (Short: ' + row.shortage + ')' : '')
+          }
+        });
         if (!data.ok) throw new Error(data.error || 'Save failed');
         item.sync = 'Saved';
         renderRegister();
-        setMsg('regMsg', 'Entry saved to Google Sheet.', true);
-        ['gDoc', 'gVeh', 'gParty', 'gMat', 'gQty'].forEach(function(id) {
-          document.getElementById(id).value = '';
-        });
+        setMsg('regMsg', 'Saved to Google Sheet.', true);
+        ['gDoc', 'gVeh', 'gParty', 'gMat', 'gQty'].forEach(function(id) { document.getElementById(id).value = ''; });
         document.getElementById('gShort').value = '0';
       } catch (err) {
         item.sync = 'Local';
@@ -455,19 +443,39 @@
         setMsg('regMsg', 'Sheet error: ' + err.message, false);
       }
     }
-
+    function renderRegister() {
+      const q = (document.getElementById('searchReg').value || '').trim().toLowerCase();
+      const filtered = entries.filter(function(r) {
+        if (!q) return true;
+        return (r.doc + ' ' + r.vehicle + ' ' + r.party + ' ' + r.material).toLowerCase().indexOf(q) >= 0;
+      });
+      document.getElementById('regBody').innerHTML = filtered.map(function(r) {
+        return '<tr><td>' + esc(r.date) + '</td><td>' + esc(r.type) + '</td><td>' + esc(r.doc) + '</td>' +
+          '<td>' + esc(r.vehicle) + '</td><td>' + esc(r.party) + '</td><td>' + esc(r.material) + '</td>' +
+          '<td>' + esc(r.qty) + '</td><td>' + esc(r.shortage) + '</td><td>' + esc(r.sync) + '</td></tr>';
+      }).join('');
+      const open = Number(document.getElementById('openingInput').value) || 0;
+      let inS = 0, outS = 0, shS = 0;
+      entries.forEach(function(r) {
+        const qn = Number(r.qty) || 0;
+        const sn = Number(r.shortage) || 0;
+        if (r.type === 'IN') inS += qn;
+        if (r.type === 'OUT') outS += qn;
+        shS += sn;
+      });
+      document.getElementById('kpiIn').textContent = inS.toFixed(2);
+      document.getElementById('kpiOut').textContent = outS.toFixed(2);
+      document.getElementById('kpiShort').textContent = shS.toFixed(2);
+      document.getElementById('kpiClose').textContent = (open + inS - outS - shS).toFixed(2);
+    }
     function exportCsv() {
       const headers = ['Date', 'Type', 'DC_GR', 'Vehicle', 'Party', 'Material', 'Qty', 'Shortage', 'Sync'];
-      const lines = [headers.join(',')].concat(
-        rows.map(function(r) {
-          return [r.date, r.type, r.doc, r.vehicle, r.party, r.material, r.qty, r.shortage, r.sync]
-            .map(function(v) { return '"' + String(v || '').replace(/"/g, '""') + '"'; })
-            .join(',');
-        })
-      );
-      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const lines = [headers.join(',')].concat(entries.map(function(r) {
+        return [r.date, r.type, r.doc, r.vehicle, r.party, r.material, r.qty, r.shortage, r.sync]
+          .map(function(v) { return '"' + String(v || '').replace(/"/g, '""') + '"'; }).join(',');
+      }));
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' }));
       a.download = 'nanda_erp_register.csv';
       a.click();
     }

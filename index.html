@@ -496,6 +496,7 @@
     const defaultMaster = { accounts: [], parties: [], materials: [], billings: [], locations: [] };
     const defaultUsers = [{ name: 'Master Admin', username: 'admin', password: 'admin123', role: 'ADMIN', active: true }];
     const DEFAULT_ADMIN_AUTH_PASS = 'admin123';
+    const SESSION_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes auto-logout
     const defaultState = {
       logo: '',
       entries: [],
@@ -533,23 +534,51 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
+    let sessionTimerId = null;
+
     function loadSession() {
       try {
         const raw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY);
-        return raw ? JSON.parse(raw) : null;
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.loginAt) return null;
+        if (Date.now() - Number(parsed.loginAt) >= SESSION_TIMEOUT_MS) {
+          try { sessionStorage.removeItem(SESSION_KEY); localStorage.removeItem(SESSION_KEY); } catch (e) {}
+          return null;
+        }
+        return parsed;
       } catch (e) {
         return null;
       }
     }
 
     function saveSession(user) {
-      currentUser = user;
       if (user) {
-        const str = JSON.stringify(user);
+        const sessionObj = Object.assign({}, user, { loginAt: Date.now() });
+        currentUser = sessionObj;
+        const str = JSON.stringify(sessionObj);
         try { sessionStorage.setItem(SESSION_KEY, str); localStorage.setItem(SESSION_KEY, str); } catch (e) {}
+        scheduleAutoLogout();
       } else {
+        currentUser = null;
+        clearTimeout(sessionTimerId);
+        sessionTimerId = null;
         try { sessionStorage.removeItem(SESSION_KEY); localStorage.removeItem(SESSION_KEY); } catch (e) {}
       }
+    }
+
+    function scheduleAutoLogout() {
+      clearTimeout(sessionTimerId);
+      sessionTimerId = null;
+      if (!currentUser || !currentUser.loginAt) return;
+      const remaining = SESSION_TIMEOUT_MS - (Date.now() - Number(currentUser.loginAt));
+      if (remaining <= 0) {
+        logout(true);
+        return;
+      }
+      sessionTimerId = setTimeout(() => {
+        logout(true);
+      }, remaining);
     }
 
     function isAdmin() { return !!(currentUser && String(currentUser.role || '').toUpperCase() === 'ADMIN'); }
@@ -759,13 +788,22 @@
       renderUsersTable();
     }
 
-    function logout() {
+    function logout(expired = false) {
       saveSession(null);
       document.body.classList.add('locked');
       document.getElementById('loginOverlay').classList.add('open');
       document.getElementById('loginRole').value = 'ADMIN';
       onLoginRoleChange();
       document.getElementById('userBadge').textContent = 'Not Logged In';
+      if (expired) {
+        const err = document.getElementById('loginErr');
+        const errText = document.getElementById('loginErrText');
+        if (err && errText) {
+          errText.textContent = '30 నిమిషాలు పూర్తయ్యాయి. ఆటోమేటిక్‌గా లాగౌట్ అయింది — మళ్లీ లాగిన్ అవ్వండి.';
+          err.style.display = 'block';
+        }
+        showToast('30 నిమిషాలు పూర్తయ్యాయి — Auto Logout అయింది');
+      }
     }
 
     function applyRoleUI() {
@@ -1331,6 +1369,17 @@
 
     document.getElementById('date').value = new Date().toISOString().slice(0, 10);
     calcWeight(); renderAll(); applyRoleUI();
+    if (currentUser) scheduleAutoLogout();
+    setInterval(() => {
+      if (currentUser && currentUser.loginAt && (Date.now() - Number(currentUser.loginAt) >= SESSION_TIMEOUT_MS)) {
+        logout(true);
+      }
+    }, 15000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && currentUser && currentUser.loginAt && (Date.now() - Number(currentUser.loginAt) >= SESSION_TIMEOUT_MS)) {
+        logout(true);
+      }
+    });
     if (CLOUD_API_URL) syncFromCloud(false);
   </script>
 </body>

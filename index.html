@@ -491,7 +491,7 @@
       try {
         const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'login', password: pass }) });
         const data = await res.json(); if (!data.ok) throw new Error(data.error || 'Login failed');
-        sessionStorage.setItem(K_ROLE, role); document.getElementById('lPass').value = ''; closeLogin(); updateHeader(); renderAll();
+        sessionStorage.setItem(K_ROLE, role); document.getElementById('lPass').value = ''; closeLogin(); updateHeader(); await syncBackend();
       } catch (err) { document.getElementById('lErr').textContent = err.message; }
     }
     function logout() { sessionStorage.removeItem(K_ROLE); cancelEdit(); updateHeader(); renderAll(); }
@@ -500,6 +500,11 @@
       try {
         const res = await fetch(url, { method: 'GET' }); const data = await res.json();
         if (!data.ok) throw new Error(data.error || 'doGet failed');
+        if (Array.isArray(data.entries)) {
+          records = data.entries;
+          localStorage.setItem(K_REC, JSON.stringify(records));
+          renderAll();
+        }
         setMsg('dashMsg', 'Sync OK (entries: ' + data.entriesCount + ', master: ' + data.masterCount + ')', true);
       } catch (err) { setMsg('dashMsg', 'Sync error: ' + err.message, false); }
     }
@@ -511,6 +516,7 @@
     async function saveEntry(mode) {
       const p = mode === 'IN' ? 'i_' : 'o_';
       const rec = {
+        entryId: 'ID-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
         mode: mode, type: mode === 'IN' ? 'INWARD (GR)' : 'OUTWARD (DC)',
         date: document.getElementById(p + 'date').value, account: document.getElementById(p + 'acc').value,
         vehicleNo: document.getElementById(p + 'veh').value.trim().toUpperCase(),
@@ -528,7 +534,7 @@
       try {
         const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'addEntry', row: rec }) });
         const data = await res.json(); if (!data.ok) throw new Error(data.error || 'Save failed');
-        setMsg(p + 'msg', 'Saved to Sheet (separate columns) & Slip opened.', true);
+        setMsg(p + 'msg', 'Saved to Sheet (20 columns) & Slip opened.', true);
       } catch (err) { setMsg(p + 'msg', 'Slip opened; Sheet error: ' + err.message, false); }
     }
     function clearReportFilters() {
@@ -580,8 +586,9 @@
       document.getElementById('eAmt').value = r.amount; document.getElementById('eStatus').value = r.status || 'Verified'; document.getElementById('eRem').value = r.remarks;
     }
     function cancelEdit() { editIdx = -1; const p = document.getElementById('editPanel'); if (p) p.classList.add('hidden'); }
-    function commitEdit() {
+    async function commitEdit() {
       if (!isAdmin() || editIdx < 0) return; const r = records[editIdx];
+      if (!r.entryId) r.entryId = r.docNo;
       r.docNo = document.getElementById('eDoc').value.trim() || r.docNo; r.date = document.getElementById('eDate').value || r.date;
       r.mode = document.getElementById('eType').value; r.type = r.mode === 'IN' ? 'INWARD (GR)' : 'OUTWARD (DC)';
       r.account = document.getElementById('eAcc').value || r.account; r.vehicleNo = document.getElementById('eVeh').value.trim().toUpperCase();
@@ -591,8 +598,14 @@
       r.billing = document.getElementById('eBill').value; r.location = document.getElementById('eLoc').value;
       r.amount = document.getElementById('eAmt').value || '0'; r.status = document.getElementById('eStatus').value; r.remarks = document.getElementById('eRem').value.trim();
       localStorage.setItem(K_REC, JSON.stringify(records)); cancelEdit(); renderAll();
+      const url = getUrl(); if (!url) return;
+      try {
+        const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'updateEntry', row: r }) });
+        const data = await res.json(); if (!data.ok) throw new Error(data.error || 'Update failed');
+        setMsg('dashMsg', 'Google Sheet లో అదే రో అప్‌డేట్ అయింది (Row ' + data.updatedRow + ').', true);
+      } catch (err) { setMsg('dashMsg', 'Local updated; Sheet update error: ' + err.message, false); }
     }
-    function duplicateEdit() { if (!isAdmin() || editIdx < 0) return; records.unshift(Object.assign({}, records[editIdx], { docNo: records[editIdx].docNo + '-COPY' })); localStorage.setItem(K_REC, JSON.stringify(records)); cancelEdit(); renderAll(); }
+    function duplicateEdit() { if (!isAdmin() || editIdx < 0) return; records.unshift(Object.assign({}, records[editIdx], { entryId: 'ID-' + Date.now(), docNo: records[editIdx].docNo + '-COPY' })); localStorage.setItem(K_REC, JSON.stringify(records)); cancelEdit(); renderAll(); }
     function deleteEditing() { if (!isAdmin() || editIdx < 0) return; records.splice(editIdx, 1); localStorage.setItem(K_REC, JSON.stringify(records)); cancelEdit(); renderAll(); }
 
     function addMaster() {

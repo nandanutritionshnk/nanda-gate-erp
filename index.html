@@ -256,6 +256,7 @@
     </div>
     <div class="header-actions">
       <span class="badge user-badge" id="userBadge">Not Logged In</span>
+      <span class="badge" id="sessionTimerBadge" style="display:none;background:rgba(19,136,8,0.32) !important;border-color:#7ce072 !important;font-variant-numeric:tabular-nums;">Session: 30:00</span>
       <span class="badge" id="syncBadge">Local Mode</span>
       <button class="secondary" onclick="syncFromCloud(true)">Sync Sheet</button>
       <button class="warning" onclick="downloadBackupJSON()" title="Download complete backup to Pen Drive">Save to Pen Drive</button>
@@ -567,10 +568,39 @@
       }
     }
 
+    function formatRemainingSession(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function updateSessionTimerBadge() {
+      const badge = document.getElementById('sessionTimerBadge');
+      if (!badge) return;
+      if (!currentUser || !currentUser.loginAt) {
+        badge.style.display = 'none';
+        badge.textContent = 'Session: 30:00';
+        return;
+      }
+      const remaining = SESSION_TIMEOUT_MS - (Date.now() - Number(currentUser.loginAt));
+      if (remaining <= 0) {
+        badge.style.display = 'none';
+        logout(true);
+        return;
+      }
+      badge.style.display = 'inline-block';
+      badge.textContent = `Session: ${formatRemainingSession(remaining)}`;
+    }
+
     function scheduleAutoLogout() {
       clearTimeout(sessionTimerId);
       sessionTimerId = null;
-      if (!currentUser || !currentUser.loginAt) return;
+      if (!currentUser || !currentUser.loginAt) {
+        updateSessionTimerBadge();
+        return;
+      }
+      updateSessionTimerBadge();
       const remaining = SESSION_TIMEOUT_MS - (Date.now() - Number(currentUser.loginAt));
       if (remaining <= 0) {
         logout(true);
@@ -795,6 +825,7 @@
       document.getElementById('loginRole').value = 'ADMIN';
       onLoginRoleChange();
       document.getElementById('userBadge').textContent = 'Not Logged In';
+      updateSessionTimerBadge();
       if (expired) {
         const err = document.getElementById('loginErr');
         const errText = document.getElementById('loginErrText');
@@ -1370,14 +1401,15 @@
     document.getElementById('date').value = new Date().toISOString().slice(0, 10);
     calcWeight(); renderAll(); applyRoleUI();
     if (currentUser) scheduleAutoLogout();
+    updateSessionTimerBadge();
     setInterval(() => {
-      if (currentUser && currentUser.loginAt && (Date.now() - Number(currentUser.loginAt) >= SESSION_TIMEOUT_MS)) {
-        logout(true);
+      if (currentUser && currentUser.loginAt) {
+        updateSessionTimerBadge();
       }
-    }, 15000);
+    }, 1000);
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && currentUser && currentUser.loginAt && (Date.now() - Number(currentUser.loginAt) >= SESSION_TIMEOUT_MS)) {
-        logout(true);
+      if (!document.hidden && currentUser && currentUser.loginAt) {
+        updateSessionTimerBadge();
       }
     });
     if (CLOUD_API_URL) syncFromCloud(false);

@@ -3,115 +3,101 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NANDA NUTRITIONS — ERP & Gate Portal</title>
+  <title>NANDA NUTRITIONS — Official ERP Portal</title>
   <style>
     :root {
-      --navy: #0b2d48;
-      --blue: #144b78;
-      --gold: #c88a1e;
+      --gov-dark: #0a2540;
+      --gov-blue: #124570;
+      --gov-strip: #d49b27;
       --bg: #eef2f6;
-      --card: #ffffff;
-      --line: #cfd8e3;
-      --text: #10202b;
-      --muted: #526473;
-      --ok: #146c43;
+      --surface: #ffffff;
+      --border: #c6d1dc;
+      --text: #0f1f2e;
+      --muted: #526575;
+      --ok: #136f45;
       --err: #b42318;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); }
-    .topbar {
-      background: var(--navy); color: #fff; border-bottom: 4px solid var(--gold);
-      padding: 10px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-    }
-    .title { font-size: 17px; font-weight: 700; }
-    .sub { font-size: 11px; opacity: 0.9; }
-    .pill { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); padding: 4px 10px; border-radius: 3px; font-size: 12px; }
-    .nav { background: var(--blue); padding: 0 18px; display: flex; flex-wrap: wrap; gap: 2px; }
-    .nav button {
-      background: none; border: 0; color: #e6eef5; padding: 10px 14px; font-size: 13px; cursor: pointer;
-      border-bottom: 3px solid transparent;
-    }
-    .nav button.active, .nav button:hover { color: #fff; background: rgba(255,255,255,0.1); border-bottom-color: var(--gold); }
-    .wrap { max-width: 1240px; margin: 16px auto; padding: 0 14px; }
-    .panel { background: var(--card); border: 1px solid var(--line); padding: 14px; margin-bottom: 14px; }
-    .head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
-    .head h2 { margin: 0; font-size: 14px; color: var(--navy); text-transform: uppercase; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
-    label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 3px; }
-    input, select { width: 100%; padding: 7px 9px; border: 1px solid #b8c4d0; border-radius: 2px; font-size: 13px; background: #fff; }
+    body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+    .gov-banner { background: var(--gov-dark); color: #fff; border-bottom: 4px solid var(--gov-strip); padding: 10px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .gov-title { font-size: 17px; font-weight: 700; letter-spacing: 0.4px; }
+    .gov-sub { font-size: 11px; opacity: 0.9; }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .badge { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28); padding: 4px 10px; border-radius: 2px; font-size: 12px; }
+    .layout { display: grid; grid-template-columns: 230px 1fr; min-height: calc(100vh - 64px); }
+    .sidebar { background: #142c44; color: #dbe6f0; padding: 12px 0; border-right: 1px solid #0b1b2b; }
+    .side-btn { width: 100%; background: none; border: 0; color: #dbe6f0; text-align: left; padding: 11px 16px; font-size: 13px; cursor: pointer; border-left: 4px solid transparent; }
+    .side-btn:hover, .side-btn.active { background: rgba(255,255,255,0.09); color: #fff; border-left-color: var(--gov-strip); }
+    .side-foot { margin-top: 18px; padding: 12px 16px; border-top: 1px solid rgba(255,255,255,0.14); display: flex; flex-direction: column; gap: 8px; }
+    .main { padding: 16px; max-width: 1280px; width: 100%; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--gov-blue); padding: 10px 12px; }
+    .kpi small { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; font-weight: 600; }
+    .kpi strong { display: block; font-size: 21px; margin-top: 4px; color: var(--gov-dark); }
+    .card { background: var(--surface); border: 1px solid var(--border); padding: 14px; margin-bottom: 14px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+    .card-head h2 { margin: 0; font-size: 14px; text-transform: uppercase; color: var(--gov-dark); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; }
+    label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+    input, select { width: 100%; padding: 7px 9px; border: 1px solid #aebbc8; border-radius: 2px; font-size: 13px; background: #fff; }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-    .btn { background: var(--blue); color: #fff; border: 0; padding: 8px 13px; font-size: 13px; border-radius: 2px; cursor: pointer; }
-    .btn.sec { background: #4b5d6b; }
+    .btn { background: var(--gov-blue); color: #fff; border: 0; padding: 8px 13px; font-size: 13px; border-radius: 2px; cursor: pointer; }
+    .btn.sec { background: #4a5b6b; }
     .btn.warn { background: #8a5a00; }
-    .btn.del { background: #991b1b; padding: 4px 8px; font-size: 11px; }
+    .btn.sm { padding: 4px 8px; font-size: 11px; }
     .msg { margin-top: 8px; font-size: 12px; font-weight: 600; min-height: 16px; }
     .ok { color: var(--ok); }
     .err { color: var(--err); }
     .tbl-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; white-space: nowrap; }
-    th { background: #dce5ee; color: var(--navy); }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; white-space: nowrap; }
+    th { background: #dde6ef; color: var(--gov-dark); }
     .hidden { display: none; }
-    .login-box { max-width: 430px; margin: 36px auto; }
-
-    /* Half-A4 Slip Modal */
-    .slip-backdrop {
-      position: fixed; inset: 0; background: rgba(11, 45, 72, 0.55);
-      display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 999;
-    }
-    .slip-backdrop.hidden { display: none; }
-    .slip-sheet {
-      width: 148mm; max-width: 100%; background: #fff; border: 2px solid #0b2d48; padding: 14px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.3);
-    }
-    .slip-head { display: flex; justify-content: space-between; border-bottom: 2px solid #0b2d48; padding-bottom: 6px; margin-bottom: 10px; }
-    .slip-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    .slip-table td { border: 1px solid #cfd8e3; padding: 5px 7px; white-space: normal; }
-    .slip-sign { display: flex; justify-content: space-between; margin-top: 24px; font-size: 11px; }
-
+    .login-card { max-width: 430px; margin: 40px auto; }
+    .slip-bg { position: fixed; inset: 0; background: rgba(10,37,64,0.6); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 999; }
+    .slip-bg.hidden { display: none; }
+    .slip-box { width: 148mm; max-width: 100%; background: #fff; border: 2px solid var(--gov-dark); padding: 14px; }
+    .slip-top { display: flex; justify-content: space-between; border-bottom: 2px solid var(--gov-dark); padding-bottom: 6px; margin-bottom: 10px; }
+    .slip-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .slip-tbl td { border: 1px solid var(--border); padding: 5px 7px; white-space: normal; }
+    .slip-signs { display: flex; justify-content: space-between; margin-top: 22px; font-size: 11px; }
+    @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } .sidebar { display: flex; flex-wrap: wrap; padding: 4px; } .side-btn { width: auto; border-left: 0; border-bottom: 3px solid transparent; } .side-foot { display: none; } }
     @media print {
       body * { visibility: hidden; }
       #slipModal, #slipModal * { visibility: visible; }
       #slipModal { position: static; background: none; padding: 0; }
-      .slip-backdrop { display: block; }
       .no-print { display: none !important; }
       @page { size: A5 portrait; margin: 6mm; }
     }
   </style>
 </head>
 <body>
-  <div class="topbar">
+  <header class="gov-banner">
     <div>
-      <div class="title">NANDA NUTRITIONS — ERP PORTAL</div>
-      <div class="sub">Inward (GR) • Outward (DC) • Reports • Master Data • Users</div>
+      <div class="gov-title">NANDA NUTRITIONS — ERP & GATE PORTAL</div>
+      <div class="gov-sub">Master-Controlled Inward (GR) & Outward (DC) • Admin Edit • Half-A4 Slip</div>
     </div>
-    <div style="display:flex;gap:8px;align-items:center;">
-      <span id="apiBadge" class="pill">API: Not Set</span>
-      <span id="roleBadge" class="pill">Guest</span>
+    <div class="badges">
+      <span id="apiBadge" class="badge">API: Ready</span>
+      <span id="roleBadge" class="badge">Guest</span>
     </div>
-  </div>
+  </header>
 
-  <div id="navBar" class="nav hidden">
-    <button type="button" class="active" data-tab="inward" onclick="switchTab('inward')">Inward Entry (GR)</button>
-    <button type="button" data-tab="outward" onclick="switchTab('outward')">Outward Entry (DC)</button>
-    <button type="button" data-tab="reports" onclick="switchTab('reports')">Records & Reports</button>
-    <button type="button" data-tab="master" onclick="switchTab('master')">Master Data</button>
-    <button type="button" data-tab="users" onclick="switchTab('users')">Users (Admin)</button>
-    <button type="button" data-tab="config" onclick="switchTab('config')">Backend Sync</button>
-  </div>
-
-  <div class="wrap">
-    <div id="loginView" class="panel login-box">
-      <div class="head"><h2>Portal Login</h2></div>
+  <div id="loginScreen" class="main">
+    <div class="card login-card">
+      <div class="card-head"><h2>Portal Login</h2></div>
       <label for="loginUrl">Apps Script Web App URL (/exec)</label>
       <input id="loginUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
       <div style="margin-top:10px;">
-        <label for="loginUser">Username</label>
-        <input id="loginUser" type="text" value="admin" />
+        <label for="loginRole">Login Role</label>
+        <select id="loginRole">
+          <option value="ADMIN">ADMIN (Edit Access)</option>
+          <option value="OPERATOR">OPERATOR (Entry Only)</option>
+        </select>
       </div>
       <div style="margin-top:10px;">
         <label for="loginPass">Password</label>
-        <input id="loginPass" type="password" placeholder="admin123" />
+        <input id="loginPass" type="password" placeholder="Enter password" />
       </div>
       <div class="actions">
         <button type="button" class="btn" onclick="doLogin()">Login</button>
@@ -119,73 +105,85 @@
       </div>
       <div id="loginMsg" class="msg"></div>
     </div>
+  </div>
 
-    <div id="appView" class="hidden">
-      <div id="tab-inward" class="panel">
-        <div class="head">
-          <h2>Inward Entry (GR)</h2>
-          <button type="button" class="btn sec" onclick="doLogout()">Logout</button>
-        </div>
-        <div id="form-inward"></div>
+  <div id="portalLayout" class="layout hidden">
+    <aside class="sidebar">
+      <button type="button" class="side-btn active" data-tab="dash" onclick="switchTab('dash')">Dashboard</button>
+      <button type="button" class="side-btn" data-tab="inward" onclick="switchTab('inward')">Inward Entry (GR)</button>
+      <button type="button" class="side-btn" data-tab="outward" onclick="switchTab('outward')">Outward Entry (DC)</button>
+      <button type="button" class="side-btn" data-tab="reports" onclick="switchTab('reports')">Records & Reports</button>
+      <button type="button" class="side-btn" data-tab="master" onclick="switchTab('master')">Master Data</button>
+      <button type="button" class="side-btn" data-tab="edit" onclick="switchTab('edit')">Edit Records (Admin)</button>
+      <button type="button" class="side-btn" data-tab="config" onclick="switchTab('config')">Backend Sync</button>
+      <div class="side-foot">
+        <button type="button" class="btn warn sm" onclick="exportCsv()">Export CSV</button>
+        <button type="button" class="btn sec sm" onclick="doLogout()">Logout</button>
       </div>
+    </aside>
 
-      <div id="tab-outward" class="panel hidden">
-        <div class="head">
-          <h2>Outward Entry (DC)</h2>
-          <button type="button" class="btn sec" onclick="doLogout()">Logout</button>
-        </div>
-        <div id="form-outward"></div>
-      </div>
+    <main class="main">
+      <section class="kpi-grid">
+        <div class="kpi"><small>Today Entries</small><strong id="kTodayAll">0</strong></div>
+        <div class="kpi"><small>Today IN (GR)</small><strong id="kTodayIn">0</strong></div>
+        <div class="kpi"><small>Today OUT (DC)</small><strong id="kTodayOut">0</strong></div>
+        <div class="kpi"><small>Total Entries</small><strong id="kTotalAll">0</strong></div>
+        <div class="kpi"><small>Total IN (GR)</small><strong id="kTotalIn">0</strong></div>
+        <div class="kpi"><small>Total OUT (DC)</small><strong id="kTotalOut">0</strong></div>
+      </section>
 
-      <div id="tab-reports" class="panel hidden">
-        <div class="head">
+      <section id="tab-dash" class="card">
+        <div class="card-head"><h2>Daily Summary</h2></div>
+        <div id="dashNote" style="font-size:13px;color:var(--muted);">Master Data లో ఐటమ్స్ చేర్చిన తర్వాతే Inward/Outward డ్రాప్‌డౌన్‌లలో కనిపిస్తాయి. తప్పు ఎంట్రీలను Admin మాత్రమే Edit చేయగలరు.</div>
+      </section>
+
+      <section id="tab-inward" class="card hidden">
+        <div class="card-head"><h2>Inward Entry (GR) — Master Only</h2></div>
+        <div id="form-in"></div>
+      </section>
+
+      <section id="tab-outward" class="card hidden">
+        <div class="card-head"><h2>Outward Entry (DC) — Master Only</h2></div>
+        <div id="form-out"></div>
+      </section>
+
+      <section id="tab-reports" class="card hidden">
+        <div class="card-head">
           <h2>Records & Reports</h2>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <input id="repSearch" type="text" placeholder="Search Doc / Account / Party / Material..." oninput="renderReports()" style="width:230px;" />
-            <button type="button" class="btn sec" onclick="testGet(false)">Sync Status</button>
-            <button type="button" class="btn warn" onclick="exportCsv()">Download Excel (CSV)</button>
+            <input id="repFilter" type="text" placeholder="Filter Doc / Account / Party..." oninput="renderTables()" style="width:220px;" />
+            <button type="button" class="btn warn sm" onclick="exportCsv()">Download CSV</button>
           </div>
         </div>
         <div class="tbl-wrap">
           <table>
             <thead>
               <tr>
-                <th>Doc No</th>
-                <th>Type</th>
-                <th>Date</th>
-                <th>Account</th>
-                <th>Party</th>
-                <th>Material</th>
-                <th>Bags</th>
-                <th>Kgs/Tons</th>
-                <th>Amount ₹</th>
-                <th>Entry By</th>
-                <th>Slip</th>
+                <th>Doc No</th><th>Type</th><th>Date</th><th>Account</th><th>Party</th><th>Material</th><th>Bags</th><th>Kgs/Tons</th><th>Amount ₹</th><th>Entry By</th><th>Slip</th>
               </tr>
             </thead>
             <tbody id="repBody"></tbody>
           </table>
         </div>
-        <div id="repMsg" class="msg"></div>
-      </div>
+      </section>
 
-      <div id="tab-master" class="panel hidden">
-        <div class="head"><h2>Master Data Management</h2></div>
+      <section id="tab-master" class="card hidden">
+        <div class="card-head"><h2>Master Data (List-wise Setup)</h2></div>
         <div class="grid">
           <div>
             <label for="mCat">Category</label>
             <select id="mCat">
               <option value="Account">Account</option>
-              <option value="Party Name">Party Name</option>
+              <option value="Party">Party</option>
               <option value="Material">Material</option>
               <option value="Billing">Billing</option>
-              <option value="Delivered Location">Delivered Location</option>
+              <option value="Location">Location</option>
             </select>
           </div>
-          <div><label for="mName">Name</label><input id="mName" type="text" placeholder="e.g. Main Account / DDGS" /></div>
-          <div><label for="mNotes">Notes / GST / Phone</label><input id="mNotes" type="text" placeholder="Optional details" /></div>
+          <div><label for="mName">Master Name *</label><input id="mName" type="text" placeholder="e.g. Main Account / DDGS" /></div>
+          <div><label for="mNotes">Notes / GST / Phone</label><input id="mNotes" type="text" /></div>
         </div>
-        <div class="actions"><button type="button" class="btn" onclick="addMaster()">Add Item</button></div>
+        <div class="actions"><button type="button" class="btn" onclick="addMaster()">Add to Master</button></div>
         <div id="masterMsg" class="msg"></div>
         <div class="tbl-wrap" style="margin-top:10px;">
           <table>
@@ -193,160 +191,76 @@
             <tbody id="masterBody"></tbody>
           </table>
         </div>
-      </div>
+      </section>
 
-      <div id="tab-users" class="panel hidden">
-        <div class="head"><h2>Users (Admin)</h2></div>
-        <div class="grid">
-          <div><label for="uFull">Full Name</label><input id="uFull" type="text" placeholder="Ramesh Kumar" /></div>
-          <div><label for="uName">Username</label><input id="uName" type="text" placeholder="operator1" /></div>
-          <div>
-            <label for="uRole">Role</label>
-            <select id="uRole">
-              <option value="Master Admin">Master Admin</option>
-              <option value="Operator">Operator</option>
-              <option value="Supervisor">Supervisor</option>
-            </select>
-          </div>
-          <div>
-            <label for="uStatus">Status</label>
-            <select id="uStatus"><option value="Active">Active</option><option value="Inactive">Inactive</option></select>
-          </div>
+      <section id="tab-edit" class="card hidden">
+        <div class="card-head"><h2>Edit Records (Admin Only)</h2></div>
+        <div id="editLockMsg" class="msg err"></div>
+        <div id="editBox" class="grid hidden" style="margin-bottom:10px;">
+          <div><label for="eDoc">Doc No</label><input id="eDoc" type="text" readonly /></div>
+          <div><label for="eAccount">Account (Master)</label><select id="eAccount"></select></div>
+          <div><label for="eParty">Party (Master)</label><select id="eParty"></select></div>
+          <div><label for="eMaterial">Material (Master)</label><select id="eMaterial"></select></div>
+          <div><label for="eBags">Bags</label><input id="eBags" type="number" /></div>
+          <div><label for="eAmount">Amount ₹</label><input id="eAmount" type="number" step="0.01" /></div>
+          <div class="actions" style="align-items:end;"><button type="button" class="btn" onclick="saveEdit()">Update Record</button></div>
         </div>
-        <div class="actions"><button type="button" class="btn" onclick="addUser()">Add User</button></div>
-        <div id="userMsg" class="msg"></div>
-        <div class="tbl-wrap" style="margin-top:10px;">
+        <div class="tbl-wrap">
           <table>
-            <thead><tr><th>Full Name</th><th>Username</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
-            <tbody id="usersBody"></tbody>
+            <thead><tr><th>Doc No</th><th>Type</th><th>Date</th><th>Account</th><th>Party</th><th>Material</th><th>Bags</th><th>Amount ₹</th><th>Action</th></tr></thead>
+            <tbody id="editBody"></tbody>
           </table>
         </div>
-      </div>
+      </section>
 
-      <div id="tab-config" class="panel hidden">
-        <div class="head"><h2>Backend Connection (/exec)</h2></div>
+      <section id="tab-config" class="card hidden">
+        <div class="card-head"><h2>Backend Connection (/exec)</h2></div>
         <label for="cfgUrl">Apps Script Web App URL</label>
-        <input id="cfgUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
-        <div class="actions"><button type="button" class="btn" onclick="saveConfig()">Save & Test doGet</button></div>
+        <input id="cfgUrl" type="url" />
+        <div class="actions"><button type="button" class="btn" onclick="saveUrl()">Save & Test doGet</button></div>
         <div id="cfgMsg" class="msg"></div>
-      </div>
-    </div>
+      </section>
+    </main>
   </div>
 
-  <!-- Half-A4 Print Slip Modal -->
-  <div id="slipModal" class="slip-backdrop hidden">
-    <div class="slip-sheet">
-      <div class="slip-head">
-        <div>
-          <strong>NANDA NUTRITIONS</strong><br />
-          <small id="slipSubtitle">Half-A4 Gate Slip</small>
-        </div>
-        <div style="text-align:right;">
-          <strong id="slipDocNo">GR-001</strong><br />
-          <small id="slipDate"></small>
-        </div>
+  <!-- Half-A4 Slip Modal -->
+  <div id="slipModal" class="slip-bg hidden">
+    <div class="slip-box">
+      <div class="slip-top">
+        <div><strong>NANDA NUTRITIONS</strong><br /><small id="slipType">Half-A4 Slip</small></div>
+        <div style="text-align:right;"><strong id="slipDoc"></strong><br /><small id="slipDate"></small></div>
       </div>
-      <table class="slip-table" id="slipRows"></table>
-      <div class="slip-sign">
-        <span>Operator Sign</span>
-        <span>Driver / Party Sign</span>
-        <span>Authorized Sign</span>
-      </div>
-      <div class="actions no-print" style="margin-top:14px;">
-        <button type="button" class="btn" onclick="window.print()">Print Half-A4 Slip</button>
+      <table class="slip-tbl" id="slipRows"></table>
+      <div class="slip-signs"><span>Operator</span><span>Driver / Party</span><span>Admin</span></div>
+      <div class="actions no-print" style="margin-top:12px;">
+        <button type="button" class="btn" onclick="window.print()">Print / Save PDF</button>
+        <button type="button" class="btn warn" onclick="downloadSlipHtml()">Download Slip</button>
         <button type="button" class="btn sec" onclick="closeSlip()">Close</button>
       </div>
     </div>
   </div>
 
   <script>
-    const URL_KEY = 'nanda_erp_exec_url';
-    const AUTH_KEY = 'nanda_erp_auth_user';
-    const MASTER_KEY = 'nanda_erp_masters_v2';
-    const USERS_KEY = 'nanda_erp_users_v2';
+    const DEFAULT_EXEC_URL = ''; // అవసరమైతే మీ /exec లింక్ ఇక్కడ పెట్టండి
+    const URL_KEY = 'nanda_erp_url_v3';
+    const ROLE_KEY = 'nanda_erp_role_v3';
+    const MASTER_KEY = 'nanda_erp_master_v3';
 
-    const records = [];
+    let records = [];
+    let editIndex = -1;
+    let currentSlip = null;
     let masters = JSON.parse(localStorage.getItem(MASTER_KEY) || 'null') || [
       { cat: 'Account', name: 'Main Account', notes: 'Default' },
-      { cat: 'Party Name', name: 'NANDA NUTRITIONS', notes: '' },
-      { cat: 'Material', name: 'DDGS', notes: '50 kg' }
+      { cat: 'Party', name: 'NANDA NUTRITIONS', notes: '' },
+      { cat: 'Material', name: 'DDGS', notes: '50 kg' },
+      { cat: 'Billing', name: 'NANDA NUTRITIONS', notes: '' },
+      { cat: 'Location', name: 'Main Mill', notes: '' }
     ];
-    let users = JSON.parse(localStorage.getItem(USERS_KEY) || 'null') || [
-      { full: 'Master Admin', username: 'admin', role: 'Master Admin', status: 'Active' }
-    ];
 
-    function buildEntryForm(containerId, mode) {
-      const prefix = mode === 'IN' ? 'in_' : 'out_';
-      const docLabel = mode === 'IN' ? 'GR No' : 'DC No';
-      const today = new Date().toISOString().slice(0, 10);
-      document.getElementById(containerId).innerHTML = `
-        <div class="grid">
-          <div><label>1. Date *</label><input id="${prefix}date" type="date" value="${today}" /></div>
-          <div><label>2. Account *</label><input id="${prefix}acc" list="dl_acc" type="text" placeholder="Main Account" /></div>
-          <div><label>3. Driver Name *</label><input id="${prefix}driver" type="text" /></div>
-          <div><label>4. Mobile No *</label><input id="${prefix}mobile" type="text" placeholder="98xxxxxxxx" /></div>
-          <div><label>5. ${docLabel} / Invoice No *</label><input id="${prefix}doc" type="text" placeholder="${mode === 'IN' ? 'GR-001' : 'DC-001'}" /></div>
-          <div><label>6. Party Name (Master)</label><input id="${prefix}party" list="dl_party" type="text" /></div>
-          <div><label>7. Material (Master)</label><input id="${prefix}mat" list="dl_mat" type="text" /></div>
-          <div><label>8. Bags *</label><input id="${prefix}bags" type="number" step="1" value="0" oninput="calcWeight('${prefix}')" /></div>
-          <div><label>9. Bag Weight (kg) *</label><input id="${prefix}bagwt" type="number" step="0.1" value="50" oninput="calcWeight('${prefix}')" /></div>
-          <div><label>10. Kgs / Tons (Auto)</label><input id="${prefix}wt" type="text" readonly value="0 kg / 0.000 T" /></div>
-          <div><label>11. Billing (Master)</label><input id="${prefix}bill" list="dl_bill" type="text" /></div>
-          <div><label>12. Delivered Location</label><input id="${prefix}loc" list="dl_loc" type="text" /></div>
-          <div><label>13. Amount (₹) *</label><input id="${prefix}amt" type="number" step="0.01" value="0" /></div>
-          <div><label>14. Remarks</label><input id="${prefix}rem" type="text" /></div>
-          <div><label>15. Entry By / Operator</label><input id="${prefix}by" type="text" readonly value="${esc(sessionStorage.getItem(AUTH_KEY) || 'admin')}" /></div>
-        </div>
-        <div class="actions">
-          <button type="button" class="btn" onclick="submitEntry('${mode}')">Save Entry & Open Half-A4 Slip</button>
-          <button type="button" class="btn sec" onclick="clearForm('${prefix}')">Clear</button>
-        </div>
-        <div id="${prefix}msg" class="msg"></div>
-      `;
-    }
-
-    function ensureDatalists() {
-      if (document.getElementById('dl_acc')) return;
-      const div = document.createElement('div');
-      div.innerHTML = `
-        <datalist id="dl_acc"></datalist>
-        <datalist id="dl_party"></datalist>
-        <datalist id="dl_mat"></datalist>
-        <datalist id="dl_bill"></datalist>
-        <datalist id="dl_loc"></datalist>
-      `;
-      document.body.appendChild(div);
-    }
-
-    function calcWeight(prefix) {
-      const bags = Number(document.getElementById(prefix + 'bags').value) || 0;
-      const wt = Number(document.getElementById(prefix + 'bagwt').value) || 0;
-      const totalKg = bags * wt;
-      document.getElementById(prefix + 'wt').value = totalKg.toFixed(0) + ' kg / ' + (totalKg / 1000).toFixed(3) + ' T';
-    }
-
-    function clearForm(prefix) {
-      ['driver', 'mobile', 'doc', 'party', 'mat', 'bill', 'loc', 'rem'].forEach(function(k) {
-        const el = document.getElementById(prefix + k);
-        if (el) el.value = '';
+    function esc(v) {
+      return String(v || '').replace(/[&<>"']/g, function(c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
       });
-      document.getElementById(prefix + 'bags').value = '0';
-      document.getElementById(prefix + 'amt').value = '0';
-      calcWeight(prefix);
-    }
-
-    const savedUrl = localStorage.getItem(URL_KEY) || '';
-    document.getElementById('loginUrl').value = savedUrl;
-    document.getElementById('cfgUrl').value = savedUrl;
-    setBadge(savedUrl);
-    ensureDatalists();
-    buildEntryForm('form-inward', 'IN');
-    buildEntryForm('form-outward', 'OUT');
-
-    if (sessionStorage.getItem(AUTH_KEY)) enterApp(sessionStorage.getItem(AUTH_KEY));
-
-    function setBadge(url) {
-      document.getElementById('apiBadge').textContent = url && url.includes('/exec') ? 'API: Connected' : 'API: Not Set';
     }
     function setMsg(id, text, ok) {
       const el = document.getElementById(id);
@@ -354,98 +268,132 @@
       el.textContent = text;
       el.className = 'msg ' + (ok ? 'ok' : 'err');
     }
-    function esc(v) {
-      return String(v || '').replace(/[&<>"']/g, function(c) {
-        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    function buildForm(id, mode) {
+      const p = mode === 'IN' ? 'in_' : 'out_';
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById(id).innerHTML = `
+        <div class="grid">
+          <div><label>Date *</label><input id="${p}date" type="date" value="${today}" /></div>
+          <div><label>Account (Master) *</label><select id="${p}acc"></select></div>
+          <div><label>Doc No *</label><input id="${p}doc" type="text" placeholder="${mode === 'IN' ? 'GR-001' : 'DC-001'}" /></div>
+          <div><label>Driver Name *</label><input id="${p}driver" type="text" /></div>
+          <div><label>Mobile No *</label><input id="${p}mobile" type="text" /></div>
+          <div><label>Party (Master) *</label><select id="${p}party"></select></div>
+          <div><label>Material (Master) *</label><select id="${p}mat"></select></div>
+          <div><label>Bags *</label><input id="${p}bags" type="number" value="0" oninput="calcWt('${p}')" /></div>
+          <div><label>Bag Wt (kg)</label><input id="${p}bagwt" type="number" value="50" oninput="calcWt('${p}')" /></div>
+          <div><label>Kgs / Tons</label><input id="${p}wt" type="text" readonly value="0 kg / 0.000 T" /></div>
+          <div><label>Billing (Master)</label><select id="${p}bill"></select></div>
+          <div><label>Location (Master)</label><select id="${p}loc"></select></div>
+          <div><label>Amount ₹</label><input id="${p}amt" type="number" step="0.01" value="0" /></div>
+          <div><label>Remarks</label><input id="${p}rem" type="text" /></div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn" onclick="submitMode('${mode}')">Save & Download/Open Slip</button>
+        </div>
+        <div id="${p}msg" class="msg"></div>
+      `;
+    }
+    function calcWt(p) {
+      const kg = (Number(document.getElementById(p + 'bags').value) || 0) * (Number(document.getElementById(p + 'bagwt').value) || 0);
+      document.getElementById(p + 'wt').value = kg.toFixed(0) + ' kg / ' + (kg / 1000).toFixed(3) + ' T';
+    }
+    function fillSelect(id, cat, selectedVal) {
+      const sel = document.getElementById(id);
+      if (!sel) return;
+      const list = masters.filter(function(m) { return m.cat === cat; });
+      sel.innerHTML = '<option value="">-- Select Master ' + cat + ' --</option>' + list.map(function(m) {
+        const s = selectedVal && selectedVal === m.name ? ' selected' : '';
+        return '<option value="' + esc(m.name) + '"' + s + '>' + esc(m.name) + '</option>';
+      }).join('');
+    }
+    function syncMasterDropdowns() {
+      ['in_', 'out_'].forEach(function(p) {
+        fillSelect(p + 'acc', 'Account');
+        fillSelect(p + 'party', 'Party');
+        fillSelect(p + 'mat', 'Material');
+        fillSelect(p + 'bill', 'Billing');
+        fillSelect(p + 'loc', 'Location');
       });
     }
+
+    const savedUrl = localStorage.getItem(URL_KEY) || DEFAULT_EXEC_URL;
+    document.getElementById('loginUrl').value = savedUrl;
+    document.getElementById('cfgUrl').value = savedUrl;
+    document.getElementById('apiBadge').textContent = savedUrl ? 'API: Ready' : 'API: Not Set';
+    buildForm('form-in', 'IN');
+    buildForm('form-out', 'OUT');
+    syncMasterDropdowns();
+
+    if (sessionStorage.getItem(ROLE_KEY)) enterPortal(sessionStorage.getItem(ROLE_KEY));
+
     function getUrl(fromLogin) {
       const raw = (fromLogin ? document.getElementById('loginUrl').value : document.getElementById('cfgUrl').value).trim();
-      const url = raw || (localStorage.getItem(URL_KEY) || '').trim();
+      const url = raw || localStorage.getItem(URL_KEY) || DEFAULT_EXEC_URL;
       if (!url || !url.includes('/exec')) throw new Error('సరైన /exec URL ఇవ్వండి.');
       localStorage.setItem(URL_KEY, url);
       document.getElementById('loginUrl').value = url;
       document.getElementById('cfgUrl').value = url;
-      setBadge(url);
+      document.getElementById('apiBadge').textContent = 'API: Connected';
       return url;
     }
     async function testGet(fromLogin) {
       try {
-        const url = getUrl(fromLogin);
-        const res = await fetch(url, { method: 'GET' });
+        const res = await fetch(getUrl(fromLogin), { method: 'GET' });
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || 'doGet failed');
-        setMsg(fromLogin ? 'loginMsg' : 'repMsg', 'doGet OK (entries: ' + data.entriesCount + ', master: ' + data.masterCount + ')', true);
+        setMsg(fromLogin ? 'loginMsg' : 'cfgMsg', 'doGet OK (entries: ' + data.entriesCount + ')', true);
       } catch (err) {
-        setMsg(fromLogin ? 'loginMsg' : 'repMsg', 'Error: ' + err.message, false);
+        setMsg(fromLogin ? 'loginMsg' : 'cfgMsg', 'Error: ' + err.message, false);
       }
-    }
-    async function postExec(payload) {
-      const url = getUrl(false);
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      const txt = await res.text();
-      try { return JSON.parse(txt); } catch (e) { throw new Error('Invalid JSON response'); }
     }
     async function doLogin() {
       try {
-        const u = (document.getElementById('loginUser').value || 'admin').trim();
         const pass = document.getElementById('loginPass').value;
+        const role = document.getElementById('loginRole').value;
         if (!pass) throw new Error('Password ఇవ్వండి.');
-        getUrl(true);
+        const url = getUrl(true);
         setMsg('loginMsg', 'Logging in...', true);
-        const data = await postExec({ action: 'login', password: pass });
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'login', password: pass })
+        });
+        const data = await res.json();
         if (!data.ok) throw new Error(data.error || 'Login failed');
-        sessionStorage.setItem(AUTH_KEY, u);
-        enterApp(u);
+        sessionStorage.setItem(ROLE_KEY, role);
+        enterPortal(role);
       } catch (err) {
         setMsg('loginMsg', 'Login failed: ' + err.message, false);
       }
     }
-    function enterApp(user) {
-      document.getElementById('loginView').classList.add('hidden');
-      document.getElementById('appView').classList.remove('hidden');
-      document.getElementById('navBar').classList.remove('hidden');
-      document.getElementById('roleBadge').textContent = 'USER: ' + user.toUpperCase();
-      if (document.getElementById('in_by')) document.getElementById('in_by').value = user;
-      if (document.getElementById('out_by')) document.getElementById('out_by').value = user;
-      renderDatalists();
+    function enterPortal(role) {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('portalLayout').classList.remove('hidden');
+      document.getElementById('roleBadge').textContent = 'ROLE: ' + role;
+      const isAdmin = role === 'ADMIN';
+      document.getElementById('editLockMsg').textContent = isAdmin ? '' : 'Edit అధికారం ADMIN కి మాత్రమే ఉంది.';
+      document.getElementById('editBox').classList.toggle('hidden', !isAdmin || editIndex < 0);
+      syncMasterDropdowns();
       renderMaster();
-      renderUsers();
-      renderReports();
+      renderTables();
     }
     function doLogout() {
-      sessionStorage.removeItem(AUTH_KEY);
-      document.getElementById('loginPass').value = '';
-      document.getElementById('roleBadge').textContent = 'Guest';
-      document.getElementById('navBar').classList.add('hidden');
-      document.getElementById('appView').classList.add('hidden');
-      document.getElementById('loginView').classList.remove('hidden');
+      sessionStorage.removeItem(ROLE_KEY);
+      document.getElementById('portalLayout').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
     }
     function switchTab(tab) {
-      ['inward', 'outward', 'reports', 'master', 'users', 'config'].forEach(function(t) {
+      ['dash', 'inward', 'outward', 'reports', 'master', 'edit', 'config'].forEach(function(t) {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
       });
-      document.querySelectorAll('.nav button').forEach(function(b) {
+      document.querySelectorAll('.side-btn').forEach(function(b) {
         b.classList.toggle('active', b.getAttribute('data-tab') === tab);
       });
-      if (tab === 'reports') renderReports();
+      syncMasterDropdowns();
+      renderTables();
     }
-    function saveConfig() {
-      testGet(false).then(function() { setMsg('cfgMsg', 'URL saved & tested.', true); });
-    }
-    function renderDatalists() {
-      const map = { Account: 'dl_acc', 'Party Name': 'dl_party', Material: 'dl_mat', Billing: 'dl_bill', 'Delivered Location': 'dl_loc' };
-      Object.keys(map).forEach(function(cat) {
-        const items = masters.filter(function(m) { return m.cat === cat; });
-        document.getElementById(map[cat]).innerHTML = items.map(function(m) {
-          return '<option value="' + esc(m.name) + '"></option>';
-        }).join('');
-      });
-    }
+    function saveUrl() { testGet(false); }
     function addMaster() {
       const cat = document.getElementById('mCat').value;
       const name = document.getElementById('mName').value.trim();
@@ -455,144 +403,143 @@
       localStorage.setItem(MASTER_KEY, JSON.stringify(masters));
       document.getElementById('mName').value = '';
       document.getElementById('mNotes').value = '';
+      syncMasterDropdowns();
       renderMaster();
-      renderDatalists();
-      setMsg('masterMsg', 'Master saved.', true);
+      setMsg('masterMsg', 'Master added.', true);
     }
     function delMaster(i) {
       masters.splice(i, 1);
       localStorage.setItem(MASTER_KEY, JSON.stringify(masters));
+      syncMasterDropdowns();
       renderMaster();
-      renderDatalists();
     }
     function renderMaster() {
       document.getElementById('masterBody').innerHTML = masters.map(function(m, i) {
         return '<tr><td>' + esc(m.cat) + '</td><td>' + esc(m.name) + '</td><td>' + esc(m.notes) + '</td>' +
-          '<td><button type="button" class="btn del" onclick="delMaster(' + i + ')">Delete</button></td></tr>';
+          '<td><button type="button" class="btn sec sm" onclick="delMaster(' + i + ')">Delete</button></td></tr>';
       }).join('');
     }
-    function addUser() {
-      const full = document.getElementById('uFull').value.trim();
-      const username = document.getElementById('uName').value.trim();
-      const role = document.getElementById('uRole').value;
-      const status = document.getElementById('uStatus').value;
-      if (!username) { setMsg('userMsg', 'Username ఇవ్వండి.', false); return; }
-      users.unshift({ full: full || username, username: username, role: role, status: status });
-      localStorage.setItem(USERS_KEY, JSON.stringify(users));
-      document.getElementById('uFull').value = '';
-      document.getElementById('uName').value = '';
-      renderUsers();
-      setMsg('userMsg', 'User added.', true);
-    }
-    function delUser(i) {
-      if (users[i] && users[i].username === 'admin') { setMsg('userMsg', 'Primary admin తీయలేరు.', false); return; }
-      users.splice(i, 1);
-      localStorage.setItem(USERS_KEY, JSON.stringify(users));
-      renderUsers();
-    }
-    function renderUsers() {
-      document.getElementById('usersBody').innerHTML = users.map(function(u, i) {
-        return '<tr><td>' + esc(u.full) + '</td><td>' + esc(u.username) + '</td><td>' + esc(u.role) + '</td><td>' + esc(u.status) + '</td>' +
-          '<td><button type="button" class="btn del" onclick="delUser(' + i + ')">Delete</button></td></tr>';
-      }).join('');
-    }
-    async function submitEntry(mode) {
-      const prefix = mode === 'IN' ? 'in_' : 'out_';
+    async function submitMode(mode) {
+      const p = mode === 'IN' ? 'in_' : 'out_';
       const rec = {
+        mode: mode,
         type: mode === 'IN' ? 'INWARD (GR)' : 'OUTWARD (DC)',
-        date: document.getElementById(prefix + 'date').value,
-        account: document.getElementById(prefix + 'acc').value.trim() || 'Main Account',
-        driver: document.getElementById(prefix + 'driver').value.trim(),
-        mobile: document.getElementById(prefix + 'mobile').value.trim(),
-        docNo: document.getElementById(prefix + 'doc').value.trim() || (mode + '-' + (records.length + 1)),
-        party: document.getElementById(prefix + 'party').value.trim(),
-        material: document.getElementById(prefix + 'mat').value.trim(),
-        bags: document.getElementById(prefix + 'bags').value || '0',
-        wt: document.getElementById(prefix + 'wt').value || '0 kg / 0.000 T',
-        billing: document.getElementById(prefix + 'bill').value.trim(),
-        location: document.getElementById(prefix + 'loc').value.trim(),
-        amount: document.getElementById(prefix + 'amt').value || '0',
-        remarks: document.getElementById(prefix + 'rem').value.trim(),
-        entryBy: document.getElementById(prefix + 'by').value || 'admin',
-        sync: 'Saving...'
+        date: document.getElementById(p + 'date').value,
+        account: document.getElementById(p + 'acc').value,
+        docNo: document.getElementById(p + 'doc').value.trim() || (mode + '-' + (records.length + 1)),
+        driver: document.getElementById(p + 'driver').value.trim(),
+        mobile: document.getElementById(p + 'mobile').value.trim(),
+        party: document.getElementById(p + 'party').value,
+        material: document.getElementById(p + 'mat').value,
+        bags: document.getElementById(p + 'bags').value || '0',
+        wt: document.getElementById(p + 'wt').value || '0 kg / 0.000 T',
+        billing: document.getElementById(p + 'bill').value,
+        location: document.getElementById(p + 'loc').value,
+        amount: document.getElementById(p + 'amt').value || '0',
+        remarks: document.getElementById(p + 'rem').value.trim(),
+        entryBy: sessionStorage.getItem(ROLE_KEY) || 'ADMIN'
       };
-      if (!rec.party || !rec.material) {
-        setMsg(prefix + 'msg', 'Party మరియు Material తప్పనిసరి.', false);
+      if (!rec.account || !rec.party || !rec.material) {
+        setMsg(p + 'msg', 'Account, Party, Material తప్పనిసరిగా Master నుండి ఎంచుకోవాలి.', false);
         return;
       }
       records.unshift(rec);
-      renderReports();
+      renderTables();
       openSlip(rec);
-
       try {
-        const data = await postExec({
-          action: 'addEntry',
-          row: {
-            date: rec.date,
-            type: rec.type,
-            vehicle: rec.docNo + ' | ' + rec.driver,
-            party: rec.party + ' [' + rec.account + ']',
-            material: rec.material,
-            qty: rec.wt + ' | ₹' + rec.amount
-          }
+        const res = await fetch(getUrl(false), {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'addEntry',
+            row: {
+              date: rec.date,
+              type: rec.type,
+              vehicle: rec.docNo + ' | ' + rec.driver,
+              party: rec.party + ' [' + rec.account + ']',
+              material: rec.material,
+              qty: rec.wt + ' | ₹' + rec.amount
+            }
+          })
         });
+        const data = await res.json();
         if (!data.ok) throw new Error(data.error || 'Save failed');
-        rec.sync = 'Saved';
-        setMsg(prefix + 'msg', 'Saved to Google Sheet & Half-A4 Slip opened.', true);
+        setMsg(p + 'msg', 'Saved to Sheet & Slip opened.', true);
       } catch (err) {
-        rec.sync = 'Local';
-        setMsg(prefix + 'msg', 'Slip opened; Sheet error: ' + err.message, false);
+        setMsg(p + 'msg', 'Slip opened; Sheet error: ' + err.message, false);
       }
-      renderReports();
     }
-    function openSlip(rec) {
-      document.getElementById('slipSubtitle').textContent = rec.type + ' — Half-A4 Slip';
-      document.getElementById('slipDocNo').textContent = rec.docNo;
-      document.getElementById('slipDate').textContent = rec.date;
-      document.getElementById('slipRows').innerHTML = [
-        ['Account', rec.account],
-        ['Party Name', rec.party],
-        ['Material', rec.material],
-        ['Bags', rec.bags],
-        ['Kgs / Tons', rec.wt],
-        ['Driver / Mobile', rec.driver + ' / ' + rec.mobile],
-        ['Billing', rec.billing],
-        ['Location', rec.location],
-        ['Amount (₹)', rec.amount],
-        ['Entry By', rec.entryBy],
-        ['Remarks', rec.remarks]
-      ].map(function(pair) {
-        return '<tr><td style="width:36%;font-weight:600;">' + esc(pair[0]) + '</td><td>' + esc(pair[1]) + '</td></tr>';
-      }).join('');
-      document.getElementById('slipModal').classList.remove('hidden');
+    function startEdit(i) {
+      if (sessionStorage.getItem(ROLE_KEY) !== 'ADMIN') return;
+      editIndex = i;
+      const r = records[i];
+      document.getElementById('editBox').classList.remove('hidden');
+      document.getElementById('eDoc').value = r.docNo;
+      fillSelect('eAccount', 'Account', r.account);
+      fillSelect('eParty', 'Party', r.party);
+      fillSelect('eMaterial', 'Material', r.material);
+      document.getElementById('eBags').value = r.bags;
+      document.getElementById('eAmount').value = r.amount;
     }
-    function closeSlip() {
-      document.getElementById('slipModal').classList.add('hidden');
+    function saveEdit() {
+      if (sessionStorage.getItem(ROLE_KEY) !== 'ADMIN' || editIndex < 0) return;
+      const r = records[editIndex];
+      r.account = document.getElementById('eAccount').value || r.account;
+      r.party = document.getElementById('eParty').value || r.party;
+      r.material = document.getElementById('eMaterial').value || r.material;
+      r.bags = document.getElementById('eBags').value;
+      r.amount = document.getElementById('eAmount').value;
+      editIndex = -1;
+      document.getElementById('editBox').classList.add('hidden');
+      renderTables();
     }
-    function renderReports() {
-      const q = (document.getElementById('repSearch').value || '').trim().toLowerCase();
+    function renderTables() {
+      const today = new Date().toISOString().slice(0, 10);
+      const tAll = records.filter(function(r) { return r.date === today; });
+      document.getElementById('kTodayAll').textContent = tAll.length;
+      document.getElementById('kTodayIn').textContent = tAll.filter(function(r) { return r.mode === 'IN'; }).length;
+      document.getElementById('kTodayOut').textContent = tAll.filter(function(r) { return r.mode === 'OUT'; }).length;
+      document.getElementById('kTotalAll').textContent = records.length;
+      document.getElementById('kTotalIn').textContent = records.filter(function(r) { return r.mode === 'IN'; }).length;
+      document.getElementById('kTotalOut').textContent = records.filter(function(r) { return r.mode === 'OUT'; }).length;
+
+      const q = (document.getElementById('repFilter').value || '').trim().toLowerCase();
       const filtered = records.filter(function(r) {
         if (!q) return true;
-        return (r.docNo + ' ' + r.account + ' ' + r.party + ' ' + r.material + ' ' + r.entryBy).toLowerCase().indexOf(q) >= 0;
+        return (r.docNo + ' ' + r.account + ' ' + r.party + ' ' + r.material).toLowerCase().indexOf(q) >= 0;
       });
-      document.getElementById('repBody').innerHTML = filtered.map(function(r, idx) {
-        return '<tr>' +
-          '<td>' + esc(r.docNo) + '</td>' +
-          '<td>' + esc(r.type) + '</td>' +
-          '<td>' + esc(r.date) + '</td>' +
-          '<td>' + esc(r.account) + '</td>' +
-          '<td>' + esc(r.party) + '</td>' +
-          '<td>' + esc(r.material) + '</td>' +
-          '<td>' + esc(r.bags) + '</td>' +
-          '<td>' + esc(r.wt) + '</td>' +
-          '<td>' + esc(r.amount) + '</td>' +
-          '<td>' + esc(r.entryBy) + '</td>' +
-          '<td><button type="button" class="btn sec" style="padding:3px 7px;font-size:11px;" onclick="openSlipByIdx(' + idx + ')">Slip</button></td>' +
-          '</tr>';
+      document.getElementById('repBody').innerHTML = filtered.map(function(r, i) {
+        return '<tr><td>' + esc(r.docNo) + '</td><td>' + esc(r.type) + '</td><td>' + esc(r.date) + '</td><td>' + esc(r.account) + '</td><td>' + esc(r.party) + '</td><td>' + esc(r.material) + '</td><td>' + esc(r.bags) + '</td><td>' + esc(r.wt) + '</td><td>' + esc(r.amount) + '</td><td>' + esc(r.entryBy) + '</td><td><button type="button" class="btn sec sm" onclick="openSlipByIdx(' + i + ')">Slip</button></td></tr>';
+      }).join('');
+
+      const isAdmin = sessionStorage.getItem(ROLE_KEY) === 'ADMIN';
+      document.getElementById('editBody').innerHTML = records.map(function(r, i) {
+        const act = isAdmin ? '<button type="button" class="btn sm" onclick="startEdit(' + i + ')">Edit</button>' : 'Locked';
+        return '<tr><td>' + esc(r.docNo) + '</td><td>' + esc(r.type) + '</td><td>' + esc(r.date) + '</td><td>' + esc(r.account) + '</td><td>' + esc(r.party) + '</td><td>' + esc(r.material) + '</td><td>' + esc(r.bags) + '</td><td>' + esc(r.amount) + '</td><td>' + act + '</td></tr>';
       }).join('');
     }
-    function openSlipByIdx(i) {
-      if (records[i]) openSlip(records[i]);
+    function openSlip(rec) {
+      currentSlip = rec;
+      document.getElementById('slipType').textContent = rec.type + ' — Half-A4 Slip';
+      document.getElementById('slipDoc').textContent = rec.docNo;
+      document.getElementById('slipDate').textContent = rec.date;
+      document.getElementById('slipRows').innerHTML = [
+        ['Account', rec.account], ['Party', rec.party], ['Material', rec.material],
+        ['Bags', rec.bags], ['Kgs / Tons', rec.wt], ['Driver / Mobile', rec.driver + ' / ' + rec.mobile],
+        ['Billing', rec.billing], ['Location', rec.location], ['Amount ₹', rec.amount],
+        ['Entry By', rec.entryBy], ['Remarks', rec.remarks]
+      ].map(function(pair) { return '<tr><td style="width:35%;font-weight:700;">' + esc(pair[0]) + '</td><td>' + esc(pair[1]) + '</td></tr>'; }).join('');
+      document.getElementById('slipModal').classList.remove('hidden');
+    }
+    function openSlipByIdx(i) { if (records[i]) openSlip(records[i]); }
+    function closeSlip() { document.getElementById('slipModal').classList.add('hidden'); }
+    function downloadSlipHtml() {
+      if (!currentSlip) return;
+      const html = '<!doctype html><html><head><meta charset="utf-8"><title>' + esc(currentSlip.docNo) + '</title></head><body style="font-family:sans-serif;width:148mm;margin:10px auto;border:2px solid #0a2540;padding:12px;"><h3>NANDA NUTRITIONS — ' + esc(currentSlip.type) + '</h3><p><b>Doc:</b> ' + esc(currentSlip.docNo) + ' | <b>Date:</b> ' + esc(currentSlip.date) + '</p><table border="1" cellspacing="0" cellpadding="6" width="100%">' + document.getElementById('slipRows').innerHTML + '</table></body></html>';
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8;' }));
+      a.download = currentSlip.docNo + '_Half_A4_Slip.html';
+      a.click();
     }
     function exportCsv() {
       const headers = ['DocNo', 'Type', 'Date', 'Account', 'Party', 'Material', 'Bags', 'Kgs_Tons', 'Amount', 'EntryBy'];

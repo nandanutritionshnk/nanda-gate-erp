@@ -1,684 +1,1323 @@
 <!DOCTYPE html>
-<html lang="te">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NANDA NUTRITIONS — Enterprise Gate & Stock ERP</title>
+  <meta name="color-scheme" content="light only" />
+  <title>NANDA NUTRITIONS - Gate Entry, GR & DC Portal</title>
   <style>
     :root {
-      --navy: #0b2545; --blue: #1d4ed8; --slate: #334155; --gold: #d97706;
-      --bg: #f1f5f9; --card: #ffffff; --line: #cbd5e1; --text: #0f172a;
-      --muted: #64748b; --ok: #15803d; --err: #b91c1c;
+      color-scheme: light only;
+      --navy: #0b3c5d;
+      --navy-dark: #07273d;
+      --saffron: #ff9933;
+      --green: #138808;
+      --bg: #f3f6f9;
+      --card: #ffffff;
+      --text: #1c2833;
+      --muted: #5d6d7e;
+      --border: #d5dce4;
+      --accent: #1d6fa5;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: "Inter", "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); }
-    .topbar {
-      height: 62px; background: linear-gradient(90deg, var(--navy) 0%, #133b6b 100%); color: #fff;
-      padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      position: sticky; top: 0; z-index: 50;
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: #f3f6f9 !important;
+      color: #1c2833 !important;
+      -webkit-font-smoothing: antialiased;
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
+    body.locked { overflow: hidden; height: 100vh; }
+    body.locked > :not(#loginOverlay):not(#toastBox) {
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+    .tricolor {
+      height: 5px;
+      background: linear-gradient(90deg, #ff9933 0 33.3%, #ffffff 33.3% 66.6%, #138808 66.6% 100%);
+    }
+    header {
+      background: #0b3c5d !important;
+      color: #ffffff !important;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 3px solid #ff9933;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .logo-box {
-      width: 40px; height: 40px; border-radius: 8px; background: rgba(255,255,255,0.14);
-      border: 1px solid rgba(255,255,255,0.28); display: flex; align-items: center; justify-content: center;
-      overflow: hidden; font-weight: 800;
+      width: 48px; height: 48px; border-radius: 6px; flex: 0 0 48px;
+      background: #ffffff !important; color: #0b3c5d !important;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px; overflow: hidden;
     }
-    .logo-box img { width: 100%; height: 100%; object-fit: cover; }
-    .brand h1 { margin: 0; font-size: 16px; font-weight: 700; }
-    .brand small { display: block; font-size: 11px; color: #cbd5e1; }
-    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .chip { font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.16); color: #fff; }
-    .shell { display: grid; grid-template-columns: 235px 1fr; min-height: calc(100vh - 62px); }
-    .sidebar { background: var(--card); border-right: 1px solid var(--line); padding: 14px 10px; display: flex; flex-direction: column; gap: 4px; }
-    .nav-btn { width: 100%; border: 0; background: transparent; color: var(--slate); text-align: left; padding: 10px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .nav-btn:hover { background: #e2e8f0; color: var(--navy); }
-    .nav-btn.active { background: var(--navy); color: #fff; }
-    .sep { height: 1px; background: var(--line); margin: 8px 0; }
-    .main { padding: 20px; max-width: 1440px; width: 100%; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; border-top: 3px solid var(--navy); }
-    .stat span { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
-    .stat strong { display: block; font-size: 22px; margin-top: 5px; color: var(--navy); }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px; margin-bottom: 16px; }
-    .card-hd { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
-    .card-hd h2, .card-hd h3 { margin: 0; font-size: 15px; color: var(--navy); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
-    label { display: block; font-size: 11.5px; font-weight: 600; color: var(--slate); margin-bottom: 4px; }
-    input, select { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 13px; background: #fff; color: var(--text); }
-    input[readonly] { background: #f8fafc; color: var(--slate); }
-    .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
-    .btn { border: 0; border-radius: 7px; padding: 8px 14px; font-size: 12.5px; font-weight: 600; cursor: pointer; background: var(--blue); color: #fff; }
-    .btn.navy { background: var(--navy); }
-    .btn.ghost { background: #e2e8f0; color: var(--text); }
-    .btn.warn { background: var(--gold); color: #fff; }
-    .btn.danger { background: var(--err); color: #fff; }
-    .btn.sm { padding: 5px 9px; font-size: 11.5px; }
-    .msg { margin-top: 10px; font-size: 12.5px; font-weight: 600; min-height: 18px; }
-    .ok { color: var(--ok); } .err { color: var(--err); }
-    .tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
-    th { background: #f8fafc; color: var(--navy); font-weight: 700; }
-    tfoot td { background: #f1f5f9; font-weight: 700; color: var(--navy); }
-    .hidden { display: none !important; }
-
-    .modal-bg { position: fixed; inset: 0; background: rgba(11, 37, 69, 0.58); display: flex; align-items: center; justify-content: center; padding: 12px; z-index: 90; }
-    .modal-card { width: 440px; max-width: 100%; background: #fff; border-radius: 10px; border: 1px solid var(--line); padding: 18px; }
-    .slip-card { width: 148mm; max-width: 100%; background: #fff; border: 2px solid var(--navy); padding: 12px; border-radius: 4px; }
-    .slip-hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 2px solid var(--navy); padding-bottom: 6px; margin-bottom: 8px; }
-    .slip-brand { display: flex; align-items: center; gap: 8px; }
-    .slip-logo { width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 5px; display: flex; align-items: center; justify-content: center; overflow: hidden; font-weight: 800; color: var(--navy); }
-    .slip-logo img { width: 100%; height: 100%; object-fit: cover; }
-    .slip-tbl { width: 100%; border-collapse: collapse; font-size: 11px; }
-    .slip-tbl td { border: 1px solid var(--line); padding: 4px 6px; white-space: normal; }
-    .slip-ft { display: flex; justify-content: space-between; margin-top: 14px; font-size: 10.5px; color: var(--muted); }
-
-    @media (max-width: 900px) {
-      .shell { grid-template-columns: 1fr; }
-      .sidebar { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--line); }
-      .nav-btn { width: auto; }
+    .logo-box img { width: 100%; height: 100%; max-width: 48px; max-height: 48px; object-fit: contain; display: block; }
+    .brand h1 { margin: 0; font-size: 19px; letter-spacing: 0.4px; color: #ffffff !important; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: #d6e4f0 !important; }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .badge {
+      font-size: 11px; padding: 5px 9px; border-radius: 999px;
+      background: rgba(255,255,255,0.16); color: #ffffff !important; border: 1px solid rgba(255,255,255,0.3);
     }
+    .user-badge {
+      background: rgba(255,153,51,0.28) !important;
+      border-color: #ff9933 !important;
+      font-weight: 600;
+    }
+    button, .btn {
+      border: 1px solid transparent; border-radius: 5px; padding: 8px 12px;
+      font-size: 13px; font-weight: 600; cursor: pointer; background: #1d6fa5; color: #ffffff !important;
+      font-family: inherit;
+    }
+    button:hover, .btn:hover { opacity: 0.92; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button.secondary, .btn.secondary { background: #eef3f7 !important; color: #0b3c5d !important; border-color: #d5dce4 !important; }
+    button.success { background: #138808 !important; color: #ffffff !important; }
+    button.warning { background: #ff9933 !important; color: #07273d !important; border-color: #e68a2e !important; }
+    button.danger { background: #b03a2e !important; color: #ffffff !important; }
+    button.sm { padding: 4px 8px; font-size: 12px; }
+    nav {
+      background: #07273d !important;
+      padding: 0 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .tab-btn {
+      background: transparent !important; color: #d6e4f0 !important; border-radius: 0;
+      padding: 11px 14px; border-bottom: 3px solid transparent;
+    }
+    .tab-btn.active { color: #ffffff !important; border-bottom-color: #ff9933; background: rgba(255,255,255,0.1) !important; }
+    .admin-only { display: none; }
+    main { max-width: 1280px; margin: 18px auto; padding: 0 14px 28px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px; margin-bottom: 16px;
+    }
+    .card {
+      background: #ffffff !important; color: #1c2833 !important; border: 1px solid #d5dce4;
+      border-radius: 6px; padding: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card .label { font-size: 12px; color: #5d6d7e !important; }
+    .card .val { font-size: 24px; font-weight: 700; color: #0b3c5d !important; margin-top: 4px; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #0b3c5d !important; }
+    .field input, .field select {
+      width: 100%; padding: 9px 10px; border: 1px solid #c5ced8;
+      border-radius: 4px; font-size: 13px; background: #ffffff !important; color: #1c2833 !important;
+      font-family: inherit;
+    }
+    .field input:focus, .field select:focus {
+      outline: 2px solid #1d6fa5;
+      border-color: #1d6fa5;
+    }
+    .field input[readonly] { background: #eef3f7 !important; color: #0b3c5d !important; font-weight: 600; }
+    .hint { font-size: 11px; color: #5d6d7e !important; margin-top: 3px; }
+    .table-wrap { overflow-x: auto; background: #ffffff !important; border: 1px solid #d5dce4; border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; background: #ffffff !important; color: #1c2833 !important; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid #d5dce4; text-align: left; white-space: nowrap; }
+    th { background: #eef3f7 !important; color: #0b3c5d !important; font-weight: 700; }
+    h2 { font-size: 16px; margin: 0 0 12px; color: #0b3c5d !important; }
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; align-items: end; }
+    .toast {
+      position: fixed; right: 16px; bottom: 16px; z-index: 200;
+      background: #0b3c5d !important; color: #ffffff !important; padding: 10px 16px; border-radius: 6px;
+      font-size: 13px; display: none; box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+    }
+    .toast.show { display: block; }
+    .slip-overlay, .login-overlay {
+      position: fixed; inset: 0; background: #07273d !important;
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 100;
+    }
+    .slip-overlay { background: rgba(0,0,0,0.55) !important; z-index: 120; }
+    .slip-overlay.open, .login-overlay.open { display: flex; }
+    .login-box {
+      background: #ffffff !important; color: #1c2833 !important; width: 100%; max-width: 430px; border-radius: 8px;
+      overflow: hidden; border: 2px solid #ff9933;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+    }
+    .login-head {
+      background: #0b3c5d !important; color: #ffffff !important; padding: 18px; text-align: center;
+    }
+    .login-head h2 { color: #ffffff !important; margin: 0; font-size: 19px; }
+    .login-head p { margin: 4px 0 0; font-size: 12px; color: #d6e4f0 !important; }
+    .login-body { padding: 18px; display: grid; gap: 12px; background: #ffffff !important; color: #1c2833 !important; }
+    .login-note {
+      background: #eef3f7 !important; border: 1px solid #d5dce4; border-radius: 5px;
+      padding: 8px 10px; font-size: 11.5px; color: #0b3c5d !important; line-height: 1.5;
+    }
+    .login-err { color: #b03a2e !important; font-size: 12px; font-weight: 600; display: none; }
+    .slip-box {
+      background: #ffffff !important; color: #1c2833 !important; width: 100%; max-width: 780px; border-radius: 6px;
+      padding: 18px; border: 2px solid #0b3c5d; max-height: 92vh; overflow-y: auto;
+    }
+    .slip-box img { max-height: 44px; max-width: 140px; object-fit: contain; }
+    .slip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13px; margin: 10px 0; }
+    .amt-words-box {
+      margin-top: 8px; padding: 8px 10px; background: #f3f6f9; border: 1px solid #d5dce4;
+      border-radius: 4px; font-size: 12.5px; color: #0b3c5d;
+    }
+    .slip-signs { display: flex; justify-content: space-between; margin-top: 28px; font-size: 12px; }
+    .slip-signs div { border-top: 1px solid #333; padding-top: 4px; width: 30%; text-align: center; }
     @media print {
-      html, body { margin: 0; padding: 0; background: #fff; }
-      body * { visibility: hidden; }
+      @page { size: A4 landscape; margin: 10mm; }
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      body > *:not(#slipModal) { display: none !important; }
+      #slipModal {
+        position: static !important;
+        display: block !important;
+        background: #fff !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      .slip-box, #printArea {
+        position: static !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: none !important;
+        overflow: visible !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+      }
+      #printArea table { width: 100% !important; border-collapse: collapse !important; font-size: 11px !important; }
+      #printArea th, #printArea td { white-space: normal !important; word-break: break-word !important; padding: 5px 6px !important; }
+      #printArea tr { break-inside: avoid; page-break-inside: avoid; }
       .no-print { display: none !important; }
-      body.print-slip #slipModal, body.print-slip #slipModal * { visibility: visible; }
-      body.print-slip #slipModal { position: fixed; inset: 0; background: #fff; padding: 0; display: block; }
-      body.print-slip .slip-card { width: 100%; max-width: 148mm; height: 196mm; border: 1.5px solid #0b2545; padding: 10px; page-break-inside: avoid; break-inside: avoid; }
-      body.print-slip { size: A5 portrait; }
-      body.print-report #printReportArea, body.print-report #printReportArea * { visibility: visible; }
-      body.print-report #printReportArea { position: fixed; inset: 0; background: #fff; padding: 8px; }
-      @page { size: A4 landscape; margin: 6mm; }
     }
   </style>
 </head>
-<body>
-  <header class="topbar">
+<body class="locked">
+  <!-- Login Overlay -->
+  <div class="login-overlay open" id="loginOverlay">
+    <div class="login-box">
+      <div class="tricolor"></div>
+      <div class="login-head">
+        <h2>NANDA NUTRITIONS</h2>
+        <p>Gate Entry, GR &amp; DC Portal — Login</p>
+      </div>
+      <form class="login-body" id="loginForm">
+        <div class="field">
+          <label for="loginRole">Login Type (అడ్మిన్ / ఆపరేటర్) *</label>
+          <select id="loginRole" onchange="onLoginRoleChange()" required>
+            <option value="ADMIN">అడ్మిన్ (Admin)</option>
+            <option value="OPERATOR">ఆపరేటర్ (Operator)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="loginUser" id="loginUserLabel">Admin Username *</label>
+          <input type="text" id="loginUser" value="admin" placeholder="Enter username" required autocomplete="username" />
+        </div>
+        <div class="field">
+          <label for="loginPass">Password *</label>
+          <input type="password" id="loginPass" placeholder="Enter password" required autocomplete="current-password" />
+        </div>
+        <div class="login-err" id="loginErr">
+          <span id="loginErrText">తప్పు Username లేదా Password (లేదా account inactive).</span>
+        </div>
+        <button type="submit" class="success" style="width:100%;" id="loginSubmitBtn">Login as Admin</button>
+        <div class="login-note">
+          <strong>అడ్మిన్:</strong> <code>admin</code> / <code>admin123</code><br/>
+          <strong>ఆపరేటర్:</strong> పైన డ్రాప్‌డౌన్‌లో <strong>ఆపరేటర్ (Operator)</strong> ఎంచుకొని Users ట్యాబ్‌లో Admin సెట్ చేసిన Username &amp; Password తో లాగిన్ అవ్వండి.
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="tricolor"></div>
+  <header>
     <div class="brand">
-      <div class="logo-box" id="topLogo">NN</div>
+      <div class="logo-box" id="logoBox">NN</div>
       <div>
         <h1>NANDA NUTRITIONS</h1>
-        <small>Enterprise Gate Entry (GR / DC), Party Ledger &amp; Stock ERP</small>
+        <p>Vehicle Gate Entry, Goods Receipt (GR) &amp; Delivery Challan (DC) Portal</p>
       </div>
     </div>
-    <div class="top-actions">
-      <span class="chip" id="chipApi">API: Local</span>
-      <span class="chip" id="chipRole">Role: GUEST</span>
-      <button type="button" class="btn ghost sm" onclick="document.getElementById('logoInp').click()">Upload Logo</button>
-      <input id="logoInp" type="file" accept="image/*" class="hidden" onchange="onLogo(event)" />
-      <button type="button" class="btn warn sm" onclick="syncBackend()">Sync Sheet</button>
-      <button type="button" class="btn sm" onclick="openLogin()">Admin Login</button>
-      <button type="button" class="btn ghost sm" onclick="logout()">Logout</button>
+    <div class="header-actions">
+      <span class="badge user-badge" id="userBadge">Not Logged In</span>
+      <span class="badge" id="syncBadge">Local Mode</span>
+      <label class="btn secondary admin-only" id="logoUploadLabel" style="margin:0;">
+        Upload Logo <input type="file" id="logoInput" accept="image/*" hidden />
+      </label>
+      <button class="secondary" onclick="syncFromCloud(true)">Sync Sheet</button>
+      <button class="warning" onclick="downloadBackupJSON()" title="Download complete backup to Pen Drive">Save to Pen Drive</button>
+      <button class="success admin-only" onclick="exportExcelCSV(state.entries, 'nanda_all_entries.csv')">Export Excel (CSV)</button>
+      <button class="danger" onclick="logout()">Logout</button>
     </div>
   </header>
 
-  <div class="shell">
-    <aside class="sidebar">
-      <button type="button" class="nav-btn active" data-tab="dash" onclick="setTab('dash')">Dashboard</button>
-      <button type="button" class="nav-btn" data-tab="inward" onclick="setTab('inward')">Inward Entry (GR)</button>
-      <button type="button" class="nav-btn" data-tab="outward" onclick="setTab('outward')">Outward Entry (DC)</button>
-      <button type="button" class="nav-btn" data-tab="reports" onclick="setTab('reports')">Records &amp; Reports</button>
-      <button type="button" class="nav-btn" data-tab="edit" onclick="setTab('edit')">Edit Records (Admin)</button>
-      <button type="button" class="nav-btn" data-tab="master" onclick="setTab('master')">Master Data</button>
-      <button type="button" class="nav-btn" data-tab="users" onclick="setTab('users')">Users &amp; Password</button>
-      <div class="sep"></div>
-      <button type="button" class="nav-btn" onclick="exportCsv()">Export Excel (CSV)</button>
-      <button type="button" class="nav-btn" onclick="downloadPdfReport()">Download PDF (All Cols)</button>
-    </aside>
+  <nav>
+    <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+    <button class="tab-btn" data-tab="inward">Inward Entry (GR)</button>
+    <button class="tab-btn" data-tab="outward">Outward Entry (DC)</button>
+    <button class="tab-btn" data-tab="reports">Records &amp; Reports</button>
+    <button class="tab-btn admin-only" data-tab="master">Master Data</button>
+    <button class="tab-btn admin-only" data-tab="manage">Edit / Delete Records</button>
+    <button class="tab-btn admin-only" data-tab="users">Users (Admin)</button>
+  </nav>
 
-    <main class="main">
-      <section id="tab-dash">
-        <div class="stats">
-          <div class="stat"><span>Today Entries</span><strong id="sTodAll">0</strong></div>
-          <div class="stat"><span>Today IN (GR)</span><strong id="sTodIn">0</strong></div>
-          <div class="stat"><span>Today OUT (DC)</span><strong id="sTodOut">0</strong></div>
-          <div class="stat"><span>Total Entries</span><strong id="sTotAll">0</strong></div>
-          <div class="stat"><span>Total IN (GR)</span><strong id="sTotIn">0</strong></div>
-          <div class="stat"><span>Total OUT (DC)</span><strong id="sTotOut">0</strong></div>
+  <main>
+    <!-- Dashboard -->
+    <section class="panel active" id="panel-dashboard">
+      <div class="cards" id="kpiCards"></div>
+      <h2>Recent Inward Entries (GR)</h2>
+      <div class="table-wrap" style="margin-bottom:16px;"><table id="recentGrTable"></table></div>
+      <h2>Recent Outward Entries (DC)</h2>
+      <div class="table-wrap"><table id="recentDcTable"></table></div>
+    </section>
+
+    <!-- Inward / Outward Entry -->
+    <section class="panel" id="panel-entry">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <h2 id="entryTitle" style="margin:0;">Inward Entry (GR) — 15 Fields</h2>
+          <span class="badge" id="editModeBadge" style="display:none;background:#fff3cd !important;color:#7d5a00 !important;border-color:#e0b84c !important;">Editing Record</span>
         </div>
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-hd"><h3>Recent Inward Entries (GR)</h3></div>
-            <div class="tbl-wrap">
-              <table>
-                <thead><tr><th>Doc No</th><th>Date</th><th>Vehicle No</th><th>Account</th><th>Party</th><th>Material</th><th>Bags</th><th>Slip</th></tr></thead>
-                <tbody id="recInBody"></tbody>
-              </table>
-            </div>
+        <form id="entryForm" class="form-grid">
+          <input type="hidden" id="entryType" value="INWARD" />
+          <input type="hidden" id="editRecordId" value="" />
+          <div class="field"><label>1. Date *</label><input type="date" id="date" required /></div>
+          <div class="field">
+            <label>2. Account / Branch (Master Only) *</label>
+            <select id="account" required></select>
+            <div class="hint">Master Data లో యాడ్ చేసిన బ్రాంచీ/అకౌంట్‌లే ఇక్కడ వస్తాయి</div>
           </div>
-          <div class="card">
-            <div class="card-hd"><h3>Recent Outward Entries (DC)</h3></div>
-            <div class="tbl-wrap">
-              <table>
-                <thead><tr><th>Doc No</th><th>Date</th><th>Vehicle No</th><th>Account</th><th>Party</th><th>Material</th><th>Bags</th><th>Slip</th></tr></thead>
-                <tbody id="recOutBody"></tbody>
-              </table>
-            </div>
+          <div class="field"><label>2b. Vehicle No *</label><input type="text" id="vehicleNo" placeholder="e.g., TS09UB1234" required style="text-transform:uppercase;" /></div>
+          <div class="field"><label>3. Driver Name *</label><input type="text" id="driverName" required /></div>
+          <div class="field"><label>4. Mobile No *</label><input type="tel" id="mobileNo" placeholder="98xxxxxxxx" required /></div>
+          <div class="field"><label>5. Invoice No *</label><input type="text" id="invoiceNo" required /></div>
+          <div class="field">
+            <label>6. Party Name (Master Only) *</label>
+            <select id="partyName" required></select>
+            <div class="hint">Master Data లో యాడ్ చేసినవే ఇక్కడ వస్తాయి</div>
           </div>
-        </div>
-        <div id="dashMsg" class="msg"></div>
-      </section>
+          <div class="field">
+            <label>7. Material (Master Only) *</label>
+            <select id="material" required></select>
+          </div>
+          <div class="field"><label>8. Bags *</label><input type="number" id="bags" min="1" step="1" required oninput="calcWeight()" /></div>
+          <div class="field"><label>9. Bag Weight (kg) *</label><input type="number" id="bagWeight" min="0.1" step="0.1" value="50" required oninput="calcWeight()" /></div>
+          <div class="field"><label>10. Kgs / Tons (Auto/Edit) *</label><input type="text" id="weightSummary" placeholder="0 kg / 0.000 T" required /></div>
+          <div class="field">
+            <label>11. Billing (Master Only) *</label>
+            <select id="billing" required></select>
+          </div>
+          <div class="field">
+            <label>12. Delivered Location (Master Only) *</label>
+            <select id="deliveredLocation" required></select>
+          </div>
+          <div class="field">
+            <label>13. Amount (₹) *</label>
+            <input type="number" id="amount" min="0.01" step="0.01" required oninput="previewAmountWords()" />
+            <div class="hint" id="amountWordsPreview" style="color:#0b3c5d !important;font-weight:600;"></div>
+          </div>
+          <div class="field"><label>14. Remarks *</label><input type="text" id="remarks" required /></div>
+          <div class="field">
+            <label>15. Entry By / Operator (Auto Login)</label>
+            <input type="text" id="operatorName" readonly required />
+            <div class="hint">లాగిన్ అయిన వ్యక్తి పేరు ఆటోమేటిక్‌గా సేవ్ అవుతుంది</div>
+          </div>
+          <div class="field" style="grid-column: 1 / -1; display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="submit" class="success" id="saveEntryBtn">Save Entry &amp; Open Half-A4 Slip</button>
+            <button type="button" class="secondary" onclick="resetEntryForm(true)">Clear / Cancel Edit</button>
+          </div>
+        </form>
+      </div>
+    </section>
 
-      <section id="tab-inward" class="card hidden">
-        <div class="card-hd"><h2>Inward Entry (GR) — Master Controlled</h2></div>
-        <div id="entryInWrap"></div>
-      </section>
-
-      <section id="tab-outward" class="card hidden">
-        <div class="card-hd"><h2>Outward Entry (DC) — Master Controlled</h2></div>
-        <div id="entryOutWrap"></div>
-      </section>
-
-      <section id="tab-reports" class="card hidden">
-        <div id="printReportArea">
-          <div class="card-hd">
-            <h2>Records &amp; Reports</h2>
-            <div class="btns no-print" style="margin:0;">
-              <button type="button" class="btn navy sm" onclick="renderReports()">Get Data</button>
-              <button type="button" class="btn ghost sm" onclick="clearReportFilters()">Clear</button>
-              <button type="button" class="btn warn sm" onclick="exportCsv()">Export CSV</button>
-              <button type="button" class="btn sm" onclick="downloadPdfReport()">Download PDF</button>
-            </div>
-          </div>
-          <div class="grid no-print" style="margin-bottom:14px;">
-            <div>
-              <label for="fType">Type</label>
-              <select id="fType">
-                <option value="ALL">All (GR &amp; DC)</option>
-                <option value="IN">INWARD (GR)</option>
-                <option value="OUT">OUTWARD (DC)</option>
-              </select>
-            </div>
-            <div><label for="fFrom">From Date</label><input id="fFrom" type="date" /></div>
-            <div><label for="fTo">To Date</label><input id="fTo" type="date" /></div>
-            <div><label for="fAcc">Account</label><select id="fAcc"></select></div>
-            <div><label for="fBill">Billing</label><select id="fBill"></select></div>
-            <div><label for="fParty">Party</label><select id="fParty"></select></div>
-            <div><label for="fMat">Material</label><select id="fMat"></select></div>
-            <div><label for="fSearch">Doc / Vehicle / Driver</label><input id="fSearch" type="text" placeholder="Search..." /></div>
-          </div>
-          <div class="tbl-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Doc No</th><th>Type</th><th>Date</th><th>Account</th><th>Vehicle No</th><th>Billing</th>
-                  <th>Party</th><th>Material</th><th>Bags</th><th>Kgs/Tons</th><th>Amount ₹</th><th>Entry By</th><th>Status</th><th class="no-print">Slip</th>
-                </tr>
-              </thead>
-              <tbody id="repBody"></tbody>
-              <tfoot>
-                <tr>
-                  <td colspan="10" style="text-align:right;">Total Amount (₹):</td>
-                  <td id="repTotalAmt">0.00</td>
-                  <td colspan="3"></td>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
-
-          <div class="grid-2" style="margin-top:16px;">
-            <div class="card" style="margin:0;">
-              <div class="card-hd"><h3>Party-wise Inward (కొన్నది — IN)</h3></div>
-              <div class="tbl-wrap">
-                <table>
-                  <thead><tr><th>Party</th><th>Entries</th><th>Bags</th><th>Total Kg</th><th>Amount ₹</th></tr></thead>
-                  <tbody id="partyInBody"></tbody>
-                </table>
-              </div>
-            </div>
-            <div class="card" style="margin:0;">
-              <div class="card-hd"><h3>Party-wise Outward (అమ్మింది — OUT)</h3></div>
-              <div class="tbl-wrap">
-                <table>
-                  <thead><tr><th>Party</th><th>Entries</th><th>Bags</th><th>Total Kg</th><th>Amount ₹</th></tr></thead>
-                  <tbody id="partyOutBody"></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="tab-edit" class="card hidden">
-        <div class="card-hd"><h2>Edit / Delete Records (Admin Only)</h2></div>
-        <div id="editLock" class="msg err"></div>
-        <div id="editPanel" class="card hidden" style="background:#f8fafc;">
-          <div class="card-hd"><h3>Edit Selected Record — Full Options</h3></div>
-          <div class="grid">
-            <div><label for="eDoc">Doc No</label><input id="eDoc" type="text" /></div>
-            <div><label for="eDate">Date</label><input id="eDate" type="date" /></div>
-            <div><label for="eType">Type</label><select id="eType"><option value="IN">INWARD (GR)</option><option value="OUT">OUTWARD (DC)</option></select></div>
-            <div><label for="eAcc">Account (Master)</label><select id="eAcc"></select></div>
-            <div><label for="eVeh">Vehicle No</label><input id="eVeh" type="text" /></div>
-            <div><label for="eDriver">Driver Name</label><input id="eDriver" type="text" /></div>
-            <div><label for="eMobile">Mobile No</label><input id="eMobile" type="text" /></div>
-            <div><label for="eParty">Party (Master)</label><select id="eParty"></select></div>
-            <div><label for="eMat">Material (Master)</label><select id="eMat"></select></div>
-            <div><label for="eBags">Bags</label><input id="eBags" type="number" oninput="calcEditWt()" /></div>
-            <div><label for="eBagWt">Bag Wt (kg)</label><input id="eBagWt" type="number" oninput="calcEditWt()" /></div>
-            <div><label for="eWt">Kgs / Tons</label><input id="eWt" type="text" readonly /></div>
-            <div><label for="eBill">Billing (Master)</label><select id="eBill"></select></div>
-            <div><label for="eLoc">Location (Master)</label><select id="eLoc"></select></div>
-            <div><label for="eAmt">Amount ₹</label><input id="eAmt" type="number" step="0.01" /></div>
-            <div><label for="eStatus">Record Status</label><select id="eStatus"><option value="Verified">Verified</option><option value="Pending">Pending</option><option value="Hold">Hold</option></select></div>
-            <div><label for="eRem">Remarks</label><input id="eRem" type="text" /></div>
-          </div>
-          <div class="btns">
-            <button type="button" class="btn" onclick="commitEdit()">Save Changes</button>
-            <button type="button" class="btn warn" onclick="duplicateEdit()">Duplicate Entry</button>
-            <button type="button" class="btn danger" onclick="deleteEditing()">Delete Record</button>
-            <button type="button" class="btn ghost" onclick="cancelEdit()">Cancel</button>
-          </div>
-        </div>
-        <div class="tbl-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Doc No</th><th>Type</th><th>Date</th><th>Account</th><th>Vehicle No</th><th>Party</th>
-                <th>Material</th><th>Bags</th><th>Amount ₹</th><th>Status</th><th>Action</th>
-              </tr>
-            </thead>
-            <tbody id="editBody"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section id="tab-master" class="card hidden">
-        <div class="card-hd"><h2>Master Data Setup (Admin Only)</h2></div>
-        <div class="grid">
-          <div>
-            <label for="mCat">Category</label>
-            <select id="mCat">
-              <option value="Account">Account</option>
-              <option value="Party Name">Party Name</option>
-              <option value="Material">Material</option>
-              <option value="Billing">Billing</option>
-              <option value="Delivered Location">Delivered Location</option>
+    <!-- Reports -->
+    <section class="panel" id="panel-reports">
+      <div class="card" style="margin-bottom:12px;">
+        <h2>Records &amp; Reports</h2>
+        <div class="filters">
+          <div class="field"><label>Type</label>
+            <select id="fltType">
+              <option value="ALL">All (GR &amp; DC)</option>
+              <option value="INWARD">Inward (GR)</option>
+              <option value="OUTWARD">Outward (DC)</option>
             </select>
           </div>
-          <div><label for="mName">Master Name *</label><input id="mName" type="text" /></div>
-          <div><label for="mNotes">Notes / GST / Phone / Address</label><input id="mNotes" type="text" /></div>
+          <div class="field"><label>Branch / Account (List)</label><select id="fltAccount"><option value="">-- All Branches --</option></select></div>
+          <div class="field"><label>From Date</label><input type="date" id="fltFromDate" /></div>
+          <div class="field"><label>To Date</label><input type="date" id="fltToDate" /></div>
+          <div class="field"><label>Party Name (List)</label><select id="fltParty"><option value="">-- All Parties --</option></select></div>
+          <div class="field"><label>Material (List)</label><select id="fltMaterial"><option value="">-- All Materials --</option></select></div>
+          <div class="field"><label>Billing (List)</label><select id="fltBilling"><option value="">-- All Billings --</option></select></div>
+          <div class="field"><label>Search</label><input type="text" id="fltSearch" placeholder="Branch / Driver / Material / Entry By" /></div>
+          <button class="secondary" onclick="getReportData()">Get Data</button>
+          <button class="secondary" onclick="clearFilters()">Clear</button>
+          <button class="success" onclick="exportFilteredExcelCSV()">Download Excel (CSV)</button>
+          <button onclick="downloadReportPDF()">Download PDF</button>
         </div>
-        <div class="btns"><button type="button" class="btn" onclick="addMaster()">Add Master Item</button></div>
-        <div id="masterMsg" class="msg"></div>
-        <div class="tbl-wrap" style="margin-top:12px;">
-          <table>
-            <thead><tr><th>Category</th><th>Name</th><th>Notes</th><th>Action</th></tr></thead>
-            <tbody id="masterBody"></tbody>
-          </table>
-        </div>
-      </section>
+      </div>
+      <div class="cards" id="materialSummaryCards" style="margin-bottom:12px;"></div>
+      <div class="table-wrap"><table id="reportsTable"></table></div>
+    </section>
 
-      <section id="tab-users" class="card hidden">
-        <div class="grid-2">
-          <div class="card" style="margin:0;">
-            <div class="card-hd"><h3>Add / Update User</h3></div>
-            <div class="grid">
-              <div><label for="uFull">Full Name</label><input id="uFull" type="text" /></div>
-              <div><label for="uName">Username</label><input id="uName" type="text" /></div>
-              <div><label for="uRole">Role</label><select id="uRole"><option value="Master Admin">Master Admin</option><option value="Operator">Operator</option></select></div>
-              <div><label for="uStatus">Status</label><select id="uStatus"><option value="Active">Active</option><option value="Inactive">Inactive</option></select></div>
-            </div>
-            <div class="btns"><button type="button" class="btn" onclick="addUser()">Save User</button></div>
-            <div id="userMsg" class="msg"></div>
+    <!-- Master Data -->
+    <section class="panel" id="panel-master">
+      <div class="card" style="margin-bottom:14px;">
+        <h2>Master Data Management (Admin Only)</h2>
+        <div class="form-grid">
+          <input type="hidden" id="masterEditType" value="" />
+          <input type="hidden" id="masterEditIdx" value="" />
+          <div class="field">
+            <label>Category</label>
+            <select id="masterType">
+              <option value="accounts">Account / Branch</option>
+              <option value="parties">Party Name</option>
+              <option value="materials">Material</option>
+              <option value="billings">Billing</option>
+              <option value="locations">Delivered Location</option>
+            </select>
           </div>
-          <div class="card" style="margin:0;">
-            <div class="card-hd"><h3>Change Admin Password</h3></div>
-            <div class="grid">
-              <div><label for="pwUser">Target User / Portal</label><input id="pwUser" type="text" value="admin" /></div>
-              <div><label for="pwNew">New Password *</label><input id="pwNew" type="password" /></div>
-              <div><label for="pwConfirm">Confirm Password *</label><input id="pwConfirm" type="password" /></div>
-            </div>
-            <div class="btns"><button type="button" class="btn warn" onclick="changePassword()">Update Password</button></div>
-            <div id="pwMsg" class="msg"></div>
+          <div class="field"><label>Name</label><input type="text" id="masterName" placeholder="Enter exact name" /></div>
+          <div class="field"><label>Notes / GST / Phone / Address</label><input type="text" id="masterMeta" /></div>
+          <div class="field" style="align-self:end; display:flex; gap:8px;">
+            <button type="button" id="saveMasterBtn" onclick="saveMasterItem()">Add Item</button>
+            <button type="button" class="secondary" onclick="resetMasterForm()">Cancel</button>
           </div>
         </div>
-        <div class="tbl-wrap" style="margin-top:14px;">
-          <table>
-            <thead><tr><th>Full Name</th><th>Username</th><th>Role</th><th>Status</th><th>Password Updated</th><th>Action</th></tr></thead>
-            <tbody id="usersBody"></tbody>
-          </table>
+      </div>
+      <div class="table-wrap"><table id="masterTable"></table></div>
+    </section>
+
+    <!-- Edit / Delete Records -->
+    <section class="panel" id="panel-manage">
+      <div class="card" style="margin-bottom:12px;">
+        <h2>Edit / Delete Records (Master Admin Only)</h2>
+        <div class="filters">
+          <div class="field"><label>Type</label>
+            <select id="mngType" onchange="renderManageTable()">
+              <option value="ALL">All (GR &amp; DC)</option>
+              <option value="INWARD">Inward (GR)</option>
+              <option value="OUTWARD">Outward (DC)</option>
+            </select>
+          </div>
+          <div class="field"><label>Date</label><input type="date" id="mngDate" onchange="renderManageTable()" /></div>
+          <div class="field"><label>Party Name (List)</label><select id="mngParty" onchange="renderManageTable()"><option value="">-- All Parties --</option></select></div>
+          <div class="field"><label>Search</label><input type="text" id="mngSearch" placeholder="Doc No / Driver / Entry By" oninput="renderManageTable()" /></div>
+          <button class="secondary" onclick="clearManageFilters()">Clear</button>
         </div>
-      </section>
-    </main>
+        <div class="hint">ఏదైనా ఎంట్రీలో తప్పు జరిగితే Master Admin మాత్రమే ఇక్కడి నుంచి Edit లేదా Delete చేయగలరు.</div>
+      </div>
+      <div class="table-wrap"><table id="manageTable"></table></div>
+    </section>
+
+    <!-- Users & Pen Drive Backup -->
+    <section class="panel" id="panel-users">
+      <div class="card" style="margin-bottom:14px;">
+        <h2>Pen Drive Backup &amp; Restore Data (Admin Only)</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+          <button type="button" class="warning" onclick="downloadBackupJSON()">Save Full Backup to Pen Drive (JSON)</button>
+          <button type="button" class="success" onclick="exportExcelCSV(state.entries, 'nanda_pendrive_entries.csv')">Save Entries to Pen Drive (Excel/CSV)</button>
+          <label class="btn secondary" style="margin:0;">
+            Restore Backup from Pen Drive (JSON) <input type="file" id="restoreBackupInput" accept="application/json,.json" hidden onchange="restoreBackupJSON(event)" />
+          </label>
+          <span class="hint" style="margin:0;">బ్యాకప్ డౌన్‌లోడ్ చేసి మీ పెన్ డ్రైవ్ ఫోల్డర్‌లో సేవ్ చేసుకోవచ్చు.</span>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <h2>Admin Password Change</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label>New Admin Password</label>
+            <input type="text" id="adminAuthPassSetting" placeholder="Enter New Admin Password" />
+            <div class="hint">ఇక్కడ మార్చిన పాస్‌వర్డ్ Google Sheet &amp; లోకల్ రెండిటిలో అప్‌డేట్ అవుతుంది.</div>
+          </div>
+          <div class="field" style="align-self:end;">
+            <button type="button" class="success" onclick="saveAdminAuthPassword()">Update Admin Password</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <h2>User Access &amp; Password Management (Admin / Operator)</h2>
+        <div class="form-grid">
+          <input type="hidden" id="userEditIdx" value="" />
+          <div class="field"><label>Person Full Name *</label><input type="text" id="uName" placeholder="e.g., Ramesh Kumar" /></div>
+          <div class="field"><label>Username *</label><input type="text" id="uUsername" placeholder="e.g., ramesh" /></div>
+          <div class="field"><label>Password *</label><input type="text" id="uPassword" placeholder="Set user password" /></div>
+          <div class="field">
+            <label>Role</label>
+            <select id="uRole">
+              <option value="OPERATOR">Operator / Supervisor</option>
+              <option value="ADMIN">Master Admin</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Status</label>
+            <select id="uActive">
+              <option value="true">Active</option>
+              <option value="false">Inactive (Blocked)</option>
+            </select>
+          </div>
+          <div class="field" style="align-self:end; display:flex; gap:8px;">
+            <button type="button" id="saveUserBtn" onclick="saveUser()">Add User</button>
+            <button type="button" class="secondary" onclick="resetUserForm()">Cancel</button>
+          </div>
+        </div>
+      </div>
+      <div class="table-wrap"><table id="usersTable"></table></div>
+    </section>
+  </main>
+
+  <!-- Half-A4 Print / Slip Modal -->
+  <div class="slip-overlay" id="slipModal">
+    <div class="slip-box" id="printArea"></div>
   </div>
 
-  <div id="loginModal" class="modal-bg hidden">
-    <div class="modal-card">
-      <div class="card-hd"><h3>Portal Login &amp; Sync (/exec)</h3></div>
-      <label for="lUrl">Apps Script Web App URL (/exec)</label>
-      <input id="lUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
-      <div style="margin-top:10px;">
-        <label for="lRole">Role</label>
-        <select id="lRole">
-          <option value="ADMIN">ADMIN (Edit / Delete / Master Access)</option>
-          <option value="OPERATOR">OPERATOR (Entry &amp; Slip Only)</option>
-        </select>
-      </div>
-      <div style="margin-top:10px;">
-        <label for="lPass">Password</label>
-        <input id="lPass" type="password" />
-      </div>
-      <div class="btns">
-        <button type="button" class="btn" onclick="doLogin()">Login</button>
-        <button type="button" class="btn ghost" onclick="closeLogin()">Cancel</button>
-      </div>
-      <div id="lErr" class="msg err"></div>
-    </div>
-  </div>
-
-  <div id="slipModal" class="modal-bg hidden">
-    <div class="slip-card">
-      <div class="slip-hd">
-        <div class="slip-brand">
-          <div class="slip-logo" id="slipLogo">NN</div>
-          <div><strong>NANDA NUTRITIONS</strong><br /><small id="slType">Half-A4 Slip</small></div>
-        </div>
-        <div style="text-align:right;"><strong id="slDoc"></strong><br /><small id="slDate"></small></div>
-      </div>
-      <table class="slip-tbl" id="slTable"></table>
-      <div class="slip-ft"><span>Operator Sign</span><span>Driver / Party</span><span>Authorized Sign</span></div>
-      <div class="btns no-print">
-        <button type="button" class="btn" onclick="printSlip()">Print Half-A4</button>
-        <button type="button" class="btn warn" onclick="downloadSlip()">Download Slip</button>
-        <button type="button" class="btn ghost" onclick="closeSlip()">Close</button>
-      </div>
-    </div>
-  </div>
+  <div class="toast" id="toastBox"></div>
 
   <script>
-    const DEFAULT_EXEC_URL = '';
-    const K_URL = 'nn_pro_url', K_ROLE = 'nn_pro_role', K_LOGO = 'nn_pro_logo';
-    const K_REC = 'nn_pro_records', K_MAS = 'nn_pro_masters', K_USR = 'nn_pro_users';
+    const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbxzE3Ci4iLd4SW8WS2TcHCycWKWF_qm8LbxGMr5gQHQMDrpiLNEBis9Q3GTPZxYMjsA/exec';
+    const STORAGE_KEY = 'NANDA_PORTAL_STATE_V12';
+    const SESSION_KEY = 'NANDA_PORTAL_SESSION_V12';
 
-    let records = JSON.parse(localStorage.getItem(K_REC) || '[]');
-    let masters = JSON.parse(localStorage.getItem(K_MAS) || 'null') || [
-      { cat: 'Account', name: 'Main Account', notes: 'Default' },
-      { cat: 'Party Name', name: 'NANDA NUTRITIONS', notes: '' },
-      { cat: 'Material', name: 'DDGS', notes: '50 kg' },
-      { cat: 'Billing', name: 'NANDA NUTRITIONS', notes: '' },
-      { cat: 'Delivered Location', name: 'Main Mill', notes: '' }
-    ];
-    let users = JSON.parse(localStorage.getItem(K_USR) || 'null') || [
-      { full: 'Master Admin', username: 'admin', role: 'Master Admin', status: 'Active', pwNote: 'Default' }
-    ];
-    let editIdx = -1, currentSlip = null;
+    const defaultMaster = { accounts: [], parties: [], materials: [], billings: [], locations: [] };
+    const defaultUsers = [{ name: 'Master Admin', username: 'admin', password: 'admin123', role: 'ADMIN', active: true }];
+    const DEFAULT_ADMIN_AUTH_PASS = 'admin123';
+    const defaultState = {
+      logo: '',
+      entries: [],
+      master: JSON.parse(JSON.stringify(defaultMaster)),
+      users: JSON.parse(JSON.stringify(defaultUsers)),
+      adminAuthPassword: DEFAULT_ADMIN_AUTH_PASS
+    };
 
-    function esc(v) { return String(v || '').replace(/[&<>"']/g, function(c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-    function setMsg(id, txt, ok) { const el = document.getElementById(id); if (el) { el.textContent = txt; el.className = 'msg ' + (ok ? 'ok' : 'err'); } }
-    function isAdmin() { return sessionStorage.getItem(K_ROLE) === 'ADMIN'; }
-    function getUrl() { return (localStorage.getItem(K_URL) || DEFAULT_EXEC_URL || '').trim(); }
-    function parseKg(wt) { const m = String(wt || '').match(/([\d.]+)\s*kg/i); return m ? Number(m[1]) || 0 : 0; }
+    function deepCopy(obj) { return JSON.parse(JSON.stringify(obj)); }
 
-    function buildEntry(wrapId, mode) {
-      const p = mode === 'IN' ? 'i_' : 'o_';
-      const today = new Date().toISOString().slice(0, 10);
-      document.getElementById(wrapId).innerHTML = `
-        <div class="grid">
-          <div><label>Date *</label><input id="${p}date" type="date" value="${today}" /></div>
-          <div><label>Account (Master) *</label><select id="${p}acc"></select></div>
-          <div><label>Vehicle No *</label><input id="${p}veh" type="text" placeholder="TS09UB1234" /></div>
-          <div><label>Driver Name *</label><input id="${p}driver" type="text" /></div>
-          <div><label>Mobile No *</label><input id="${p}mobile" type="text" /></div>
-          <div><label>${mode === 'IN' ? 'GR' : 'DC'} / Invoice No *</label><input id="${p}doc" type="text" placeholder="${mode === 'IN' ? 'GR-0001' : 'DC-0001'}" /></div>
-          <div><label>Party Name (Master) *</label><select id="${p}party"></select></div>
-          <div><label>Material (Master) *</label><select id="${p}mat"></select></div>
-          <div><label>Bags *</label><input id="${p}bags" type="number" value="0" oninput="calcWt('${p}')" /></div>
-          <div><label>Bag Weight (kg) *</label><input id="${p}bagwt" type="number" value="50" oninput="calcWt('${p}')" /></div>
-          <div><label>Kgs / Tons (Auto)</label><input id="${p}wt" type="text" readonly value="0 kg / 0.000 T" /></div>
-          <div><label>Billing (Master)</label><select id="${p}bill"></select></div>
-          <div><label>Delivered Location (Master)</label><select id="${p}loc"></select></div>
-          <div><label>Amount ₹</label><input id="${p}amt" type="number" step="0.01" value="0" /></div>
-          <div><label>Remarks</label><input id="${p}rem" type="text" /></div>
-        </div>
-        <div class="btns">
-          <button type="button" class="btn" onclick="saveEntry('${mode}')">Save Entry &amp; Open Half-A4 Slip</button>
-          <button type="button" class="btn ghost" onclick="clearEntry('${p}')">Clear</button>
-        </div>
-        <div id="${p}msg" class="msg"></div>
-      `;
-    }
-    function calcWt(p) {
-      const kg = (Number(document.getElementById(p + 'bags').value) || 0) * (Number(document.getElementById(p + 'bagwt').value) || 0);
-      document.getElementById(p + 'wt').value = kg.toFixed(0) + ' kg / ' + (kg / 1000).toFixed(3) + ' T';
-    }
-    function calcEditWt() {
-      const kg = (Number(document.getElementById('eBags').value) || 0) * (Number(document.getElementById('eBagWt').value) || 0);
-      document.getElementById('eWt').value = kg.toFixed(0) + ' kg / ' + (kg / 1000).toFixed(3) + ' T';
-    }
-    function clearEntry(p) {
-      ['veh', 'doc', 'driver', 'mobile', 'rem'].forEach(function(k) { document.getElementById(p + k).value = ''; });
-      document.getElementById(p + 'bags').value = '0'; document.getElementById(p + 'amt').value = '0'; calcWt(p);
-    }
-    function fillSel(id, cat, selVal, includeAll) {
-      const el = document.getElementById(id); if (!el) return;
-      const items = masters.filter(function(m) { return m.cat === cat; });
-      const head = includeAll ? '<option value="">All ' + cat + '</option>' : '<option value="">-- Select ' + cat + ' --</option>';
-      el.innerHTML = head + items.map(function(m) { return '<option value="' + esc(m.name) + '"' + (selVal === m.name ? ' selected' : '') + '>' + esc(m.name) + '</option>'; }).join('');
-    }
-    function syncAllSelects() {
-      ['i_', 'o_'].forEach(function(p) {
-        fillSel(p + 'acc', 'Account', '', false); fillSel(p + 'party', 'Party Name', '', false);
-        fillSel(p + 'mat', 'Material', '', false); fillSel(p + 'bill', 'Billing', '', false); fillSel(p + 'loc', 'Delivered Location', '', false);
-      });
-      fillSel('fAcc', 'Account', '', true); fillSel('fBill', 'Billing', '', true);
-      fillSel('fParty', 'Party Name', '', true); fillSel('fMat', 'Material', '', true);
-    }
-    function onLogo(ev) {
-      const f = ev.target.files && ev.target.files[0]; if (!f) return;
-      const r = new FileReader(); r.onload = function() { localStorage.setItem(K_LOGO, r.result); applyLogo(); }; r.readAsDataURL(f);
-    }
-    function applyLogo() {
-      const l = localStorage.getItem(K_LOGO);
-      const h = l ? '<img src="' + l + '" alt="Logo" />' : 'NN';
-      document.getElementById('topLogo').innerHTML = h; document.getElementById('slipLogo').innerHTML = h;
-    }
-    function updateHeader() {
-      const role = sessionStorage.getItem(K_ROLE) || 'GUEST';
-      document.getElementById('chipRole').textContent = 'Role: ' + role;
-      document.getElementById('chipApi').textContent = getUrl() ? 'API: Connected' : 'API: Local';
-      document.getElementById('editLock').textContent = isAdmin() ? '' : 'Edit / Delete అధికారం ADMIN కు మాత్రమే ఉంది.';
-      if (!isAdmin()) cancelEdit();
-    }
-    function openLogin() { document.getElementById('lUrl').value = getUrl(); document.getElementById('lErr').textContent = ''; document.getElementById('loginModal').classList.remove('hidden'); }
-    function closeLogin() { document.getElementById('loginModal').classList.add('hidden'); }
-    async function doLogin() {
-      const url = document.getElementById('lUrl').value.trim(), role = document.getElementById('lRole').value, pass = document.getElementById('lPass').value;
-      if (!url || !url.includes('/exec')) { document.getElementById('lErr').textContent = 'సరైన /exec URL ఇవ్వండి.'; return; }
-      if (!pass) { document.getElementById('lErr').textContent = 'Password ఇవ్వండి.'; return; }
-      localStorage.setItem(K_URL, url);
+    let state = loadLocal();
+    let currentUser = loadSession();
+    let reportRows = [];
+    let isSubmittingEntry = false;
+    let lastSubmitFingerprint = '';
+    let lastSubmitTime = 0;
+
+    function loadLocal() {
       try {
-        const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'login', password: pass }) });
-        const data = await res.json(); if (!data.ok) throw new Error(data.error || 'Login failed');
-        sessionStorage.setItem(K_ROLE, role); document.getElementById('lPass').value = ''; closeLogin(); updateHeader(); await syncBackend();
-      } catch (err) { document.getElementById('lErr').textContent = err.message; }
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('NANDA_PORTAL_STATE_V11');
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          logo: parsed.logo || '',
+          entries: Array.isArray(parsed.entries) ? parsed.entries : [],
+          master: Object.assign(deepCopy(defaultMaster), parsed.master || {}),
+          users: Array.isArray(parsed.users) && parsed.users.length ? parsed.users : deepCopy(defaultUsers),
+          adminAuthPassword: parsed.adminAuthPassword || DEFAULT_ADMIN_AUTH_PASS
+        };
+      } catch (e) {
+        return deepCopy(defaultState);
+      }
     }
-    function logout() { sessionStorage.removeItem(K_ROLE); cancelEdit(); updateHeader(); renderAll(); }
-    async function syncBackend() {
-      const url = getUrl(); if (!url) { openLogin(); return; }
+
+    function saveLocal() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function loadSession() {
       try {
-        const res = await fetch(url, { method: 'GET' }); const data = await res.json();
-        if (!data.ok) throw new Error(data.error || 'doGet failed');
-        if (Array.isArray(data.entries)) {
-          records = data.entries;
-          localStorage.setItem(K_REC, JSON.stringify(records));
-          renderAll();
+        const raw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveSession(user) {
+      currentUser = user;
+      if (user) {
+        const str = JSON.stringify(user);
+        try { sessionStorage.setItem(SESSION_KEY, str); localStorage.setItem(SESSION_KEY, str); } catch (e) {}
+      } else {
+        try { sessionStorage.removeItem(SESSION_KEY); localStorage.removeItem(SESSION_KEY); } catch (e) {}
+      }
+    }
+
+    function isAdmin() { return !!(currentUser && String(currentUser.role || '').toUpperCase() === 'ADMIN'); }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.add('show');
+      clearTimeout(box._t);
+      box._t = setTimeout(() => box.classList.remove('show'), 2800);
+    }
+
+    function setBadge(text) { document.getElementById('syncBadge').textContent = text; }
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // ---- Indian Number to Words (Rupees & Paise) ----
+    function numberToWordsIndian(amount) {
+      const num = Number(amount || 0);
+      if (isNaN(num) || num <= 0) return 'Zero Rupees Only';
+      const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
+        'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+      const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+
+      function convertBelowThousand(n) {
+        let str = '';
+        if (n >= 100) {
+          str += ones[Math.floor(n / 100)] + ' Hundred ';
+          n %= 100;
         }
-        setMsg('dashMsg', 'Sync OK (entries: ' + data.entriesCount + ', master: ' + data.masterCount + ')', true);
-      } catch (err) { setMsg('dashMsg', 'Sync error: ' + err.message, false); }
+        if (n >= 20) {
+          str += tens[Math.floor(n / 10)] + ' ';
+          n %= 10;
+        }
+        if (n > 0) {
+          str += ones[n] + ' ';
+        }
+        return str.trim();
+      }
+
+      const rupees = Math.floor(num);
+      const paise = Math.round((num - rupees) * 100);
+
+      let parts = [];
+      let rem = rupees;
+      const crore = Math.floor(rem / 10000000); rem %= 10000000;
+      const lakh = Math.floor(rem / 100000); rem %= 100000;
+      const thousand = Math.floor(rem / 1000); rem %= 1000;
+
+      if (crore > 0) parts.push(convertBelowThousand(crore) + ' Crore');
+      if (lakh > 0) parts.push(convertBelowThousand(lakh) + ' Lakh');
+      if (thousand > 0) parts.push(convertBelowThousand(thousand) + ' Thousand');
+      if (rem > 0) parts.push(convertBelowThousand(rem));
+
+      let result = 'Rupees ' + (parts.length ? parts.join(' ') : 'Zero');
+      if (paise > 0) {
+        result += ' and ' + convertBelowThousand(paise) + ' Paise';
+      }
+      return result + ' Only';
     }
-    function setTab(tab) {
-      ['dash', 'inward', 'outward', 'reports', 'edit', 'master', 'users'].forEach(function(t) { document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab); });
-      document.querySelectorAll('.nav-btn').forEach(function(b) { b.classList.toggle('active', b.getAttribute('data-tab') === tab); });
-      syncAllSelects(); updateHeader(); renderAll();
+
+    function previewAmountWords() {
+      const val = Number(document.getElementById('amount').value || 0);
+      const el = document.getElementById('amountWordsPreview');
+      if (!el) return;
+      el.textContent = val > 0 ? numberToWordsIndian(val) : '';
     }
-    async function saveEntry(mode) {
-      const p = mode === 'IN' ? 'i_' : 'o_';
-      const rec = {
-        entryId: 'ID-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-        mode: mode, type: mode === 'IN' ? 'INWARD (GR)' : 'OUTWARD (DC)',
-        date: document.getElementById(p + 'date').value, account: document.getElementById(p + 'acc').value,
-        vehicleNo: document.getElementById(p + 'veh').value.trim().toUpperCase(),
-        driver: document.getElementById(p + 'driver').value.trim(), mobile: document.getElementById(p + 'mobile').value.trim(),
-        docNo: document.getElementById(p + 'doc').value.trim() || (mode + '-' + String(records.length + 1).padStart(4, '0')),
-        party: document.getElementById(p + 'party').value, material: document.getElementById(p + 'mat').value,
-        bags: document.getElementById(p + 'bags').value || '0', bagWt: document.getElementById(p + 'bagwt').value || '50',
-        wt: document.getElementById(p + 'wt').value || '0 kg / 0.000 T', billing: document.getElementById(p + 'bill').value,
-        location: document.getElementById(p + 'loc').value, amount: document.getElementById(p + 'amt').value || '0',
-        remarks: document.getElementById(p + 'rem').value.trim(), entryBy: sessionStorage.getItem(K_ROLE) || 'ADMIN', status: 'Verified'
-      };
-      if (!rec.account || !rec.party || !rec.material) { setMsg(p + 'msg', 'Account, Party, Material తప్పనిసరి.', false); return; }
-      records.unshift(rec); localStorage.setItem(K_REC, JSON.stringify(records)); renderAll(); openSlip(rec);
-      const url = getUrl(); if (!url) return;
-      try {
-        const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'addEntry', row: rec }) });
-        const data = await res.json(); if (!data.ok) throw new Error(data.error || 'Save failed');
-        setMsg(p + 'msg', 'Saved to Sheet (20 columns) & Slip opened.', true);
-      } catch (err) { setMsg(p + 'msg', 'Slip opened; Sheet error: ' + err.message, false); }
-    }
-    function clearReportFilters() {
-      ['fType', 'fAcc', 'fBill', 'fParty', 'fMat'].forEach(function(id) { document.getElementById(id).value = id === 'fType' ? 'ALL' : ''; });
-      ['fFrom', 'fTo', 'fSearch'].forEach(function(id) { document.getElementById(id).value = ''; });
-      renderReports();
-    }
-    function renderPartySummary(list, bodyId) {
-      const map = {};
-      list.forEach(function(r) {
-        const k = r.party || 'Unknown';
-        if (!map[k]) map[k] = { count: 0, bags: 0, kg: 0, amt: 0 };
-        map[k].count += 1; map[k].bags += Number(r.bags) || 0; map[k].kg += parseKg(r.wt); map[k].amt += Number(r.amount) || 0;
+
+    // ---- Cloud Auth Helpers ----
+    async function cloudPost(payload) {
+      const res = await fetch(CLOUD_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
       });
-      document.getElementById(bodyId).innerHTML = Object.keys(map).map(function(k) {
-        const m = map[k]; return '<tr><td>' + esc(k) + '</td><td>' + m.count + '</td><td>' + m.bags + '</td><td>' + m.kg.toFixed(0) + '</td><td>' + m.amt.toFixed(2) + '</td></tr>';
-      }).join('');
+      return res.json();
     }
-    function renderReports() {
-      const t = document.getElementById('fType').value, from = document.getElementById('fFrom').value, to = document.getElementById('fTo').value;
-      const acc = document.getElementById('fAcc').value, bill = document.getElementById('fBill').value, party = document.getElementById('fParty').value, mat = document.getElementById('fMat').value;
-      const q = (document.getElementById('fSearch').value || '').trim().toLowerCase();
-      const list = records.filter(function(r) {
-        if (t !== 'ALL' && r.mode !== t) return false;
-        if (from && r.date < from) return false; if (to && r.date > to) return false;
-        if (acc && r.account !== acc) return false; if (bill && r.billing !== bill) return false;
-        if (party && r.party !== party) return false; if (mat && r.material !== mat) return false;
-        if (q && (r.docNo + ' ' + r.vehicleNo + ' ' + r.driver).toLowerCase().indexOf(q) < 0) return false;
+
+    async function cloudLogin(password) {
+      const data = await cloudPost({ action: 'login', password });
+      if (!data || !data.ok) throw new Error((data && data.error) || 'Invalid password');
+      return {
+        name: data.name || 'Master Admin',
+        username: 'admin',
+        role: data.role || 'ADMIN',
+        authVersion: Number(data.authVersion || 1)
+      };
+    }
+
+    async function cloudChangePassword(currentPassword, newPassword) {
+      const data = await cloudPost({ action: 'changeAdminPassword', currentPassword, newPassword });
+      if (!data || !data.ok) throw new Error((data && data.error) || 'Password update failed');
+      return data;
+    }
+
+    // ---- Single Dropdown Login Role Handler ----
+    function onLoginRoleChange() {
+      const role = document.getElementById('loginRole').value;
+      const isOp = role === 'OPERATOR';
+      document.getElementById('loginUserLabel').textContent = isOp ? 'Operator Username *' : 'Admin Username *';
+      document.getElementById('loginSubmitBtn').textContent = isOp ? 'Login as Operator' : 'Login as Admin';
+      const userInp = document.getElementById('loginUser');
+      if (!isOp) userInp.value = 'admin';
+      else if (userInp.value.trim().toLowerCase() === 'admin') userInp.value = '';
+      document.getElementById('loginErr').style.display = 'none';
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const role = document.getElementById('loginRole').value;
+      const u = document.getElementById('loginUser').value.trim();
+      const p = document.getElementById('loginPass').value;
+      const err = document.getElementById('loginErr');
+      const errText = document.getElementById('loginErrText');
+      err.style.display = 'none';
+
+      const btn = document.getElementById('loginSubmitBtn');
+      btn.disabled = true;
+
+      try {
+        if (role === 'ADMIN') {
+          const foundLocalAdmin = state.users.find(x =>
+            String(x.role || '').toUpperCase() === 'ADMIN' &&
+            String(x.username || '').trim().toLowerCase() === u.toLowerCase() &&
+            String(x.password || '') === p &&
+            x.active !== false
+          );
+          let loggedUser = null;
+          // Try cloud login first for master admin; fallback to local so site always opens reliably on Windows
+          try {
+            const session = await cloudLogin(p);
+            if (u.toLowerCase() === 'admin' || u.toLowerCase() === 'master admin') {
+              loggedUser = session;
+            }
+          } catch (_) {
+            if (foundLocalAdmin) {
+              loggedUser = { name: foundLocalAdmin.name, username: foundLocalAdmin.username, role: 'ADMIN', localFallback: true };
+            } else if (u.toLowerCase() === 'admin' && p === (state.adminAuthPassword || DEFAULT_ADMIN_AUTH_PASS)) {
+              loggedUser = { name: 'Master Admin', username: 'admin', role: 'ADMIN', localFallback: true };
+            }
+          }
+          if (!loggedUser) {
+            errText.textContent = 'తప్పు Admin Username లేదా Password.';
+            err.style.display = 'block';
+            return;
+          }
+          saveSession(loggedUser);
+        } else {
+          const foundOp = state.users.find(x =>
+            String(x.role || '').toUpperCase() === 'OPERATOR' &&
+            String(x.username || '').trim().toLowerCase() === u.toLowerCase() &&
+            String(x.password || '') === p &&
+            x.active !== false
+          );
+          if (!foundOp) {
+            errText.textContent = 'తప్పు Operator Username లేదా Password (లేదా account inactive).';
+            err.style.display = 'block';
+            return;
+          }
+          saveSession({ name: foundOp.name, username: foundOp.username, role: 'OPERATOR' });
+        }
+
+        // Open portal immediately on login
+        document.getElementById('loginPass').value = '';
+        applyRoleUI();
+        switchTab('dashboard');
+        showToast(`Welcome, ${currentUser.name}`);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    async function saveAdminAuthPassword() {
+      if (!isAdmin()) return;
+      const input = document.getElementById('adminAuthPassSetting');
+      const val = (input ? input.value : '').trim();
+      if (!val) return alert('Admin Password ఖాళీగా ఉండకూడదు.');
+      const currentPass = state.adminAuthPassword || DEFAULT_ADMIN_AUTH_PASS;
+      try {
+        await cloudChangePassword(currentPass, val);
+        showToast('Admin password updated on Google Sheet & Local.');
+      } catch (err) {
+        showToast('Updated locally (Cloud sync skipped).');
+      }
+      state.adminAuthPassword = val;
+      const adminIdx = state.users.findIndex(x => String(x.username || '').toLowerCase() === 'admin');
+      if (adminIdx >= 0) state.users[adminIdx].password = val;
+      saveLocal();
+      renderUsersTable();
+    }
+
+    function logout() {
+      saveSession(null);
+      document.body.classList.add('locked');
+      document.getElementById('loginOverlay').classList.add('open');
+      document.getElementById('loginRole').value = 'ADMIN';
+      onLoginRoleChange();
+      document.getElementById('userBadge').textContent = 'Not Logged In';
+    }
+
+    function applyRoleUI() {
+      if (!currentUser) {
+        document.body.classList.add('locked');
+        document.getElementById('loginOverlay').classList.add('open');
+        return;
+      }
+      document.body.classList.remove('locked');
+      document.getElementById('loginOverlay').classList.remove('open');
+      const roleLabel = isAdmin() ? 'అడ్మిన్ (ADMIN)' : 'ఆపరేటర్ (OPERATOR)';
+      document.getElementById('userBadge').textContent = `${currentUser.name} — ${roleLabel}`;
+      const adminVisible = isAdmin();
+      document.querySelectorAll('nav .admin-only').forEach(el => { el.style.display = adminVisible ? 'inline-block' : 'none'; });
+      document.querySelectorAll('header .admin-only').forEach(el => { el.style.display = adminVisible ? 'inline-flex' : 'none'; });
+      document.getElementById('operatorName').value = currentUser.name;
+      const adminInput = document.getElementById('adminAuthPassSetting');
+      if (adminInput && adminVisible) adminInput.value = state.adminAuthPassword || DEFAULT_ADMIN_AUTH_PASS;
+    }
+
+    function calcWeight() {
+      const bags = Number(document.getElementById('bags').value || 0);
+      const wt = Number(document.getElementById('bagWeight').value || 0);
+      const totalKg = bags * wt;
+      document.getElementById('weightSummary').value = `${totalKg} kg / ${(totalKg / 1000).toFixed(3)} T`;
+    }
+
+    function switchTab(tab) {
+      if (!currentUser) return logout();
+      if ((tab === 'master' || tab === 'manage' || tab === 'users') && !isAdmin()) return alert('ఈ ట్యాబ్ Master Admin కు మాత్రమే అందుబాటులో ఉంది.');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      if (tab === 'inward' || tab === 'outward') {
+        const nextType = tab === 'inward' ? 'INWARD' : 'OUTWARD';
+        if (document.getElementById('entryType').value !== nextType) {
+          document.getElementById('editRecordId').value = '';
+          document.getElementById('editModeBadge').style.display = 'none';
+          document.getElementById('saveEntryBtn').textContent = 'Save Entry & Open Half-A4 Slip';
+        }
+        document.getElementById('entryType').value = nextType;
+        document.getElementById('entryTitle').textContent = nextType === 'INWARD' ? 'Inward Entry (GR) — 15 Fields' : 'Outward Entry (DC) — 15 Fields';
+        document.getElementById('panel-entry').classList.add('active');
+        if (currentUser) document.getElementById('operatorName').value = currentUser.name;
+      } else {
+        document.getElementById('panel-' + tab).classList.add('active');
+      }
+      renderAll();
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+    document.getElementById('logoInput').addEventListener('change', (e) => {
+      if (!isAdmin()) return;
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { state.logo = reader.result; saveLocal(); renderLogo(); showToast('Logo updated'); };
+      reader.readAsDataURL(file);
+    });
+
+    function renderLogo() {
+      const box = document.getElementById('logoBox');
+      box.innerHTML = state.logo ? `<img src="${state.logo}" alt="Logo" />` : 'NN';
+    }
+
+    function populateDropdown(selectId, items, placeholder, selectedValue = '') {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      const list = Array.isArray(items) ? items : [];
+      const opts = [`<option value="">${placeholder}</option>`];
+      list.forEach(item => {
+        const name = typeof item === 'string' ? item : (item.name || '');
+        if (!name) return;
+        opts.push(`<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`);
+      });
+      sel.innerHTML = opts.join('');
+      sel.value = (selectedValue && list.some(x => (typeof x === 'string' ? x : x.name) === selectedValue)) ? selectedValue : '';
+    }
+
+    function renderMasterDropdowns(preserve = {}) {
+      populateDropdown('account', state.master.accounts, '-- Select Account / Branch (Master) --', preserve.account || document.getElementById('account').value);
+      populateDropdown('partyName', state.master.parties, '-- Select Party (Master) --', preserve.partyName || document.getElementById('partyName').value);
+      populateDropdown('material', state.master.materials, '-- Select Material (Master) --', preserve.material || document.getElementById('material').value);
+      populateDropdown('billing', state.master.billings, '-- Select Billing (Master) --', preserve.billing || document.getElementById('billing').value);
+      populateDropdown('deliveredLocation', state.master.locations, '-- Select Location (Master) --', preserve.deliveredLocation || document.getElementById('deliveredLocation').value);
+      populateDropdown('fltAccount', state.master.accounts, '-- All Branches --', preserve.fltAccount || document.getElementById('fltAccount').value);
+      populateDropdown('fltParty', state.master.parties, '-- All Parties --', preserve.fltParty || document.getElementById('fltParty').value);
+      populateDropdown('fltMaterial', state.master.materials, '-- All Materials --', preserve.fltMaterial || document.getElementById('fltMaterial').value);
+      populateDropdown('fltBilling', state.master.billings, '-- All Billings --', preserve.fltBilling || document.getElementById('fltBilling').value);
+      populateDropdown('mngParty', state.master.parties, '-- All Parties --', preserve.mngParty || document.getElementById('mngParty').value);
+    }
+
+    function resetEntryForm(clearTypeEdit = false) {
+      const type = document.getElementById('entryType').value;
+      document.getElementById('entryForm').reset();
+      document.getElementById('entryType').value = type;
+      document.getElementById('date').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('bagWeight').value = 50;
+      document.getElementById('amountWordsPreview').textContent = '';
+      if (currentUser) document.getElementById('operatorName').value = currentUser.name;
+      calcWeight();
+      if (clearTypeEdit) {
+        document.getElementById('editRecordId').value = '';
+        document.getElementById('editModeBadge').style.display = 'none';
+        document.getElementById('saveEntryBtn').textContent = 'Save Entry & Open Half-A4 Slip';
+      }
+      renderMasterDropdowns();
+    }
+
+    function nextDocNo(type, existingId = '') {
+      const prefix = type === 'OUTWARD' ? 'DC-' : 'GR-';
+      let maxNum = 0;
+      state.entries.forEach(x => {
+        if (x.type === type && x.id !== existingId) {
+          const m = String(x.docNo || '').match(/(\d+)$/);
+          if (m) maxNum = Math.max(maxNum, Number(m[1]));
+        }
+      });
+      return prefix + String(maxNum + 1).padStart(4, '0');
+    }
+
+    document.getElementById('entryForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser) return logout();
+      if (isSubmittingEntry) return;
+      const editId = document.getElementById('editRecordId').value.trim();
+      const type = document.getElementById('entryType').value;
+      const partyName = document.getElementById('partyName').value;
+      const material = document.getElementById('material').value;
+      const vehicleNo = document.getElementById('vehicleNo').value.trim().toUpperCase();
+      const accountVal = document.getElementById('account').value.trim();
+      const requiredVals = [
+        document.getElementById('date').value.trim(), accountVal, vehicleNo,
+        document.getElementById('driverName').value.trim(), document.getElementById('mobileNo').value.trim(),
+        document.getElementById('invoiceNo').value.trim(), partyName, material,
+        document.getElementById('bags').value.trim(), document.getElementById('bagWeight').value.trim(),
+        document.getElementById('weightSummary').value.trim(), document.getElementById('billing').value.trim(),
+        document.getElementById('deliveredLocation').value.trim(), document.getElementById('amount').value.trim(),
+        document.getElementById('remarks').value.trim()
+      ];
+      if (requiredVals.some(v => !v) || Number(document.getElementById('bags').value) <= 0 || Number(document.getElementById('amount').value) <= 0) {
+        return alert('అన్ని ఫీల్డ్‌లు తప్పనిసరిగా ఎంటర్ చేయాలి (Bags మరియు Amount 0 కంటే ఎక్కువ ఉండాలి).');
+      }
+      const existing = editId ? state.entries.find(x => x.id === editId) : null;
+      const record = {
+        id: existing ? existing.id : ('NN-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+        type, docNo: existing ? existing.docNo : nextDocNo(type, ''),
+        date: document.getElementById('date').value, account: accountVal, vehicleNo,
+        driverName: document.getElementById('driverName').value.trim(), mobileNo: document.getElementById('mobileNo').value.trim(),
+        invoiceNo: document.getElementById('invoiceNo').value.trim(), partyName, material,
+        bags: Number(document.getElementById('bags').value || 0), bagWeight: Number(document.getElementById('bagWeight').value || 0),
+        weightSummary: document.getElementById('weightSummary').value.trim(), billing: document.getElementById('billing').value,
+        deliveredLocation: document.getElementById('deliveredLocation').value, amount: Number(document.getElementById('amount').value || 0),
+        remarks: document.getElementById('remarks').value.trim(),
+        operatorName: existing ? existing.operatorName : currentUser.name,
+        enteredByUsername: existing ? (existing.enteredByUsername || '') : currentUser.username,
+        updatedBy: existing ? currentUser.name : ''
+      };
+      const fingerprint = `${record.type}|${record.date}|${record.account}|${record.vehicleNo}|${record.partyName}|${record.material}|${record.bags}|${record.invoiceNo}|${record.driverName}`;
+      const now = Date.now();
+      if (!existing && fingerprint === lastSubmitFingerprint && (now - lastSubmitTime) < 5000) return showToast('Duplicate click blocked');
+      isSubmittingEntry = true;
+      const btn = document.getElementById('saveEntryBtn');
+      btn.disabled = true;
+      try {
+        if (existing) { state.entries[state.entries.findIndex(x => x.id === existing.id)] = record; showToast(`Updated ${record.docNo}`); }
+        else { state.entries.unshift(record); lastSubmitFingerprint = fingerprint; lastSubmitTime = now; showToast(`Saved ${record.docNo} by ${record.operatorName}`); }
+        saveLocal(); resetEntryForm(true); renderAll(); openSlip(record);
+        if (CLOUD_API_URL) {
+          try {
+            await fetch(CLOUD_API_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: existing ? 'updateEntry' : 'addEntry', entry: record }) });
+            setBadge('Synced to Sheet');
+          } catch (err) { setBadge('Saved Locally'); }
+        }
+      } finally { isSubmittingEntry = false; btn.disabled = false; }
+    });
+
+    function editEntry(id) {
+      if (!isAdmin()) return alert('Master Admin మాత్రమే Edit చేయగలరు.');
+      const r = state.entries.find(x => x.id === id);
+      if (!r) return;
+      switchTab(r.type === 'OUTWARD' ? 'outward' : 'inward');
+      document.getElementById('editRecordId').value = r.id;
+      document.getElementById('editModeBadge').style.display = 'inline-block';
+      document.getElementById('saveEntryBtn').textContent = `Update ${r.docNo} & Open Slip`;
+      document.getElementById('date').value = r.date || '';
+      document.getElementById('vehicleNo').value = r.vehicleNo || '';
+      document.getElementById('driverName').value = r.driverName || '';
+      document.getElementById('mobileNo').value = r.mobileNo || '';
+      document.getElementById('invoiceNo').value = r.invoiceNo || '';
+      document.getElementById('bags').value = r.bags ?? 0;
+      document.getElementById('bagWeight').value = r.bagWeight ?? 50;
+      document.getElementById('weightSummary').value = r.weightSummary || '';
+      document.getElementById('amount').value = r.amount ?? 0;
+      document.getElementById('remarks').value = r.remarks || '';
+      document.getElementById('operatorName').value = r.operatorName || currentUser.name;
+      previewAmountWords();
+      renderMasterDropdowns({ account: r.account, partyName: r.partyName, material: r.material, billing: r.billing, deliveredLocation: r.deliveredLocation });
+    }
+
+    function deleteEntry(id) {
+      if (!isAdmin()) return alert('Master Admin మాత్రమే Delete చేయగలరు.');
+      const r = state.entries.find(x => x.id === id);
+      if (!r || !confirm(`${r.docNo} ఎంట్రీని డిలీట్ చేయాలా?`)) return;
+      state.entries = state.entries.filter(x => x.id !== id);
+      reportRows = reportRows.filter(x => x.id !== id);
+      saveLocal(); renderAll(); showToast(`Deleted ${r.docNo}`);
+      if (CLOUD_API_URL) fetch(CLOUD_API_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: 'deleteEntry', id }) }).catch(() => {});
+    }
+
+    function saveMasterItem() {
+      if (!isAdmin()) return;
+      const type = document.getElementById('masterType').value;
+      const name = document.getElementById('masterName').value.trim();
+      const meta = document.getElementById('masterMeta').value.trim();
+      if (!name) return alert('Name ఎంటర్ చేయండి.');
+      const editType = document.getElementById('masterEditType').value;
+      const editIdx = document.getElementById('masterEditIdx').value;
+      if (editType && editIdx !== '') {
+        const oldList = state.master[editType] || [];
+        if (oldList[Number(editIdx)]) oldList.splice(Number(editIdx), 1);
+        state.master[type].push({ name, meta });
+        showToast('Master item updated');
+      } else {
+        if ((state.master[type] || []).some(x => x.name.toLowerCase() === name.toLowerCase())) return alert('ఈ పేరు Master లో ఇప్పటికే ఉంది.');
+        state.master[type].push({ name, meta });
+        showToast('Master item added');
+      }
+      saveLocal(); resetMasterForm(); renderMaster(); renderMasterDropdowns();
+      if (CLOUD_API_URL) fetch(CLOUD_API_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: 'saveMaster', master: state.master }) }).catch(() => {});
+    }
+
+    function editMasterItem(type, idx) {
+      if (!isAdmin()) return;
+      const item = (state.master[type] || [])[idx];
+      if (!item) return;
+      document.getElementById('masterEditType').value = type;
+      document.getElementById('masterEditIdx').value = String(idx);
+      document.getElementById('masterType').value = type;
+      document.getElementById('masterName').value = item.name || '';
+      document.getElementById('masterMeta').value = item.meta || '';
+      document.getElementById('saveMasterBtn').textContent = 'Update Item';
+    }
+
+    function resetMasterForm() {
+      document.getElementById('masterEditType').value = '';
+      document.getElementById('masterEditIdx').value = '';
+      document.getElementById('masterName').value = '';
+      document.getElementById('masterMeta').value = '';
+      document.getElementById('saveMasterBtn').textContent = 'Add Item';
+    }
+
+    function deleteMasterItem(type, idx) {
+      if (!isAdmin() || !confirm('ఈ Master item ను డిలీట్ చేయాలా?')) return;
+      state.master[type].splice(idx, 1);
+      saveLocal(); renderMaster(); renderMasterDropdowns(); showToast('Master item deleted');
+      if (CLOUD_API_URL) fetch(CLOUD_API_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: 'saveMaster', master: state.master }) }).catch(() => {});
+    }
+
+    function saveUser() {
+      if (!isAdmin()) return;
+      const name = document.getElementById('uName').value.trim();
+      const username = document.getElementById('uUsername').value.trim();
+      const password = document.getElementById('uPassword').value;
+      const role = document.getElementById('uRole').value;
+      const active = document.getElementById('uActive').value === 'true';
+      if (!name || !username || !password) return alert('Name, Username, Password అన్నీ ఎంటర్ చేయండి.');
+      const editIdx = document.getElementById('userEditIdx').value;
+      if (editIdx !== '') {
+        state.users[Number(editIdx)] = { name, username, password, role, active };
+        showToast('User updated');
+      } else {
+        if (state.users.some(x => x.username.toLowerCase() === username.toLowerCase())) return alert('ఈ Username ఇప్పటికే ఉంది.');
+        state.users.push({ name, username, password, role, active });
+        showToast('User added');
+      }
+      saveLocal(); resetUserForm(); renderUsersTable();
+    }
+
+    function editUser(idx) {
+      const u = state.users[idx];
+      if (!u) return;
+      document.getElementById('userEditIdx').value = String(idx);
+      document.getElementById('uName').value = u.name;
+      document.getElementById('uUsername').value = u.username;
+      document.getElementById('uPassword').value = u.password;
+      document.getElementById('uRole').value = u.role;
+      document.getElementById('uActive').value = String(u.active !== false);
+      document.getElementById('saveUserBtn').textContent = 'Update User';
+    }
+
+    function resetUserForm() {
+      document.getElementById('userEditIdx').value = '';
+      document.getElementById('uName').value = '';
+      document.getElementById('uUsername').value = '';
+      document.getElementById('uPassword').value = '';
+      document.getElementById('uRole').value = 'OPERATOR';
+      document.getElementById('uActive').value = 'true';
+      document.getElementById('saveUserBtn').textContent = 'Add User';
+    }
+
+    function deleteUser(idx) {
+      const u = state.users[idx];
+      if (!u) return;
+      if (currentUser && u.username === currentUser.username) return alert('ప్రస్తుతం లాగిన్ అయిన Admin ను డిలీట్ చేయలేరు.');
+      if (!confirm(`${u.name} (${u.username}) ను డిలీట్ చేయాలా?`)) return;
+      state.users.splice(idx, 1); saveLocal(); renderUsersTable(); showToast('User deleted');
+    }
+
+    function renderUsersTable() {
+      const head = '<thead><tr><th>Full Name</th><th>Username</th><th>Password</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>';
+      const body = state.users.map((u, idx) => `
+        <tr><td>${escapeHtml(u.name)}</td><td>${escapeHtml(u.username)}</td><td><code>${escapeHtml(u.password)}</code></td><td>${u.role === 'ADMIN' ? 'Master Admin' : 'Operator'}</td><td>${u.active !== false ? 'Active' : 'Inactive'}</td>
+        <td style="display:flex;gap:4px;"><button class="secondary sm" onclick="editUser(${idx})">Edit</button><button class="danger sm" onclick="deleteUser(${idx})">Delete</button></td></tr>
+      `).join('');
+      document.getElementById('usersTable').innerHTML = head + `<tbody>${body}</tbody>`;
+    }
+
+    async function syncFromCloud(showMsg = false) {
+      if (!CLOUD_API_URL) return showMsg && alert('CLOUD_API_URL ఖాళీగా ఉంది.');
+      try {
+        const res = await fetch(`${CLOUD_API_URL}?t=${Date.now()}`);
+        const data = await res.json();
+        if (data.ok) {
+          state.entries = Array.isArray(data.entries) ? data.entries : state.entries;
+          if (data.master) state.master = Object.assign(deepCopy(defaultMaster), data.master);
+          saveLocal(); renderAll(); setBadge('Synced to Sheet');
+          if (showMsg) showToast('Synced from Google Sheet');
+        }
+      } catch (err) { setBadge('Local Mode'); if (showMsg) showToast('Sync failed (Offline/Local)'); }
+    }
+
+    // ---- Half-A4 Slip with Amount + Amount in Words ----
+    function openSlip(r) {
+      const amtNum = Number(r.amount || 0);
+      const amtFormatted = amtNum.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const amtWords = numberToWordsIndian(amtNum);
+      const logoHtml = state.logo ? `<img src="${state.logo}" style="height:36px;max-width:120px;object-fit:contain;vertical-align:middle;margin-right:8px;" />` : '';
+      document.getElementById('printArea').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0b3c5d;padding-bottom:8px;">
+          <div>${logoHtml}<strong style="font-size:17px;color:#0b3c5d;">NANDA NUTRITIONS</strong><div style="font-size:12px;">Account: ${escapeHtml(r.account || '-')}</div></div>
+          <div style="text-align:right;"><strong>${r.type === 'OUTWARD' ? 'DELIVERY CHALLAN (DC)' : 'GOODS RECEIPT (GR)'}</strong><div style="font-size:12px;">No: ${escapeHtml(r.docNo)} | ${escapeHtml(r.date)}</div></div>
+        </div>
+        <div class="slip-grid">
+          <div><strong>Account / Branch:</strong> ${escapeHtml(r.account || '-')}</div><div><strong>Vehicle No:</strong> ${escapeHtml(r.vehicleNo || '-')}</div>
+          <div><strong>Party:</strong> ${escapeHtml(r.partyName)}</div><div><strong>Invoice No:</strong> ${escapeHtml(r.invoiceNo || '-')}</div>
+          <div><strong>Billing:</strong> ${escapeHtml(r.billing || '-')}</div><div><strong>Driver:</strong> ${escapeHtml(r.driverName)} (${escapeHtml(r.mobileNo || '-')})</div>
+          <div><strong>Location:</strong> ${escapeHtml(r.deliveredLocation || '-')}</div><div><strong>Entry By:</strong> ${escapeHtml(r.operatorName || '-')}</div>
+        </div>
+        <table>
+          <thead><tr><th>Material</th><th>Bags</th><th>Bag Wt</th><th>Kgs/Tons</th><th>Amount (₹)</th></tr></thead>
+          <tbody><tr><td>${escapeHtml(r.material)}</td><td>${r.bags}</td><td>${r.bagWeight} kg</td><td>${escapeHtml(r.weightSummary)}</td><td><strong>₹${amtFormatted}</strong></td></tr></tbody>
+        </table>
+        <div class="amt-words-box"><strong>Amount in Words:</strong> ${escapeHtml(amtWords)}</div>
+        <div style="margin-top:8px;font-size:12px;"><strong>Remarks:</strong> ${escapeHtml(r.remarks || '-')}</div>
+        <div class="slip-signs"><div>Driver Sign</div><div>Gate Check</div><div>Authorized Sign</div></div>
+        <div class="no-print" style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end;">
+          <button onclick="window.print()">Print / Save PDF</button>
+          <button class="secondary" onclick="closeSlip()">Close</button>
+        </div>`;
+      document.getElementById('slipModal').classList.add('open');
+    }
+
+    function closeSlip() { document.getElementById('slipModal').classList.remove('open'); }
+
+    function renderKPIs() {
+      const today = new Date().toISOString().slice(0, 10);
+      const gr = state.entries.filter(x => x.type === 'INWARD');
+      const dc = state.entries.filter(x => x.type === 'OUTWARD');
+      const items = [
+        ['Total Inward', gr.length],
+        ['Total Outward', dc.length],
+        ['Today Inward', gr.filter(x => x.date === today).length],
+        ['Today Outward', dc.filter(x => x.date === today).length],
+        ['Total Combined', state.entries.length]
+      ];
+      document.getElementById('kpiCards').innerHTML = items.map(([l, v]) => `<div class="card"><div class="label">${l}</div><div class="val">${v}</div></div>`).join('');
+    }
+
+    function renderRecentTable(id, rows) {
+      const head = '<thead><tr><th>Doc No</th><th>Date</th><th>Account</th><th>Vehicle No</th><th>Party</th><th>Material</th><th>Bags</th><th>Kgs/Tons</th><th>Amount ₹</th><th>Entry By</th><th>Slip</th></tr></thead>';
+      const body = rows.slice(0, 8).map(r => `
+        <tr><td>${escapeHtml(r.docNo)}</td><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.account || '-')}</td><td>${escapeHtml(r.vehicleNo || '-')}</td><td>${escapeHtml(r.partyName)}</td><td>${escapeHtml(r.material)}</td><td>${r.bags}</td><td>${escapeHtml(r.weightSummary)}</td><td>₹${formatINR(r.amount)}</td><td>${escapeHtml(r.operatorName || '-')}</td>
+        <td><button class="secondary sm" onclick='openSlip(${JSON.stringify(r).replace(/'/g, "&apos;")})'>Slip</button></td></tr>
+      `).join('');
+      document.getElementById(id).innerHTML = head + `<tbody>${body || '<tr><td colspan="11">No entries yet</td></tr>'}</tbody>`;
+    }
+
+    function renderMaster() {
+      const labels = { accounts: 'Account / Branch', parties: 'Party Name', materials: 'Material', billings: 'Billing', locations: 'Delivered Location' };
+      const rows = [];
+      Object.keys(labels).forEach(type => {
+        (state.master[type] || []).forEach((item, idx) => {
+          rows.push(`<tr><td>${labels[type]}</td><td>${escapeHtml(item.name)}</td><td>${escapeHtml(item.meta || '')}</td><td style="display:flex;gap:4px;"><button class="secondary sm" onclick="editMasterItem('${type}',${idx})">Edit</button><button class="danger sm" onclick="deleteMasterItem('${type}',${idx})">Delete</button></td></tr>`);
+        });
+      });
+      document.getElementById('masterTable').innerHTML = '<thead><tr><th>Category</th><th>Name</th><th>Notes</th><th>Actions</th></tr></thead><tbody>' + (rows.join('') || '<tr><td colspan="4">No master records</td></tr>') + '</tbody>';
+    }
+
+    function extractKg(r) {
+      const m = String(r.weightSummary || '').match(/([\d.]+)\s*kg/i);
+      return m ? Number(m[1]) : (Number(r.bags || 0) * Number(r.bagWeight || 0));
+    }
+
+    function formatINR(n) { return Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+    function computeReportTotals(rows) {
+      let bags = 0, kg = 0, amount = 0;
+      rows.forEach(r => { bags += Number(r.bags || 0); kg += extractKg(r); amount += Number(r.amount || 0); });
+      return { bags, kg, tons: kg / 1000, amount };
+    }
+
+    // ---- Pen Drive Backup & Restore ----
+    function downloadBackupJSON() {
+      const payload = JSON.stringify({
+        app: 'NANDA_NUTRITIONS_PORTAL',
+        version: 'V12',
+        exportedAt: new Date().toISOString(),
+        state: state
+      }, null, 2);
+      const blob = new Blob([payload], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `nanda_pendrive_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Backup file downloaded — save it to your Pen Drive!');
+    }
+
+    function restoreBackupJSON(event) {
+      if (!isAdmin()) return;
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const data = parsed.state || parsed;
+          if (!data || !Array.isArray(data.entries)) return alert('చెల్లని Backup JSON ఫైల్.');
+          if (!confirm(`Backup లో ${data.entries.length} entries ఉన్నాయి. రీప్లేస్ చేయాలా?`)) return;
+          state = {
+            logo: data.logo || '',
+            entries: data.entries,
+            master: Object.assign(deepCopy(defaultMaster), data.master || {}),
+            users: Array.isArray(data.users) && data.users.length ? data.users : deepCopy(defaultUsers),
+            adminAuthPassword: data.adminAuthPassword || DEFAULT_ADMIN_AUTH_PASS
+          };
+          saveLocal(); reportRows = []; renderAll(); showToast('Backup restored from Pen Drive successfully!');
+        } catch (e) {
+          alert('JSON ఫైల్ చదవడంలో లోపం జరిగింది.');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function getReportData() {
+      const t = document.getElementById('fltType').value, a = document.getElementById('fltAccount').value, fromD = document.getElementById('fltFromDate').value, toD = document.getElementById('fltToDate').value, p = document.getElementById('fltParty').value, m = document.getElementById('fltMaterial').value, b = document.getElementById('fltBilling').value, s = document.getElementById('fltSearch').value.trim().toLowerCase();
+      reportRows = state.entries.filter(r => {
+        if (t !== 'ALL' && r.type !== t) return false; if (a && r.account !== a) return false; if (fromD && r.date < fromD) return false; if (toD && r.date > toD) return false;
+        if (p && r.partyName !== p) return false; if (m && r.material !== m) return false; if (b && r.billing !== b) return false;
+        if (s && !`${r.docNo} ${r.account} ${r.vehicleNo} ${r.driverName} ${r.material} ${r.invoiceNo} ${r.operatorName}`.toLowerCase().includes(s)) return false;
         return true;
       });
-      let sum = 0;
-      document.getElementById('repBody').innerHTML = list.map(function(r) {
-        const idx = records.indexOf(r); sum += Number(r.amount) || 0;
-        return '<tr><td>' + esc(r.docNo) + '</td><td>' + esc(r.type) + '</td><td>' + esc(r.date) + '</td><td>' + esc(r.account) + '</td><td>' + esc(r.vehicleNo) + '</td><td>' + esc(r.billing) + '</td><td>' + esc(r.party) + '</td><td>' + esc(r.material) + '</td><td>' + esc(r.bags) + '</td><td>' + esc(r.wt) + '</td><td>' + esc(r.amount) + '</td><td>' + esc(r.entryBy) + '</td><td>' + esc(r.status || 'Verified') + '</td><td class="no-print"><button type="button" class="btn ghost sm" onclick="openSlipByIdx(' + idx + ')">Slip</button></td></tr>';
-      }).join('');
-      document.getElementById('repTotalAmt').textContent = sum.toFixed(2);
-      renderPartySummary(list.filter(function(r) { return r.mode === 'IN'; }), 'partyInBody');
-      renderPartySummary(list.filter(function(r) { return r.mode === 'OUT'; }), 'partyOutBody');
+      renderReportsTable(); showToast(`Loaded ${reportRows.length} records`);
     }
-    function openEdit(i) {
-      if (!isAdmin()) return; editIdx = i; const r = records[i];
-      document.getElementById('editPanel').classList.remove('hidden');
-      document.getElementById('eDoc').value = r.docNo; document.getElementById('eDate').value = r.date; document.getElementById('eType').value = r.mode;
-      fillSel('eAcc', 'Account', r.account, false); document.getElementById('eVeh').value = r.vehicleNo || '';
-      document.getElementById('eDriver').value = r.driver; document.getElementById('eMobile').value = r.mobile;
-      fillSel('eParty', 'Party Name', r.party, false); fillSel('eMat', 'Material', r.material, false);
-      document.getElementById('eBags').value = r.bags; document.getElementById('eBagWt').value = r.bagWt || 50; calcEditWt();
-      fillSel('eBill', 'Billing', r.billing, false); fillSel('eLoc', 'Delivered Location', r.location, false);
-      document.getElementById('eAmt').value = r.amount; document.getElementById('eStatus').value = r.status || 'Verified'; document.getElementById('eRem').value = r.remarks;
-    }
-    function cancelEdit() { editIdx = -1; const p = document.getElementById('editPanel'); if (p) p.classList.add('hidden'); }
-    async function commitEdit() {
-      if (!isAdmin() || editIdx < 0) return; const r = records[editIdx];
-      if (!r.entryId) r.entryId = r.docNo;
-      r.docNo = document.getElementById('eDoc').value.trim() || r.docNo; r.date = document.getElementById('eDate').value || r.date;
-      r.mode = document.getElementById('eType').value; r.type = r.mode === 'IN' ? 'INWARD (GR)' : 'OUTWARD (DC)';
-      r.account = document.getElementById('eAcc').value || r.account; r.vehicleNo = document.getElementById('eVeh').value.trim().toUpperCase();
-      r.driver = document.getElementById('eDriver').value.trim(); r.mobile = document.getElementById('eMobile').value.trim();
-      r.party = document.getElementById('eParty').value || r.party; r.material = document.getElementById('eMat').value || r.material;
-      r.bags = document.getElementById('eBags').value || '0'; r.bagWt = document.getElementById('eBagWt').value || '50'; r.wt = document.getElementById('eWt').value;
-      r.billing = document.getElementById('eBill').value; r.location = document.getElementById('eLoc').value;
-      r.amount = document.getElementById('eAmt').value || '0'; r.status = document.getElementById('eStatus').value; r.remarks = document.getElementById('eRem').value.trim();
-      localStorage.setItem(K_REC, JSON.stringify(records)); cancelEdit(); renderAll();
-      const url = getUrl(); if (!url) return;
-      try {
-        const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'updateEntry', row: r }) });
-        const data = await res.json(); if (!data.ok) throw new Error(data.error || 'Update failed');
-        setMsg('dashMsg', 'Google Sheet లో అదే రో అప్‌డేట్ అయింది (Row ' + data.updatedRow + ').', true);
-      } catch (err) { setMsg('dashMsg', 'Local updated; Sheet update error: ' + err.message, false); }
-    }
-    function duplicateEdit() { if (!isAdmin() || editIdx < 0) return; records.unshift(Object.assign({}, records[editIdx], { entryId: 'ID-' + Date.now(), docNo: records[editIdx].docNo + '-COPY' })); localStorage.setItem(K_REC, JSON.stringify(records)); cancelEdit(); renderAll(); }
-    function deleteEditing() { if (!isAdmin() || editIdx < 0) return; records.splice(editIdx, 1); localStorage.setItem(K_REC, JSON.stringify(records)); cancelEdit(); renderAll(); }
 
-    function addMaster() {
-      if (!isAdmin()) { setMsg('masterMsg', 'ADMIN అవసరం.', false); return; }
-      const cat = document.getElementById('mCat').value, name = document.getElementById('mName').value.trim(), notes = document.getElementById('mNotes').value.trim();
-      if (!name) return; masters.unshift({ cat: cat, name: name, notes: notes }); localStorage.setItem(K_MAS, JSON.stringify(masters));
-      document.getElementById('mName').value = ''; document.getElementById('mNotes').value = ''; syncAllSelects(); renderMaster();
+    function renderMaterialSummary() {
+      const map = {};
+      reportRows.forEach(r => {
+        const key = r.material || 'Unknown';
+        if (!map[key]) map[key] = { bags: 0, kg: 0, count: 0 };
+        map[key].count += 1; map[key].bags += Number(r.bags || 0); map[key].kg += extractKg(r);
+      });
+      const keys = Object.keys(map);
+      const box = document.getElementById('materialSummaryCards');
+      if (!box) return;
+      box.innerHTML = keys.length ? keys.map(k => `<div class="card"><div class="label">${escapeHtml(k)} (${map[k].count} entries)</div><div class="val">${map[k].bags} Bags</div><div class="hint">${map[k].kg.toFixed(1)} kg / ${(map[k].kg / 1000).toFixed(3)} T</div></div>`).join('') : '';
     }
-    function delMaster(i) { if (!isAdmin()) return; masters.splice(i, 1); localStorage.setItem(K_MAS, JSON.stringify(masters)); syncAllSelects(); renderMaster(); }
-    function renderMaster() {
-      document.getElementById('masterBody').innerHTML = masters.map(function(m, i) {
-        return '<tr><td>' + esc(m.cat) + '</td><td>' + esc(m.name) + '</td><td>' + esc(m.notes) + '</td><td>' + (isAdmin() ? '<button type="button" class="btn danger sm" onclick="delMaster(' + i + ')">Delete</button>' : 'Admin Only') + '</td></tr>';
-      }).join('');
+
+    function renderReportsTable() {
+      renderMaterialSummary();
+      const head = '<thead><tr><th>Doc No</th><th>Type</th><th>Date</th><th>Branch</th><th>Party</th><th>Material</th><th>Billing</th><th>Bags</th><th>Kgs/Tons</th><th>Amount ₹</th><th>Entry By</th><th>Slip</th></tr></thead>';
+      const body = reportRows.map(r => `<tr><td>${escapeHtml(r.docNo)}</td><td>${escapeHtml(r.type)}</td><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.account || '-')}</td><td>${escapeHtml(r.partyName)}</td><td>${escapeHtml(r.material)}</td><td>${escapeHtml(r.billing || '-')}</td><td>${r.bags}</td><td>${escapeHtml(r.weightSummary)}</td><td>₹${formatINR(r.amount)}</td><td>${escapeHtml(r.operatorName || '-')}</td><td><button class="secondary sm" onclick='openSlip(${JSON.stringify(r).replace(/'/g, "&apos;")})'>Slip</button></td></tr>`).join('');
+      const tot = computeReportTotals(reportRows);
+      const foot = reportRows.length ? `<tfoot><tr style="background:#eef3f7;font-weight:700;color:#0b3c5d;"><td colspan="7" style="text-align:right;">GRAND TOTAL</td><td>${tot.bags}</td><td>${tot.kg.toFixed(1)} kg / ${tot.tons.toFixed(3)} T</td><td>₹${formatINR(tot.amount)}</td><td colspan="2"></td></tr></tfoot>` : '';
+      document.getElementById('reportsTable').innerHTML = head + `<tbody>${body || '<tr><td colspan="12">Get Data బటన్ నొక్కండి లేదా రికార్డులు లేవు</td></tr>'}</tbody>` + foot;
     }
-    function addUser() {
-      if (!isAdmin()) return; const full = document.getElementById('uFull').value.trim(), username = document.getElementById('uName').value.trim();
-      if (!username) return; users.unshift({ full: full || username, username: username, role: document.getElementById('uRole').value, status: document.getElementById('uStatus').value, pwNote: 'Set' });
-      localStorage.setItem(K_USR, JSON.stringify(users)); renderUsers();
+
+    function clearFilters() {
+      ['fltType','fltAccount','fltFromDate','fltToDate','fltParty','fltMaterial','fltBilling','fltSearch'].forEach((id, i) => {
+        document.getElementById(id).value = i === 0 ? 'ALL' : '';
+      });
+      reportRows = []; renderReportsTable();
     }
-    function changePassword() {
-      if (!isAdmin()) return; const t = (document.getElementById('pwUser').value || 'admin').trim(), p1 = document.getElementById('pwNew').value, p2 = document.getElementById('pwConfirm').value;
-      if (!p1 || p1 !== p2) { setMsg('pwMsg', 'పాస్‌వర్డ్ సరిపోలేదు.', false); return; }
-      const u = users.find(function(x) { return x.username.toLowerCase() === t.toLowerCase(); });
-      const stamp = 'Updated ' + new Date().toISOString().slice(0, 16).replace('T', ' ');
-      if (u) u.pwNote = stamp; else users.push({ full: t, username: t, role: 'Operator', status: 'Active', pwNote: stamp });
-      localStorage.setItem(K_USR, JSON.stringify(users)); document.getElementById('pwNew').value = ''; document.getElementById('pwConfirm').value = ''; renderUsers();
-      setMsg('pwMsg', 'Updated. Apps Script ScriptProperties లో ADMIN_PASS కూడా మార్చండి.', true);
+
+    function clearManageFilters() {
+      document.getElementById('mngType').value = 'ALL';
+      document.getElementById('mngDate').value = '';
+      document.getElementById('mngParty').value = '';
+      document.getElementById('mngSearch').value = '';
+      renderManageTable();
     }
-    function delUser(i) { if (!isAdmin() || (users[i] && users[i].username === 'admin')) return; users.splice(i, 1); localStorage.setItem(K_USR, JSON.stringify(users)); renderUsers(); }
-    function renderUsers() {
-      document.getElementById('usersBody').innerHTML = users.map(function(u, i) {
-        return '<tr><td>' + esc(u.full) + '</td><td>' + esc(u.username) + '</td><td>' + esc(u.role) + '</td><td>' + esc(u.status) + '</td><td>' + esc(u.pwNote || '-') + '</td><td>' + ((isAdmin() && u.username !== 'admin') ? '<button type="button" class="btn danger sm" onclick="delUser(' + i + ')">Delete</button>' : '-') + '</td></tr>';
-      }).join('');
+
+    function renderManageTable() {
+      const t = document.getElementById('mngType').value, d = document.getElementById('mngDate').value, p = document.getElementById('mngParty').value, s = document.getElementById('mngSearch').value.trim().toLowerCase();
+      const rows = state.entries.filter(r => (t === 'ALL' || r.type === t) && (!d || r.date === d) && (!p || r.partyName === p) && (!s || `${r.docNo} ${r.account} ${r.vehicleNo} ${r.driverName} ${r.material} ${r.invoiceNo} ${r.operatorName}`.toLowerCase().includes(s)));
+      const head = '<thead><tr><th>Doc No</th><th>Type</th><th>Date</th><th>Party</th><th>Material</th><th>Bags</th><th>Kgs/Tons</th><th>Amount ₹</th><th>Entry By</th><th>Updated By</th><th>Actions</th></tr></thead>';
+      const body = rows.map(r => `<tr><td>${escapeHtml(r.docNo)}</td><td>${escapeHtml(r.type)}</td><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.partyName)}</td><td>${escapeHtml(r.material)}</td><td>${r.bags}</td><td>${escapeHtml(r.weightSummary)}</td><td>₹${formatINR(r.amount)}</td><td>${escapeHtml(r.operatorName || '-')}</td><td>${escapeHtml(r.updatedBy || '-')}</td><td style="display:flex;gap:4px;"><button class="secondary sm" onclick='openSlip(${JSON.stringify(r).replace(/'/g, "&apos;")})'>Slip</button><button class="secondary sm" onclick="editEntry('${r.id}')">Edit</button><button class="danger sm" onclick="deleteEntry('${r.id}')">Delete</button></td></tr>`).join('');
+      document.getElementById('manageTable').innerHTML = head + `<tbody>${body || '<tr><td colspan="11">No entries found</td></tr>'}</tbody>`;
     }
+
+    // ---- Fixed Windows-safe CSV Export ----
+    function exportExcelCSV(rows, filename) {
+      const headers = ['docNo','type','date','account','vehicleNo','driverName','mobileNo','invoiceNo','partyName','material','bags','bagWeight','weightSummary','billing','deliveredLocation','amount','remarks','operatorName','enteredByUsername','updatedBy'];
+      const lines = ['\uFEFF' + headers.join(',')].concat(
+        rows.map(r => headers.map(h => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(','))
+      );
+      const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('CSV downloaded for Excel / Pen Drive');
+    }
+
+    function exportFilteredExcelCSV() {
+      if (!reportRows.length) return alert('ముందుగా Get Data కొట్టి రిపోర్ట్ లోడ్ చేయండి.');
+      exportExcelCSV(reportRows, 'nanda_filtered_report.csv');
+    }
+
+    function downloadReportPDF() {
+      if (!reportRows.length) return alert('ముందుగా Get Data కొట్టి రిపోర్ట్ లోడ్ చేయండి.');
+      const t = document.getElementById('fltType').value, a = document.getElementById('fltAccount').value || 'All Branches', fD = document.getElementById('fltFromDate').value, tD = document.getElementById('fltToDate').value, d = (fD || tD) ? `${fD || 'Start'} to ${tD || 'Today'}` : 'All Dates', p = document.getElementById('fltParty').value || 'All Parties', m = document.getElementById('fltMaterial').value || 'All Materials', b = document.getElementById('fltBilling').value || 'All Billings';
+      const logoHtml = state.logo ? `<img src="${state.logo}" alt="Logo" style="height:40px;max-width:120px;object-fit:contain;vertical-align:middle;margin-right:10px;" />` : `<span style="display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:6px;background:#0b3c5d;color:#fff;font-weight:800;margin-right:10px;">NN</span>`;
+      const tot = computeReportTotals(reportRows);
+      const rowsHtml = reportRows.map(r => `<tr><td>${escapeHtml(r.docNo)}</td><td>${escapeHtml(r.type)}</td><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.account || '-')}</td><td>${escapeHtml(r.partyName)}</td><td>${escapeHtml(r.material)}</td><td>${escapeHtml(r.billing || '-')}</td><td>${r.bags}</td><td>${escapeHtml(r.weightSummary)}</td><td>₹${formatINR(r.amount)}</td><td>${escapeHtml(r.operatorName || '-')}</td></tr>`).join('');
+      document.getElementById('printArea').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0b3c5d;padding-bottom:8px;">
+          <div style="display:flex;align-items:center;">${logoHtml}<div><strong style="font-size:18px;color:#0b3c5d;">NANDA NUTRITIONS — REPORT</strong><div style="font-size:12px;">Type: ${escapeHtml(t)} | Branch: ${escapeHtml(a)} | Date: ${escapeHtml(d)} | Party: ${escapeHtml(p)} | Material: ${escapeHtml(m)} | Billing: ${escapeHtml(b)}</div></div></div>
+          <div style="font-size:12px;text-align:right;"><strong>Total Rows:</strong> ${reportRows.length}</div>
+        </div>
+        <table style="margin-top:10px;"><thead><tr><th>Doc No</th><th>Type</th><th>Date</th><th>Branch</th><th>Party</th><th>Material</th><th>Billing</th><th>Bags</th><th>Kgs/Tons</th><th>Amount ₹</th><th>Entry By</th></tr></thead><tbody>${rowsHtml}</tbody><tfoot><tr style="background:#eef3f7;font-weight:700;"><td colspan="7" style="text-align:right;">GRAND TOTAL</td><td>${tot.bags}</td><td>${tot.kg.toFixed(1)} kg / ${tot.tons.toFixed(3)} T</td><td>₹${formatINR(tot.amount)}</td><td></td></tr></tfoot></table>
+        <div class="no-print" style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end;"><button onclick="window.print()">Save as PDF / Print</button><button class="secondary" onclick="closeSlip()">Close</button></div>`;
+      document.getElementById('slipModal').classList.add('open');
+    }
+
     function renderAll() {
-      const today = new Date().toISOString().slice(0, 10), inR = records.filter(function(r) { return r.mode === 'IN'; }), outR = records.filter(function(r) { return r.mode === 'OUT'; });
-      document.getElementById('sTodAll').textContent = records.filter(function(r) { return r.date === today; }).length;
-      document.getElementById('sTodIn').textContent = inR.filter(function(r) { return r.date === today; }).length;
-      document.getElementById('sTodOut').textContent = outR.filter(function(r) { return r.date === today; }).length;
-      document.getElementById('sTotAll').textContent = records.length; document.getElementById('sTotIn').textContent = inR.length; document.getElementById('sTotOut').textContent = outR.length;
-      const recHtml = function(arr) { return arr.slice(0, 5).map(function(r) { const idx = records.indexOf(r); return '<tr><td>' + esc(r.docNo) + '</td><td>' + esc(r.date) + '</td><td>' + esc(r.vehicleNo) + '</td><td>' + esc(r.account) + '</td><td>' + esc(r.party) + '</td><td>' + esc(r.material) + '</td><td>' + esc(r.bags) + '</td><td><button type="button" class="btn ghost sm" onclick="openSlipByIdx(' + idx + ')">Slip</button></td></tr>'; }).join(''); };
-      document.getElementById('recInBody').innerHTML = recHtml(inR); document.getElementById('recOutBody').innerHTML = recHtml(outR);
-      renderReports(); renderMaster(); renderUsers();
-      document.getElementById('editBody').innerHTML = records.map(function(r, i) {
-        return '<tr><td>' + esc(r.docNo) + '</td><td>' + esc(r.type) + '</td><td>' + esc(r.date) + '</td><td>' + esc(r.account) + '</td><td>' + esc(r.vehicleNo) + '</td><td>' + esc(r.party) + '</td><td>' + esc(r.material) + '</td><td>' + esc(r.bags) + '</td><td>' + esc(r.amount) + '</td><td>' + esc(r.status || 'Verified') + '</td><td>' + (isAdmin() ? '<button type="button" class="btn sm" onclick="openEdit(' + i + ')">Edit</button>' : 'Locked') + '</td></tr>';
-      }).join('');
-    }
-    function openSlip(rec) {
-      currentSlip = rec; applyLogo();
-      document.getElementById('slType').textContent = rec.type + ' — Half-A4 Slip'; document.getElementById('slDoc').textContent = rec.docNo; document.getElementById('slDate').textContent = rec.date;
-      document.getElementById('slTable').innerHTML = [
-        ['Account', rec.account], ['Vehicle No', rec.vehicleNo], ['Billing', rec.billing], ['Party Name', rec.party],
-        ['Material', rec.material], ['Bags', rec.bags], ['Kgs / Tons', rec.wt], ['Driver / Mobile', rec.driver + ' / ' + rec.mobile],
-        ['Location', rec.location], ['Amount ₹', rec.amount], ['Status', rec.status || 'Verified'], ['Entry By', rec.entryBy], ['Remarks', rec.remarks]
-      ].map(function(p) { return '<tr><td style="width:36%;font-weight:700;">' + esc(p[0]) + '</td><td>' + esc(p[1]) + '</td></tr>'; }).join('');
-      document.getElementById('slipModal').classList.remove('hidden');
-    }
-    function openSlipByIdx(i) { if (records[i]) openSlip(records[i]); }
-    function closeSlip() { document.getElementById('slipModal').classList.add('hidden'); }
-    function printSlip() { document.body.classList.add('print-slip'); window.print(); setTimeout(function() { document.body.classList.remove('print-slip'); }, 300); }
-    function downloadPdfReport() { setTab('reports'); document.body.classList.add('print-report'); window.print(); setTimeout(function() { document.body.classList.remove('print-report'); }, 300); }
-    function downloadSlip() {
-      if (!currentSlip) return; const logo = localStorage.getItem(K_LOGO);
-      const html = '<!doctype html><html><head><meta charset="utf-8"><style>@page{size:A5 portrait;margin:6mm;}</style></head><body style="font-family:sans-serif;width:148mm;margin:0 auto;border:2px solid #0b2545;padding:10px;">' + (logo ? '<img src="' + logo + '" style="height:36px;margin-right:8px;" />' : '') + '<b>NANDA NUTRITIONS — ' + esc(currentSlip.type) + '</b><p>Doc: ' + esc(currentSlip.docNo) + ' | Date: ' + esc(currentSlip.date) + '</p><table border="1" cellspacing="0" cellpadding="5" width="100%">' + document.getElementById('slTable').innerHTML + '</table></body></html>';
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8;' })); a.download = currentSlip.docNo + '_Half_A4_Slip.html'; a.click();
-    }
-    function exportCsv() {
-      const h = ['DocNo', 'Type', 'Date', 'Account', 'VehicleNo', 'Billing', 'Party', 'Material', 'Bags', 'Kgs_Tons', 'Amount', 'EntryBy', 'Status'];
-      const lines = [h.join(',')].concat(records.map(function(r) { return [r.docNo, r.type, r.date, r.account, r.vehicleNo, r.billing, r.party, r.material, r.bags, r.wt, r.amount, r.entryBy, r.status || 'Verified'].map(function(v) { return '"' + String(v || '').replace(/"/g, '""') + '"'; }).join(','); }));
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' })); a.download = 'nanda_enterprise_reports.csv'; a.click();
+      renderLogo(); renderMasterDropdowns(); renderKPIs();
+      renderRecentTable('recentGrTable', state.entries.filter(x => x.type === 'INWARD'));
+      renderRecentTable('recentDcTable', state.entries.filter(x => x.type === 'OUTWARD'));
+      renderMaster(); renderReportsTable(); renderManageTable(); renderUsersTable();
     }
 
-    buildEntry('entryInWrap', 'IN'); buildEntry('entryOutWrap', 'OUT'); applyLogo(); syncAllSelects(); updateHeader(); renderAll();
+    document.getElementById('date').value = new Date().toISOString().slice(0, 10);
+    calcWeight(); renderAll(); applyRoleUI();
+    if (currentUser && CLOUD_API_URL) syncFromCloud(false);
   </script>
 </body>
 </html>

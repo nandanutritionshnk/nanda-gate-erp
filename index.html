@@ -257,9 +257,6 @@
     <div class="header-actions">
       <span class="badge user-badge" id="userBadge">Not Logged In</span>
       <span class="badge" id="syncBadge">Local Mode</span>
-      <label class="btn secondary admin-only" id="logoUploadLabel" style="margin:0;">
-        Upload Logo <input type="file" id="logoInput" accept="image/*" hidden />
-      </label>
       <button class="secondary" onclick="syncFromCloud(true)">Sync Sheet</button>
       <button class="warning" onclick="downloadBackupJSON()" title="Download complete backup to Pen Drive">Save to Pen Drive</button>
       <button class="success admin-only" onclick="exportExcelCSV(state.entries, 'nanda_all_entries.csv')">Export Excel (CSV)</button>
@@ -492,7 +489,7 @@
   <div class="toast" id="toastBox"></div>
 
   <script>
-    const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbxzE3Ci4iLd4SW8WS2TcHCycWKWF_qm8LbxGMr5gQHQMDrpiLNEBis9Q3GTPZxYMjsA/exec';
+    const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbxG2ERUnU9tErtortKO2T6fh9PMk57R-bQ23osqHxQGbu1s9ZQdSBa4Sw4E17kKhHIdzw/exec';
     const STORAGE_KEY = 'NANDA_PORTAL_STATE_V12';
     const SESSION_KEY = 'NANDA_PORTAL_SESSION_V12';
 
@@ -521,7 +518,7 @@
         const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('NANDA_PORTAL_STATE_V11');
         const parsed = raw ? JSON.parse(raw) : {};
         return {
-          logo: parsed.logo || '',
+          logo: '',
           entries: Array.isArray(parsed.entries) ? parsed.entries : [],
           master: Object.assign(deepCopy(defaultMaster), parsed.master || {}),
           users: Array.isArray(parsed.users) && parsed.users.length ? parsed.users : deepCopy(defaultUsers),
@@ -703,12 +700,28 @@
           }
           saveSession(loggedUser);
         } else {
-          const foundOp = state.users.find(x =>
+          let foundOp = state.users.find(x =>
             String(x.role || '').toUpperCase() === 'OPERATOR' &&
             String(x.username || '').trim().toLowerCase() === u.toLowerCase() &&
             String(x.password || '') === p &&
             x.active !== false
           );
+          if (!foundOp && CLOUD_API_URL) {
+            try {
+              const res = await fetch(`${CLOUD_API_URL}?t=${Date.now()}`);
+              const data = await res.json();
+              if (data && data.ok && Array.isArray(data.users) && data.users.length) {
+                state.users = data.users;
+                saveLocal();
+                foundOp = state.users.find(x =>
+                  String(x.role || '').toUpperCase() === 'OPERATOR' &&
+                  String(x.username || '').trim().toLowerCase() === u.toLowerCase() &&
+                  String(x.password || '') === p &&
+                  x.active !== false
+                );
+              }
+            } catch (_) {}
+          }
           if (!foundOp) {
             errText.textContent = 'తప్పు Operator Username లేదా Password (లేదా account inactive).';
             err.style.display = 'block';
@@ -804,14 +817,6 @@
 
     document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
 
-    document.getElementById('logoInput').addEventListener('change', (e) => {
-      if (!isAdmin()) return;
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => { state.logo = reader.result; saveLocal(); renderLogo(); showToast('Logo updated'); };
-      reader.readAsDataURL(file);
-    });
 
     function renderLogo() {
       const box = document.getElementById('logoBox');
@@ -1030,6 +1035,9 @@
         showToast('User added');
       }
       saveLocal(); resetUserForm(); renderUsersTable();
+      if (CLOUD_API_URL) {
+        fetch(CLOUD_API_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: 'saveUsers', users: state.users }) }).catch(() => {});
+      }
     }
 
     function editUser(idx) {
@@ -1060,6 +1068,9 @@
       if (currentUser && u.username === currentUser.username) return alert('ప్రస్తుతం లాగిన్ అయిన Admin ను డిలీట్ చేయలేరు.');
       if (!confirm(`${u.name} (${u.username}) ను డిలీట్ చేయాలా?`)) return;
       state.users.splice(idx, 1); saveLocal(); renderUsersTable(); showToast('User deleted');
+      if (CLOUD_API_URL) {
+        fetch(CLOUD_API_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: 'saveUsers', users: state.users }) }).catch(() => {});
+      }
     }
 
     function renderUsersTable() {
@@ -1079,6 +1090,9 @@
         if (data.ok) {
           state.entries = Array.isArray(data.entries) ? data.entries : state.entries;
           if (data.master) state.master = Object.assign(deepCopy(defaultMaster), data.master);
+          if (Array.isArray(data.users) && data.users.length) {
+            state.users = data.users;
+          }
           saveLocal(); renderAll(); setBadge('Synced to Sheet');
           if (showMsg) showToast('Synced from Google Sheet');
         }
@@ -1197,7 +1211,7 @@
           if (!data || !Array.isArray(data.entries)) return alert('చెల్లని Backup JSON ఫైల్.');
           if (!confirm(`Backup లో ${data.entries.length} entries ఉన్నాయి. రీప్లేస్ చేయాలా?`)) return;
           state = {
-            logo: data.logo || '',
+            logo: '',
             entries: data.entries,
             master: Object.assign(deepCopy(defaultMaster), data.master || {}),
             users: Array.isArray(data.users) && data.users.length ? data.users : deepCopy(defaultUsers),
@@ -1317,7 +1331,7 @@
 
     document.getElementById('date').value = new Date().toISOString().slice(0, 10);
     calcWeight(); renderAll(); applyRoleUI();
-    if (currentUser && CLOUD_API_URL) syncFromCloud(false);
+    if (CLOUD_API_URL) syncFromCloud(false);
   </script>
 </body>
 </html>

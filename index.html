@@ -231,7 +231,10 @@
         </div>
         <div class="field">
           <label for="loginPass">Password *</label>
-          <input type="password" id="loginPass" placeholder="Enter password" required autocomplete="current-password" />
+          <div style="position:relative;display:flex;align-items:center;">
+            <input type="password" id="loginPass" placeholder="Enter password" required autocomplete="current-password" style="padding-right:40px;" />
+            <button type="button" id="togglePassBtn" onclick="toggleLoginPassword()" aria-label="Show or hide password" title="Show / Hide Password" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);background:transparent !important;color:#0b3c5d !important;border:none;padding:4px 7px;font-size:15px;line-height:1;cursor:pointer;">👁</button>
+          </div>
         </div>
         <div class="login-err" id="loginErr">
           <span id="loginErrText">తప్పు Username లేదా Password (లేదా account inactive).</span>
@@ -1214,11 +1217,47 @@
         <div class="amt-words-box"><strong>Amount in Words:</strong> ${escapeHtml(amtWords)}</div>
         <div style="margin-top:8px;font-size:12px;"><strong>Remarks:</strong> ${escapeHtml(r.remarks || '-')}</div>
         <div class="slip-signs"><div>Driver Sign</div><div>Gate Check</div><div>Authorized Sign</div></div>
-        <div class="no-print" style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end;">
-          <button onclick="window.print()">Print / Save PDF</button>
-          <button class="secondary" onclick="closeSlip()">Close</button>
+        <div class="no-print" style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+          <button type="button" class="success" onclick="downloadSlipPDFById('${escapeHtml(r.id || r.entryId || r.docNo || '')}')">Download PDF</button>
+          <button type="button" onclick="window.print()">Print / Save PDF</button>
+          <button type="button" class="secondary" onclick="closeSlip()">Close</button>
         </div>`;
       document.getElementById('slipModal').classList.add('open');
+    }
+
+    function toggleLoginPassword() {
+      const inp = document.getElementById('loginPass');
+      const btn = document.getElementById('togglePassBtn');
+      if (!inp) return;
+      const isHidden = inp.type === 'password';
+      inp.type = isHidden ? 'text' : 'password';
+      if (btn) btn.textContent = isHidden ? '🙈' : '👁';
+    }
+
+    function sanitizeFileNamePart(val) {
+      return String(val || 'Slip')
+        .trim()
+        .replace(/[\/:*?"<>|]+/g, '_')
+        .replace(/\s+/g, '_')
+        .replace(/_+/g, '_')
+        .replace(/^_+|_+$/g, '') || 'Slip';
+    }
+
+    function buildSlipPdfFilename(r) {
+      const billingPart = sanitizeFileNamePart(r.billing || r.account || r.docNo || 'Slip');
+      const datePart = sanitizeFileNamePart(r.date || new Date().toISOString().slice(0, 10));
+      return `${billingPart}_${datePart}.pdf`;
+    }
+
+    function downloadSlipPDFById(key) {
+      const r = findEntryByKey(key) || state.entries[0];
+      if (!r) return alert('స్లిప్ డేటా దొరకలేదు.');
+      const filename = buildSlipPdfFilename(r);
+      const prevTitle = document.title;
+      document.title = filename.replace(/\.pdf$/i, '');
+      showToast(`Saving as ${filename} — Print dialog లో Save as PDF ఎంచుకోండి`);
+      window.print();
+      setTimeout(() => { document.title = prevTitle; }, 1200);
     }
 
     function closeSlip() { document.getElementById('slipModal').classList.remove('open'); }

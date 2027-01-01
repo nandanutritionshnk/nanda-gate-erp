@@ -1006,8 +1006,8 @@
 
     function editEntry(id) {
       if (!isAdmin()) return alert('Master Admin మాత్రమే Edit చేయగలరు.');
-      const r = state.entries.find(x => x.id === id);
-      if (!r) return;
+      const r = findEntryByKey(id);
+      if (!r) return alert('Edit చేయడానికి రికార్డు దొరకలేదు.');
       switchTab(r.type === 'OUTWARD' ? 'outward' : 'inward');
       document.getElementById('editRecordId').value = r.id;
       document.getElementById('editModeBadge').style.display = 'inline-block';
@@ -1029,12 +1029,19 @@
 
     function deleteEntry(id) {
       if (!isAdmin()) return alert('Master Admin మాత్రమే Delete చేయగలరు.');
-      const r = state.entries.find(x => x.id === id);
+      const r = findEntryByKey(id);
       if (!r || !confirm(`${r.docNo} ఎంట్రీని డిలీట్ చేయాలా?`)) return;
-      state.entries = state.entries.filter(x => x.id !== id);
-      reportRows = reportRows.filter(x => x.id !== id);
+      const targetId = getEntryKey(r);
+      state.entries = state.entries.filter(x => getEntryKey(x) !== targetId && String(x.docNo || '') !== String(r.docNo || ''));
+      reportRows = reportRows.filter(x => getEntryKey(x) !== targetId);
       saveLocal(); renderAll(); showToast(`Deleted ${r.docNo}`);
-      if (CLOUD_API_URL) fetch(CLOUD_API_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: 'deleteEntry', id }) }).catch(() => {});
+      if (CLOUD_API_URL) {
+        fetch(CLOUD_API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          body: JSON.stringify({ action: 'deleteEntry', id: r.entryId || r.id || targetId, entryId: r.entryId || r.id || targetId, docNo: r.docNo || '' })
+        }).catch(() => {});
+      }
     }
 
     function saveMasterItem() {
@@ -1157,7 +1164,22 @@
         const res = await fetch(`${CLOUD_API_URL}?t=${Date.now()}`);
         const data = await res.json();
         if (data.ok) {
-          state.entries = Array.isArray(data.entries) ? data.entries : state.entries;
+          if (Array.isArray(data.entries)) {
+            state.entries = data.entries.map(r => {
+              const normalizedId = String(r.id || r.entryId || r.docNo || ('NN-' + Math.random().toString(36).slice(2, 8)));
+              return Object.assign({}, r, {
+                id: normalizedId,
+                entryId: String(r.entryId || normalizedId),
+                partyName: r.partyName || r.party || '',
+                driverName: r.driverName || r.driver || '',
+                mobileNo: r.mobileNo || r.mobile || '',
+                invoiceNo: r.invoiceNo || r.docNo || '',
+                weightSummary: r.weightSummary || r.wt || '',
+                deliveredLocation: r.deliveredLocation || r.location || '',
+                operatorName: r.operatorName || r.entryBy || ''
+              });
+            });
+          }
           if (data.master) state.master = Object.assign(deepCopy(defaultMaster), data.master);
           if (Array.isArray(data.users) && data.users.length) {
             state.users = data.users;
@@ -1344,13 +1366,76 @@
       renderManageTable();
     }
 
+    function getEntryKey(r) {
+      return String((r && (r.id || r.entryId || r.docNo)) || '');
+    }
+
+    function findEntryByKey(key) {
+      const k = String(key || '').trim();
+      if (!k) return null;
+      return state.entries.find(x =>
+        String(x.id || '') === k ||
+        String(x.entryId || '') === k ||
+        String(x.docNo || '') === k
+      ) || null;
+    }
+
     function renderManageTable() {
       const t = document.getElementById('mngType').value, d = document.getElementById('mngDate').value, p = document.getElementById('mngParty').value, s = document.getElementById('mngSearch').value.trim().toLowerCase();
-      const rows = state.entries.filter(r => (t === 'ALL' || r.type === t) && (!d || r.date === d) && (!p || r.partyName === p) && (!s || `${r.docNo} ${r.account} ${r.vehicleNo} ${r.driverName} ${r.material} ${r.invoiceNo} ${r.operatorName}`.toLowerCase().includes(s)));
+      const rows = state.entries.filter(r => {
+        const party = r.partyName || r.party || '';
+        const op = r.operatorName || r.entryBy || '';
+        const wt = r.weightSummary || r.wt || '';
+        return (t === 'ALL' || r.type === t) &&
+          (!d || r.date === d) &&
+          (!p || party === p) &&
+          (!s || `${r.docNo} ${r.account} ${r.vehicleNo} ${r.driverName || r.driver || ''} ${r.material} ${r.invoiceNo || ''} ${op}`.toLowerCase().includes(s));
+      });
       const head = '<thead><tr><th>Doc No</th><th>Type</th><th>Date</th><th>Party</th><th>Material</th><th>Bags</th><th>Kgs/Tons</th><th>Amount ₹</th><th>Entry By</th><th>Updated By</th><th>Actions</th></tr></thead>';
-      const body = rows.map(r => `<tr><td>${escapeHtml(r.docNo)}</td><td>${escapeHtml(r.type)}</td><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.partyName)}</td><td>${escapeHtml(r.material)}</td><td>${r.bags}</td><td>${escapeHtml(r.weightSummary)}</td><td>₹${formatINR(r.amount)}</td><td>${escapeHtml(r.operatorName || '-')}</td><td>${escapeHtml(r.updatedBy || '-')}</td><td style="display:flex;gap:4px;"><button class="secondary sm" onclick='openSlip(${JSON.stringify(r).replace(/'/g, "&apos;")})'>Slip</button><button class="secondary sm" onclick="editEntry('${r.id}')">Edit</button><button class="danger sm" onclick="deleteEntry('${r.id}')">Delete</button></td></tr>`).join('');
-      document.getElementById('manageTable').innerHTML = head + `<tbody>${body || '<tr><td colspan="11">No entries found</td></tr>'}</tbody>`;
+      const body = rows.map((r, idx) => {
+        const key = getEntryKey(r);
+        const safeKey = escapeHtml(key);
+        const party = r.partyName || r.party || '';
+        const op = r.operatorName || r.entryBy || '-';
+        const wt = r.weightSummary || r.wt || '';
+        return `<tr>
+          <td>${escapeHtml(r.docNo)}</td>
+          <td>${escapeHtml(r.type)}</td>
+          <td>${escapeHtml(r.date)}</td>
+          <td>${escapeHtml(party)}</td>
+          <td>${escapeHtml(r.material)}</td>
+          <td>${escapeHtml(r.bags ?? 0)}</td>
+          <td>${escapeHtml(wt)}</td>
+          <td>₹${formatINR(r.amount)}</td>
+          <td>${escapeHtml(op)}</td>
+          <td>${escapeHtml(r.updatedBy || '-')}</td>
+          <td style="display:flex;gap:4px;">
+            <button type="button" class="secondary sm" data-mng-action="slip" data-key="${safeKey}" data-idx="${idx}">Slip</button>
+            <button type="button" class="secondary sm" data-mng-action="edit" data-key="${safeKey}" data-idx="${idx}">Edit</button>
+            <button type="button" class="danger sm" data-mng-action="delete" data-key="${safeKey}" data-idx="${idx}">Delete</button>
+          </td>
+        </tr>`;
+      }).join('');
+      const tbl = document.getElementById('manageTable');
+      tbl.innerHTML = head + `<tbody>${body || '<tr><td colspan="11">No entries found</td></tr>'}</tbody>`;
+      tbl._renderedRows = rows;
     }
+
+    document.getElementById('manageTable').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-mng-action]');
+      if (!btn) return;
+      const action = btn.getAttribute('data-mng-action');
+      const key = btn.getAttribute('data-key') || '';
+      const idx = Number(btn.getAttribute('data-idx'));
+      const tbl = document.getElementById('manageTable');
+      const rowFromList = (tbl && Array.isArray(tbl._renderedRows)) ? tbl._renderedRows[idx] : null;
+      const record = findEntryByKey(key) || rowFromList;
+      if (!record) return alert('రికార్డు దొరకలేదు. Sync Sheet నొక్కండి.');
+      const resolvedKey = getEntryKey(record);
+      if (action === 'slip') openSlip(record);
+      else if (action === 'edit') editEntry(resolvedKey);
+      else if (action === 'delete') deleteEntry(resolvedKey);
+    });
 
     // ---- Fixed Windows-safe CSV Export ----
     function exportExcelCSV(rows, filename) {

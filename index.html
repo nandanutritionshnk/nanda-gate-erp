@@ -137,12 +137,18 @@
       border-top: 3px solid #ff9933;
       border-radius: 6px;
       box-shadow: 0 10px 26px rgba(7, 39, 61, 0.22);
-      max-height: 240px;
-      overflow-y: auto;
+      max-height: 260px;
+      overflow-y: scroll;
       overflow-x: hidden;
+      scrollbar-width: thin;
+      scrollbar-color: #0b3c5d #e2e8f0;
       display: none;
       font-size: 13px;
     }
+    .suggest-menu::-webkit-scrollbar { width: 10px; }
+    .suggest-menu::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 6px; }
+    .suggest-menu::-webkit-scrollbar-thumb { background: #0b3c5d; border-radius: 6px; border: 2px solid #e2e8f0; }
+    .suggest-menu::-webkit-scrollbar-thumb:hover { background: #ff9933; }
     .suggest-menu.open { display: block; }
     .suggest-item {
       padding: 8px 12px;
@@ -404,7 +410,7 @@
           <button class="secondary" onclick="getReportData()">Get Data</button>
           <button class="secondary" onclick="clearFilters()">Clear</button>
           <button class="success" onclick="exportFilteredExcelCSV()">Download Excel (CSV)</button>
-          <button onclick="downloadReportPDF()">Download PDF</button>
+          <button onclick="downloadReportPDF()">Download PDF Report</button>
         </div>
       </div>
       <div class="cards" id="materialSummaryCards" style="margin-bottom:12px;"></div>
@@ -1385,92 +1391,156 @@
       return `${billingPart}_${datePart}.pdf`;
     }
 
-    function buildSlipCanvas(r) {
+    function wrapCanvasLines(ctx, text, maxWidth) {
+      const str = String(text || '-');
+      const words = str.split(/\s+/);
+      const lines = [];
+      let cur = '';
+      for (let i = 0; i < words.length; i++) {
+        const w = words[i];
+        const test = cur ? (cur + ' ' + w) : w;
+        if (ctx.measureText(test).width <= maxWidth || !cur) {
+          cur = test;
+        } else {
+          lines.push(cur);
+          cur = w;
+        }
+      }
+      if (cur) lines.push(cur);
+      return lines.length ? lines : ['-'];
+    }
+
+    function loadLogoImageSync() {
+      return new Promise((resolve) => {
+        if (!state.logo) return resolve(null);
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = state.logo;
+      });
+    }
+
+    function buildSlipCanvas(r, logoImg = null) {
       const canvas = document.createElement('canvas');
       canvas.width = 1400;
-      canvas.height = 840;
+      canvas.height = 920;
       const ctx = canvas.getContext('2d');
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Header bar
+      // Header bar (new format)
       ctx.fillStyle = '#0b3c5d';
-      ctx.fillRect(30, 30, 1340, 110);
+      ctx.fillRect(30, 28, 1340, 122);
       ctx.fillStyle = '#ff9933';
-      ctx.fillRect(30, 134, 1340, 8);
+      ctx.fillRect(30, 144, 1340, 8);
+
+      let textX = 54;
+      if (logoImg) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(48, 42, 94, 94);
+        ctx.drawImage(logoImg, 54, 48, 82, 82);
+        textX = 158;
+      }
 
       ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 30px Arial, sans-serif';
-      ctx.fillText('NANDA NUTRITIONS', 58, 78);
+      ctx.fillText('NANDA NUTRITIONS', textX, 82);
       ctx.font = '18px Arial, sans-serif';
       ctx.fillStyle = '#d6e4f0';
-      ctx.fillText(`Billing: ${r.billing || '-'}   |   Branch: ${r.account || '-'}`, 58, 114);
+      const subLines = wrapCanvasLines(ctx, `Billing: ${r.billing || '-'}  |  Branch: ${r.account || '-'}`, 760);
+      subLines.slice(0, 2).forEach((ln, i) => ctx.fillText(ln, textX, 114 + i * 24));
 
       const docTitle = r.type === 'OUTWARD' ? 'DELIVERY CHALLAN (DC)' : 'GOODS RECEIPT (GR)';
       ctx.textAlign = 'right';
       ctx.fillStyle = '#ff9933';
       ctx.font = 'bold 18px Arial, sans-serif';
-      ctx.fillText(docTitle, 1345, 72);
+      ctx.fillText(docTitle, 1348, 72);
       ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 20px Arial, sans-serif';
-      ctx.fillText(`${r.docNo || ''}  |  Date: ${r.date || ''}`, 1345, 112);
+      ctx.fillText(`${r.docNo || ''}  |  Date: ${r.date || ''}`, 1348, 114);
       ctx.textAlign = 'left';
 
-      // Info Grid
+      // Info Grid with wrapped Location / Address
+      ctx.font = '20px Arial, sans-serif';
+      const leftPairs = [
+        ['Party Name:', r.partyName || '-'],
+        ['Invoice No:', r.invoiceNo || '-'],
+        ['Billing:', r.billing || '-'],
+        ['Account / Branch:', r.account || '-']
+      ];
+      const rightPairs = [
+        ['Vehicle No:', r.vehicleNo || '-'],
+        ['Driver:', `${r.driverName || '-'} (${r.mobileNo || '-'})`],
+        ['Location:', r.deliveredLocation || '-'],
+        ['Entry By:', r.operatorName || '-']
+      ];
+
+      const leftWrapped = leftPairs.map(([k, v]) => wrapCanvasLines(ctx, `${k} ${v}`, 610));
+      const rightWrapped = rightPairs.map(([k, v]) => wrapCanvasLines(ctx, `${k} ${v}`, 610));
+      const rowHeights = [0, 1, 2, 3].map(i => Math.max(leftWrapped[i].length, rightWrapped[i].length) * 28 + 14);
+      const gridH = rowHeights.reduce((a, b) => a + b, 24);
+
       ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(30, 165, 1340, 190);
+      ctx.fillRect(30, 174, 1340, gridH);
       ctx.strokeStyle = '#cbd5e1';
       ctx.lineWidth = 2;
-      ctx.strokeRect(30, 165, 1340, 190);
+      ctx.strokeRect(30, 174, 1340, gridH);
 
-      const leftMeta = [
-        `Party Name: ${r.partyName || '-'}`,
-        `Invoice No: ${r.invoiceNo || '-'}`,
-        `Billing: ${r.billing || '-'}`,
-        `Account / Branch: ${r.account || '-'}`
-      ];
-      const rightMeta = [
-        `Vehicle No: ${r.vehicleNo || '-'}`,
-        `Driver: ${r.driverName || '-'} (${r.mobileNo || '-'})`,
-        `Location: ${r.deliveredLocation || '-'}`,
-        `Entry By: ${r.operatorName || '-'}`
-      ];
-      ctx.fillStyle = '#0f172a';
-      ctx.font = '20px Arial, sans-serif';
-      leftMeta.forEach((line, i) => ctx.fillText(line, 52, 205 + i * 42));
-      rightMeta.forEach((line, i) => ctx.fillText(line, 720, 205 + i * 42));
+      let yCursor = 204;
+      for (let i = 0; i < 4; i++) {
+        ctx.fillStyle = '#0f172a';
+        leftWrapped[i].forEach((ln, li) => ctx.fillText(ln, 52, yCursor + li * 28));
+        rightWrapped[i].forEach((ln, li) => ctx.fillText(ln, 725, yCursor + li * 28));
+        yCursor += rowHeights[i];
+      }
 
-      // Table
+      // Material Table
       const amtNum = Number(r.amount || 0);
       const amtFormatted = amtNum.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const tblTop = 174 + gridH + 22;
       ctx.fillStyle = '#e2e8f0';
-      ctx.fillRect(30, 385, 1340, 56);
-      ctx.strokeRect(30, 385, 1340, 56);
-      ctx.fillStyle = '#0b3c5d';
-      ctx.font = 'bold 20px Arial, sans-serif';
-      const cols = [52, 540, 690, 850, 1130];
-      ['Material', 'Bags', 'Bag Wt', 'Kgs / Tons', 'Amount (INR)'].forEach((h, i) => ctx.fillText(h, cols[i], 421));
-
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(30, 441, 1340, 64);
-      ctx.strokeRect(30, 441, 1340, 64);
-      ctx.fillStyle = '#0f172a';
-      ctx.font = 'bold 21px Arial, sans-serif';
-      [r.material || '-', String(r.bags ?? 0), `${r.bagWeight || 50} kg`, r.weightSummary || '-', `Rs. ${amtFormatted}`].forEach((val, i) => ctx.fillText(val, cols[i], 481));
-
-      // Amount in Words & Remarks
-      ctx.fillStyle = '#f1f5f9';
-      ctx.fillRect(30, 530, 1340, 58);
-      ctx.strokeRect(30, 530, 1340, 58);
+      ctx.fillRect(30, tblTop, 1340, 52);
+      ctx.strokeRect(30, tblTop, 1340, 52);
       ctx.fillStyle = '#0b3c5d';
       ctx.font = 'bold 19px Arial, sans-serif';
-      ctx.fillText(`Amount in Words: ${numberToWordsIndian(amtNum)}`, 52, 566);
+      const cols = [48, 530, 680, 840, 1125];
+      ['Material', 'Bags', 'Bag Wt', 'Kgs / Tons', 'Amount (INR)'].forEach((h, i) => ctx.fillText(h, cols[i], tblTop + 34));
 
+      const matLines = wrapCanvasLines(ctx, r.material || '-', 460);
+      const wtLines = wrapCanvasLines(ctx, r.weightSummary || '-', 265);
+      const valRowH = Math.max(matLines.length, wtLines.length) * 28 + 24;
+      const valTop = tblTop + 52;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(30, valTop, 1340, valRowH);
+      ctx.strokeRect(30, valTop, 1340, valRowH);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 20px Arial, sans-serif';
+      matLines.forEach((ln, li) => ctx.fillText(ln, cols[0], valTop + 34 + li * 28));
+      ctx.fillText(String(r.bags ?? 0), cols[1], valTop + 34);
+      ctx.fillText(`${r.bagWeight || 50} kg`, cols[2], valTop + 34);
+      wtLines.forEach((ln, li) => ctx.fillText(ln, cols[3], valTop + 34 + li * 28));
+      ctx.fillText(`Rs. ${amtFormatted}`, cols[4], valTop + 34);
+
+      // Amount in Words
+      const wordsTop = valTop + valRowH + 20;
+      const wordsLines = wrapCanvasLines(ctx, `Amount in Words: ${numberToWordsIndian(amtNum)}`, 1290);
+      const wordsH = wordsLines.length * 28 + 20;
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillRect(30, wordsTop, 1340, wordsH);
+      ctx.strokeRect(30, wordsTop, 1340, wordsH);
+      ctx.fillStyle = '#0b3c5d';
+      ctx.font = 'bold 19px Arial, sans-serif';
+      wordsLines.forEach((ln, li) => ctx.fillText(ln, 50, wordsTop + 32 + li * 28));
+
+      // Remarks wrapped
+      const remTop = wordsTop + wordsH + 22;
+      const remLines = wrapCanvasLines(ctx, `Remarks: ${r.remarks || '-'}`, 1290);
       ctx.fillStyle = '#0f172a';
       ctx.font = '19px Arial, sans-serif';
-      ctx.fillText(`Remarks: ${r.remarks || '-'}`, 52, 632);
+      remLines.forEach((ln, li) => ctx.fillText(ln, 50, remTop + li * 28));
 
-      // 4 Signatures including Receiver Sign
+      // 4 Signatures
+      const signY = Math.max(remTop + remLines.length * 28 + 92, 820);
       const signs = ['Driver Sign', 'Gate Check', 'Receiver Sign', 'Authorized Sign'];
       const signWidth = 280;
       const gap = (1340 - signs.length * signWidth) / (signs.length - 1);
@@ -1480,27 +1550,19 @@
       signs.forEach((label, i) => {
         const x0 = 30 + i * (signWidth + gap);
         ctx.beginPath();
-        ctx.moveTo(x0, 770);
-        ctx.lineTo(x0 + signWidth, 770);
+        ctx.moveTo(x0, signY);
+        ctx.lineTo(x0 + signWidth, signY);
         ctx.stroke();
-        ctx.fillText(label, x0 + signWidth / 2, 800);
+        ctx.fillText(label, x0 + signWidth / 2, signY + 30);
       });
       ctx.textAlign = 'left';
       return canvas;
     }
 
-    function canvasToSinglePagePdfBlob(canvas) {
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
-      const base64 = dataUrl.split(',')[1];
-      const imgBytes = atob(base64);
-      const imgLen = imgBytes.length;
-      const w = canvas.width, h = canvas.height;
-      // Landscape A4 in PDF points: 842 x 595
-      const pageW = 842, pageH = 595, margin = 24;
-      const drawW = pageW - margin * 2;
-      const drawH = Math.min(pageH - margin * 2, (drawW * h) / w);
-      const drawY = (pageH - drawH) / 2;
-
+    function buildMultiPagePdfBlob(canvases, landscape = true) {
+      const pageW = landscape ? 842 : 595;
+      const pageH = landscape ? 595 : 842;
+      const margin = 22;
       const encoder = new TextEncoder();
       const parts = [];
       const offsets = [0];
@@ -1512,43 +1574,70 @@
         curLen += b.length;
       }
 
+      const count = canvases.length;
+      const pageObjIds = [];
+      const imgObjIds = [];
+      const contentObjIds = [];
+      let nextId = 3;
+      for (let i = 0; i < count; i++) {
+        pageObjIds.push(nextId++);
+        imgObjIds.push(nextId++);
+        contentObjIds.push(nextId++);
+      }
+      const totalObjs = nextId;
+
       pushStr('%PDF-1.4\n');
       offsets.push(curLen);
       pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
       offsets.push(curLen);
-      pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
-      offsets.push(curLen);
-      pushStr(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`);
+      pushStr(`2 0 obj\n<< /Type /Pages /Kids [${pageObjIds.map(id => `${id} 0 R`).join(' ')}] /Count ${count} >>\nendobj\n`);
 
-      const imgHeader = `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgLen} >>\nstream\n`;
-      const imgFooter = '\nendstream\nendobj\n';
-      offsets.push(curLen);
-      pushStr(imgHeader);
-      const rawImg = new Uint8Array(imgLen);
-      for (let i = 0; i < imgLen; i++) rawImg[i] = imgBytes.charCodeAt(i);
-      parts.push(rawImg);
-      curLen += imgLen;
-      pushStr(imgFooter);
+      for (let i = 0; i < count; i++) {
+        const c = canvases[i];
+        const dataUrl = c.toDataURL('image/jpeg', 0.92);
+        const imgBytes = atob(dataUrl.split(',')[1]);
+        const imgLen = imgBytes.length;
+        const w = c.width, h = c.height;
+        const drawW = pageW - margin * 2;
+        const drawH = Math.min(pageH - margin * 2, (drawW * h) / w);
+        const drawY = (pageH - drawH) / 2;
 
-      const streamCmd = `q ${drawW.toFixed(2)} 0 0 ${drawH.toFixed(2)} ${margin} ${drawY.toFixed(2)} cm /Im0 Do Q\n`;
-      offsets.push(curLen);
-      pushStr(`5 0 obj\n<< /Length ${streamCmd.length} >>\nstream\n${streamCmd}endstream\nendobj\n`);
+        offsets.push(curLen);
+        pushStr(`${pageObjIds[i]} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im${i} ${imgObjIds[i]} 0 R >> >> /Contents ${contentObjIds[i]} 0 R >>\nendobj\n`);
+
+        offsets.push(curLen);
+        const imgHeader = `${imgObjIds[i]} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgLen} >>\nstream\n`;
+        pushStr(imgHeader);
+        const rawImg = new Uint8Array(imgLen);
+        for (let k = 0; k < imgLen; k++) rawImg[k] = imgBytes.charCodeAt(k);
+        parts.push(rawImg);
+        curLen += imgLen;
+        pushStr('\nendstream\nendobj\n');
+
+        const streamCmd = `q ${drawW.toFixed(2)} 0 0 ${drawH.toFixed(2)} ${margin} ${drawY.toFixed(2)} cm /Im${i} Do Q\n`;
+        offsets.push(curLen);
+        pushStr(`${contentObjIds[i]} 0 obj\n<< /Length ${streamCmd.length} >>\nstream\n${streamCmd}endstream\nendobj\n`);
+      }
 
       const xrefStart = curLen;
-      pushStr(`xref\n0 6\n0000000000 65535 f \n`);
-      for (let i = 1; i <= 5; i++) {
-        pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+      pushStr(`xref\n0 ${totalObjs}\n0000000000 65535 f \n`);
+      for (let id = 1; id < totalObjs; id++) {
+        pushStr(String(offsets[id]).padStart(10, '0') + ' 00000 n \n');
       }
-      pushStr(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
-
+      pushStr(`trailer\n<< /Size ${totalObjs} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
       return new Blob(parts, { type: 'application/pdf' });
     }
 
-    function downloadSlipPDFById(key) {
+    function canvasToSinglePagePdfBlob(canvas) {
+      return buildMultiPagePdfBlob([canvas], true);
+    }
+
+    async function downloadSlipPDFById(key) {
       const r = findEntryByKey(key) || state.entries[0];
       if (!r) return alert('స్లిప్ డేటా దొరకలేదు.');
+      const logoImg = await loadLogoImageSync();
       const filename = buildSlipPdfFilename(r);
-      const canvas = buildSlipCanvas(r);
+      const canvas = buildSlipCanvas(r, logoImg);
       const blob = canvasToSinglePagePdfBlob(canvas);
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1800,20 +1889,115 @@
       exportExcelCSV(reportRows, 'nanda_filtered_report.csv');
     }
 
-    function downloadReportPDF() {
+    async function downloadReportPDF() {
       if (!reportRows.length) return alert('ముందుగా Get Data కొట్టి రిపోర్ట్ లోడ్ చేయండి.');
-      const t = document.getElementById('fltType').value, a = document.getElementById('fltAccount').value || 'All Branches', fD = document.getElementById('fltFromDate').value, tD = document.getElementById('fltToDate').value, d = (fD || tD) ? `${fD || 'Start'} to ${tD || 'Today'}` : 'All Dates', p = document.getElementById('fltParty').value || 'All Parties', m = document.getElementById('fltMaterial').value || 'All Materials', b = document.getElementById('fltBilling').value || 'All Billings';
-      const logoHtml = state.logo ? `<img src="${state.logo}" alt="Logo" style="height:40px;max-width:120px;object-fit:contain;vertical-align:middle;margin-right:10px;" />` : `<span style="display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:6px;background:#0b3c5d;color:#fff;font-weight:800;margin-right:10px;">NN</span>`;
+      const logoImg = await loadLogoImageSync();
+      const t = document.getElementById('fltType').value;
+      const a = document.getElementById('fltAccount').value || 'All Branches';
+      const fD = document.getElementById('fltFromDate').value;
+      const tD = document.getElementById('fltToDate').value;
+      const d = (fD || tD) ? `${fD || 'Start'} to ${tD || 'Today'}` : 'All Dates';
+      const p = document.getElementById('fltParty').value || 'All Parties';
+      const m = document.getElementById('fltMaterial').value || 'All Materials';
+      const b = document.getElementById('fltBilling').value || 'All Billings';
       const tot = computeReportTotals(reportRows);
-      const rowsHtml = reportRows.map(r => `<tr><td>${escapeHtml(r.docNo)}</td><td>${escapeHtml(r.type)}</td><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.account || '-')}</td><td>${escapeHtml(r.partyName)}</td><td>${escapeHtml(r.material)}</td><td>${escapeHtml(r.billing || '-')}</td><td>${r.bags}</td><td>${escapeHtml(r.weightSummary)}</td><td>₹${formatINR(r.amount)}</td><td>${escapeHtml(r.operatorName || '-')}</td></tr>`).join('');
-      document.getElementById('printArea').innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0b3c5d;padding-bottom:8px;">
-          <div style="display:flex;align-items:center;">${logoHtml}<div><strong style="font-size:18px;color:#0b3c5d;">NANDA NUTRITIONS — REPORT</strong><div style="font-size:12px;">Type: ${escapeHtml(t)} | Branch: ${escapeHtml(a)} | Date: ${escapeHtml(d)} | Party: ${escapeHtml(p)} | Material: ${escapeHtml(m)} | Billing: ${escapeHtml(b)}</div></div></div>
-          <div style="font-size:12px;text-align:right;"><strong>Total Rows:</strong> ${reportRows.length}</div>
-        </div>
-        <table style="margin-top:10px;"><thead><tr><th>Doc No</th><th>Type</th><th>Date</th><th>Branch</th><th>Party</th><th>Material</th><th>Billing</th><th>Bags</th><th>Kgs/Tons</th><th>Amount ₹</th><th>Entry By</th></tr></thead><tbody>${rowsHtml}</tbody><tfoot><tr style="background:#eef3f7;font-weight:700;"><td colspan="7" style="text-align:right;">GRAND TOTAL</td><td>${tot.bags}</td><td>${tot.kg.toFixed(1)} kg / ${tot.tons.toFixed(3)} T</td><td>₹${formatINR(tot.amount)}</td><td></td></tr></tfoot></table>
-        <div class="no-print" style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end;"><button onclick="window.print()">Save as PDF / Print</button><button class="secondary" onclick="closeSlip()">Close</button></div>`;
-      document.getElementById('slipModal').classList.add('open');
+
+      const perPage = 16;
+      const pages = [];
+      const totalPages = Math.max(1, Math.ceil(reportRows.length / perPage));
+
+      for (let pg = 0; pg < totalPages; pg++) {
+        const slice = reportRows.slice(pg * perPage, (pg + 1) * perPage);
+        const canvas = document.createElement('canvas');
+        canvas.width = 1600;
+        canvas.height = 1080;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = '#0b3c5d';
+        ctx.fillRect(28, 24, 1544, 108);
+        ctx.fillStyle = '#ff9933';
+        ctx.fillRect(28, 126, 1544, 6);
+
+        let tx = 48;
+        if (logoImg) {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(42, 36, 84, 84);
+          ctx.drawImage(logoImg, 48, 42, 72, 72);
+          tx = 140;
+        }
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 26px Arial, sans-serif';
+        ctx.fillText('NANDA NUTRITIONS — RECORDS REPORT', tx, 70);
+        ctx.font = '15px Arial, sans-serif';
+        ctx.fillStyle = '#d6e4f0';
+        ctx.fillText(`Type: ${t} | Branch: ${a} | Date: ${d} | Party: ${p} | Material: ${m} | Billing: ${b}`, tx, 104);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#ff9933';
+        ctx.font = 'bold 16px Arial, sans-serif';
+        ctx.fillText(`Page ${pg + 1} / ${totalPages}  |  Rows: ${reportRows.length}`, 1554, 72);
+        ctx.textAlign = 'left';
+
+        const cols = [28, 130, 210, 325, 455, 655, 855, 985, 1065, 1230, 1380, 1572];
+        const headers = ['Doc No', 'Type', 'Date', 'Branch', 'Party', 'Material', 'Billing', 'Bags', 'Kgs/Tons', 'Amount', 'Entry By'];
+        const topY = 152;
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(28, topY, 1544, 42);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(28, topY, 1544, 42);
+        ctx.fillStyle = '#0b3c5d';
+        ctx.font = 'bold 14px Arial, sans-serif';
+        headers.forEach((h, i) => ctx.fillText(h, cols[i] + 6, topY + 27));
+
+        let ry = topY + 42;
+        ctx.font = '13.5px Arial, sans-serif';
+        slice.forEach((r) => {
+          const partyLines = wrapCanvasLines(ctx, r.partyName || '-', 185).slice(0, 2);
+          const matLines = wrapCanvasLines(ctx, r.material || '-', 185).slice(0, 2);
+          const rh = Math.max(partyLines.length, matLines.length) * 18 + 12;
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(28, ry, 1544, rh);
+          ctx.strokeRect(28, ry, 1544, rh);
+          ctx.fillStyle = '#0f172a';
+          const vals = [
+            r.docNo || '', r.type || '', r.date || '', (r.account || '-').slice(0, 16),
+            '', '', (r.billing || '-').slice(0, 16), String(r.bags ?? 0),
+            (r.weightSummary || '-').slice(0, 22), `Rs.${formatINR(r.amount)}`, (r.operatorName || '-').slice(0, 20)
+          ];
+          vals.forEach((v, i) => { if (v) ctx.fillText(v, cols[i] + 6, ry + 22); });
+          partyLines.forEach((ln, li) => ctx.fillText(ln, cols[4] + 6, ry + 22 + li * 18));
+          matLines.forEach((ln, li) => ctx.fillText(ln, cols[5] + 6, ry + 22 + li * 18));
+          ry += rh;
+        });
+
+        if (pg === totalPages - 1) {
+          ctx.fillStyle = '#eef3f7';
+          ctx.fillRect(28, ry, 1544, 42);
+          ctx.strokeRect(28, ry, 1544, 42);
+          ctx.fillStyle = '#0b3c5d';
+          ctx.font = 'bold 14.5px Arial, sans-serif';
+          ctx.fillText('GRAND TOTAL', cols[4] + 6, ry + 27);
+          ctx.fillText(String(tot.bags), cols[7] + 6, ry + 27);
+          ctx.fillText(`${tot.kg.toFixed(1)} kg / ${tot.tons.toFixed(3)} T`, cols[8] + 6, ry + 27);
+          ctx.fillText(`Rs.${formatINR(tot.amount)}`, cols[9] + 6, ry + 27);
+        }
+        pages.push(canvas);
+      }
+
+      const blob = buildMultiPagePdfBlob(pages, true);
+      const fname = `nanda_report_${new Date().toISOString().slice(0, 10)}.pdf`;
+      const url = URL.createObjectURL(blob);
+      const aEl = document.createElement('a');
+      aEl.href = url;
+      aEl.download = fname;
+      document.body.appendChild(aEl);
+      aEl.click();
+      document.body.removeChild(aEl);
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      showToast(`Downloaded ${fname}`);
     }
 
     function renderAll() {
@@ -1922,11 +2106,19 @@
         if (e.key === 'ArrowDown') {
           e.preventDefault();
           activeIdx = (activeIdx + 1) % matches.length;
-          menu.querySelectorAll('.suggest-item').forEach((el, i) => el.classList.toggle('active', i === activeIdx));
+          menu.querySelectorAll('.suggest-item').forEach((el, i) => {
+            const on = i === activeIdx;
+            el.classList.toggle('active', on);
+            if (on) el.scrollIntoView({ block: 'nearest' });
+          });
         } else if (e.key === 'ArrowUp') {
           e.preventDefault();
           activeIdx = (activeIdx - 1 + matches.length) % matches.length;
-          menu.querySelectorAll('.suggest-item').forEach((el, i) => el.classList.toggle('active', i === activeIdx));
+          menu.querySelectorAll('.suggest-item').forEach((el, i) => {
+            const on = i === activeIdx;
+            el.classList.toggle('active', on);
+            if (on) el.scrollIntoView({ block: 'nearest' });
+          });
         } else if (e.key === 'Enter' && activeIdx >= 0 && matches[activeIdx]) {
           e.preventDefault();
           activeInput.value = matches[activeIdx];

@@ -536,7 +536,7 @@
 
   <script>
     const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbxG2ERUnU9tErtortKO2T6fh9PMk57R-bQ23osqHxQGbu1s9ZQdSBa4Sw4E17kKhHIdzw/exec';
-    const STORAGE_KEY = 'NANDA_PORTAL_STATE_V12';
+    const STORAGE_KEY = 'NANDA_PORTAL_STATE_V13';
     const SESSION_KEY = 'NANDA_PORTAL_SESSION_V12';
 
     const defaultMaster = { accounts: [], parties: [], materials: [], billings: [], locations: [] };
@@ -1391,254 +1391,310 @@
       return `${billingPart}_${datePart}.pdf`;
     }
 
-    function wrapCanvasLines(ctx, text, maxWidth) {
-      const str = String(text || '-');
-      const words = str.split(/\s+/);
+    function pdfEscape(str) {
+      return String(str ?? '')
+        .replace(/[^ -~]/g, ' ')
+        .replace(/\/g, '\\')
+        .replace(/\(/g, '\(')
+        .replace(/\)/g, '\)');
+    }
+
+    function wrapPdfLines(text, maxChars) {
+      const clean = String(text || '-').replace(/\s+/g, ' ').trim() || '-';
+      const words = clean.split(' ');
       const lines = [];
       let cur = '';
       for (let i = 0; i < words.length; i++) {
         const w = words[i];
-        const test = cur ? (cur + ' ' + w) : w;
-        if (ctx.measureText(test).width <= maxWidth || !cur) {
-          cur = test;
-        } else {
-          lines.push(cur);
-          cur = w;
+        if (w.length > maxChars) {
+          if (cur) { lines.push(cur); cur = ''; }
+          for (let k = 0; k < w.length; k += maxChars) lines.push(w.slice(k, k + maxChars));
+          continue;
         }
+        const test = cur ? (cur + ' ' + w) : w;
+        if (test.length <= maxChars) cur = test;
+        else { lines.push(cur); cur = w; }
       }
       if (cur) lines.push(cur);
-      return lines.length ? lines : ['-'];
+      return lines;
     }
 
-    function loadLogoImageSync() {
+    function getLogoJpegInfo() {
       return new Promise((resolve) => {
         if (!state.logo) return resolve(null);
         const img = new Image();
-        img.onload = () => resolve(img);
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          c.width = 160;
+          c.height = 160;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, 160, 160);
+          const scale = Math.min(144 / (img.width || 1), 144 / (img.height || 1));
+          const w = Math.max(1, Math.round((img.width || 1) * scale));
+          const h = Math.max(1, Math.round((img.height || 1) * scale));
+          ctx.drawImage(img, Math.round((160 - w) / 2), Math.round((160 - h) / 2), w, h);
+          const dataUrl = c.toDataURL('image/jpeg', 0.95);
+          const b64 = dataUrl.split(',')[1] || '';
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          resolve({ bytes, width: 160, height: 160 });
+        };
         img.onerror = () => resolve(null);
         img.src = state.logo;
       });
     }
 
-    function buildSlipCanvas(r, logoImg = null) {
-      const canvas = document.createElement('canvas');
-      canvas.width = 1400;
-      canvas.height = 920;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    function assembleVectorPdfBlob(pages, logoInfo, landscape = true) {
+      const pageW = landscape ? 842 : 595;
+      const pageH = landscape ? 595 : 842;
+      const encoder = new TextEncoder();
+      const parts = [];
+      const offsets = [0];
+      let curLen = 0;
 
-      // Header bar (new format)
-      ctx.fillStyle = '#0b3c5d';
-      ctx.fillRect(30, 28, 1340, 122);
-      ctx.fillStyle = '#ff9933';
-      ctx.fillRect(30, 144, 1340, 8);
-
-      let textX = 54;
-      if (logoImg) {
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(48, 42, 94, 94);
-        ctx.drawImage(logoImg, 54, 48, 82, 82);
-        textX = 158;
+      function pushStr(s) {
+        const b = encoder.encode(s);
+        parts.push(b);
+        curLen += b.length;
       }
 
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 30px Arial, sans-serif';
-      ctx.fillText('NANDA NUTRITIONS', textX, 82);
-      ctx.font = '18px Arial, sans-serif';
-      ctx.fillStyle = '#d6e4f0';
-      const subLines = wrapCanvasLines(ctx, `Billing: ${r.billing || '-'}  |  Branch: ${r.account || '-'}`, 760);
-      subLines.slice(0, 2).forEach((ln, i) => ctx.fillText(ln, textX, 114 + i * 24));
+      // Object IDs:
+      // 1: Catalog, 2: Pages, 3: Helvetica, 4: Helvetica-Bold
+      // Optional 5: Logo Image XObject
+      let nextId = 5;
+      let logoObjId = 0;
+      if (logoInfo && logoInfo.bytes && logoInfo.bytes.length) {
+        logoObjId = nextId++;
+      }
+
+      const pageObjs = pages.map((stream) => ({
+        pageId: nextId++,
+        contentId: nextId++,
+        stream
+      }));
+      const totalObjs = nextId;
+
+      pushStr('%PDF-1.4
+');
+      offsets.push(curLen);
+      pushStr('1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+');
+
+      offsets.push(curLen);
+      pushStr(`2 0 obj
+<< /Type /Pages /Kids [${pageObjs.map(p => `${p.pageId} 0 R`).join(' ')}] /Count ${pageObjs.length} >>
+endobj
+`);
+
+      offsets.push(curLen);
+      pushStr('3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+');
+
+      offsets.push(curLen);
+      pushStr('4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+');
+
+      if (logoObjId) {
+        offsets.push(curLen);
+        const hdr = `${logoObjId} 0 obj
+<< /Type /XObject /Subtype /Image /Width ${logoInfo.width} /Height ${logoInfo.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${logoInfo.bytes.length} >>
+stream
+`;
+        pushStr(hdr);
+        parts.push(logoInfo.bytes);
+        curLen += logoInfo.bytes.length;
+        pushStr('
+endstream
+endobj
+');
+      }
+
+      const xobjRes = logoObjId ? ` /XObject << /Logo ${logoObjId} 0 R >>` : '';
+      for (let i = 0; i < pageObjs.length; i++) {
+        const p = pageObjs[i];
+        offsets.push(curLen);
+        pushStr(`${p.pageId} 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xobjRes} >> /Contents ${p.contentId} 0 R >>
+endobj
+`);
+
+        const sBytes = encoder.encode(p.stream);
+        offsets.push(curLen);
+        pushStr(`${p.contentId} 0 obj
+<< /Length ${sBytes.length} >>
+stream
+`);
+        parts.push(sBytes);
+        curLen += sBytes.length;
+        pushStr('
+endstream
+endobj
+');
+      }
+
+      const xrefStart = curLen;
+      pushStr(`xref
+0 ${totalObjs}
+0000000000 65535 f 
+`);
+      for (let id = 1; id < totalObjs; id++) {
+        pushStr(String(offsets[id]).padStart(10, '0') + ' 00000 n 
+');
+      }
+      pushStr(`trailer
+<< /Size ${totalObjs} /Root 1 0 R >>
+startxref
+${xrefStart}
+%%EOF`);
+      return new Blob(parts, { type: 'application/pdf' });
+    }
+
+    function buildSlipVectorPage(r, hasLogo) {
+      const W = 842, H = 595, M = 28;
+      const cmds = [];
+      const rect = (x, y, w, h, fillRgb, strokeRgb, lw = 0.8) => {
+        if (fillRgb) cmds.push(`${fillRgb[0]} ${fillRgb[1]} ${fillRgb[2]} rg ${x} ${y} ${w} ${h} re f`);
+        if (strokeRgb) cmds.push(`${strokeRgb[0]} ${strokeRgb[1]} ${strokeRgb[2]} RG ${lw} w ${x} ${y} ${w} ${h} re S`);
+      };
+      const text = (font, size, x, y, str, rgb, align = 'left') => {
+        const esc = pdfEscape(str);
+        cmds.push('BT');
+        cmds.push(`/${font} ${size} Tf`);
+        cmds.push(`${rgb[0]} ${rgb[1]} ${rgb[2]} rg`);
+        if (align === 'right') {
+          const approxW = esc.length * size * 0.48;
+          cmds.push(`1 0 0 1 ${(x - approxW).toFixed(2)} ${y.toFixed(2)} Tm`);
+        } else if (align === 'center') {
+          const approxW = esc.length * size * 0.48;
+          cmds.push(`1 0 0 1 ${(x - approxW / 2).toFixed(2)} ${y.toFixed(2)} Tm`);
+        } else {
+          cmds.push(`1 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)} Tm`);
+        }
+        cmds.push(`(${esc}) Tj`);
+        cmds.push('ET');
+      };
+
+      // Outer crisp border
+      rect(M, M, W - M * 2, H - M * 2, [1, 1, 1], [0.04, 0.24, 0.36], 1.2);
+
+      // Header Banner
+      const hdrH = 74;
+      const hdrY = H - M - hdrH;
+      rect(M, hdrY, W - M * 2, hdrH, [0.04, 0.24, 0.36], null);
+      rect(M, hdrY, W - M * 2, 5, [1, 0.6, 0.2], null);
+
+      let tx = M + 14;
+      if (hasLogo) {
+        rect(M + 12, hdrY + 12, 52, 52, [1, 1, 1], null);
+        cmds.push(`q 50 0 0 50 ${(M + 13).toFixed(1)} ${(hdrY + 13).toFixed(1)} cm /Logo Do Q`);
+        tx = M + 74;
+      }
+
+      text('F2', 18, tx, hdrY + 46, 'NANDA NUTRITIONS', [1, 1, 1]);
+      text('F1', 9.5, tx, hdrY + 28, `Billing: ${r.billing || '-'}  |  Branch: ${r.account || '-'}`, [0.84, 0.89, 0.94]);
 
       const docTitle = r.type === 'OUTWARD' ? 'DELIVERY CHALLAN (DC)' : 'GOODS RECEIPT (GR)';
-      ctx.textAlign = 'right';
-      ctx.fillStyle = '#ff9933';
-      ctx.font = 'bold 18px Arial, sans-serif';
-      ctx.fillText(docTitle, 1348, 72);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 20px Arial, sans-serif';
-      ctx.fillText(`${r.docNo || ''}  |  Date: ${r.date || ''}`, 1348, 114);
-      ctx.textAlign = 'left';
+      rect(W - M - 210, hdrY + 42, 196, 20, [1, 0.6, 0.2], null);
+      text('F2', 9, W - M - 112, hdrY + 48.5, docTitle, [0.03, 0.15, 0.24], 'center');
+      text('F2', 10, W - M - 14, hdrY + 22, `${r.docNo || ''}  |  Date: ${r.date || ''}`, [1, 1, 1], 'right');
 
-      // Info Grid with wrapped Location / Address
-      ctx.font = '20px Arial, sans-serif';
-      const leftPairs = [
+      // Info Grid with full text-wrapping for Location / Address
+      const leftRows = [
         ['Party Name:', r.partyName || '-'],
         ['Invoice No:', r.invoiceNo || '-'],
         ['Billing:', r.billing || '-'],
         ['Account / Branch:', r.account || '-']
       ];
-      const rightPairs = [
+      const rightRows = [
         ['Vehicle No:', r.vehicleNo || '-'],
         ['Driver:', `${r.driverName || '-'} (${r.mobileNo || '-'})`],
         ['Location:', r.deliveredLocation || '-'],
         ['Entry By:', r.operatorName || '-']
       ];
 
-      const leftWrapped = leftPairs.map(([k, v]) => wrapCanvasLines(ctx, `${k} ${v}`, 610));
-      const rightWrapped = rightPairs.map(([k, v]) => wrapCanvasLines(ctx, `${k} ${v}`, 610));
-      const rowHeights = [0, 1, 2, 3].map(i => Math.max(leftWrapped[i].length, rightWrapped[i].length) * 28 + 14);
-      const gridH = rowHeights.reduce((a, b) => a + b, 24);
+      const wrappedL = leftRows.map(([k, v]) => ({ k, lines: wrapPdfLines(v, 44) }));
+      const wrappedR = rightRows.map(([k, v]) => ({ k, lines: wrapPdfLines(v, 44) }));
+      const rowHeights = [0, 1, 2, 3].map(i => Math.max(wrappedL[i].lines.length, wrappedR[i].lines.length) * 14 + 8);
+      const gridH = rowHeights.reduce((a, b) => a + b, 14);
+      const gridY = hdrY - 14 - gridH;
 
-      ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(30, 174, 1340, gridH);
-      ctx.strokeStyle = '#cbd5e1';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(30, 174, 1340, gridH);
-
-      let yCursor = 204;
+      rect(M + 12, gridY, W - M * 2 - 24, gridH, [0.97, 0.98, 0.99], [0.8, 0.85, 0.9], 0.8);
+      let cy = gridY + gridH - 18;
       for (let i = 0; i < 4; i++) {
-        ctx.fillStyle = '#0f172a';
-        leftWrapped[i].forEach((ln, li) => ctx.fillText(ln, 52, yCursor + li * 28));
-        rightWrapped[i].forEach((ln, li) => ctx.fillText(ln, 725, yCursor + li * 28));
-        yCursor += rowHeights[i];
+        const l = wrappedL[i];
+        const rt = wrappedR[i];
+        text('F2', 10, M + 22, cy, l.k, [0.04, 0.24, 0.36]);
+        l.lines.forEach((ln, li) => text('F1', 10, M + 118, cy - li * 13, ln, [0.1, 0.14, 0.18]));
+
+        const rx = M + (W - M * 2) / 2 + 6;
+        text('F2', 10, rx, cy, rt.k, [0.04, 0.24, 0.36]);
+        rt.lines.forEach((ln, li) => text('F1', 10, rx + 82, cy - li * 13, ln, [0.1, 0.14, 0.18]));
+        cy -= rowHeights[i];
       }
 
       // Material Table
       const amtNum = Number(r.amount || 0);
-      const amtFormatted = amtNum.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      const tblTop = 174 + gridH + 22;
-      ctx.fillStyle = '#e2e8f0';
-      ctx.fillRect(30, tblTop, 1340, 52);
-      ctx.strokeRect(30, tblTop, 1340, 52);
-      ctx.fillStyle = '#0b3c5d';
-      ctx.font = 'bold 19px Arial, sans-serif';
-      const cols = [48, 530, 680, 840, 1125];
-      ['Material', 'Bags', 'Bag Wt', 'Kgs / Tons', 'Amount (INR)'].forEach((h, i) => ctx.fillText(h, cols[i], tblTop + 34));
+      const amtStr = 'Rs. ' + amtNum.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const matLines = wrapPdfLines(r.material || '-', 34);
+      const wtLines = wrapPdfLines(r.weightSummary || '-', 22);
+      const valH = Math.max(matLines.length, wtLines.length) * 14 + 14;
+      const tblY = gridY - 14 - 28 - valH;
 
-      const matLines = wrapCanvasLines(ctx, r.material || '-', 460);
-      const wtLines = wrapCanvasLines(ctx, r.weightSummary || '-', 265);
-      const valRowH = Math.max(matLines.length, wtLines.length) * 28 + 24;
-      const valTop = tblTop + 52;
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(30, valTop, 1340, valRowH);
-      ctx.strokeRect(30, valTop, 1340, valRowH);
-      ctx.fillStyle = '#0f172a';
-      ctx.font = 'bold 20px Arial, sans-serif';
-      matLines.forEach((ln, li) => ctx.fillText(ln, cols[0], valTop + 34 + li * 28));
-      ctx.fillText(String(r.bags ?? 0), cols[1], valTop + 34);
-      ctx.fillText(`${r.bagWeight || 50} kg`, cols[2], valTop + 34);
-      wtLines.forEach((ln, li) => ctx.fillText(ln, cols[3], valTop + 34 + li * 28));
-      ctx.fillText(`Rs. ${amtFormatted}`, cols[4], valTop + 34);
+      rect(M + 12, tblY + valH, W - M * 2 - 24, 28, [0.88, 0.91, 0.94], [0.65, 0.72, 0.79], 0.8);
+      const cols = [M + 20, M + 360, M + 430, M + 505, M + 655];
+      ['Material', 'Bags', 'Bag Wt', 'Kgs / Tons', 'Amount (INR)'].forEach((h, i) => text('F2', 10, cols[i], tblY + valH + 10, h, [0.04, 0.24, 0.36]));
+
+      rect(M + 12, tblY, W - M * 2 - 24, valH, [1, 1, 1], [0.65, 0.72, 0.79], 0.8);
+      matLines.forEach((ln, li) => text('F2', 10, cols[0], tblY + valH - 16 - li * 13, ln, [0.08, 0.12, 0.16]));
+      text('F2', 10, cols[1], tblY + valH - 16, String(r.bags ?? 0), [0.08, 0.12, 0.16]);
+      text('F1', 10, cols[2], tblY + valH - 16, `${r.bagWeight || 50} kg`, [0.08, 0.12, 0.16]);
+      wtLines.forEach((ln, li) => text('F1', 10, cols[3], tblY + valH - 16 - li * 13, ln, [0.08, 0.12, 0.16]));
+      text('F2', 10.5, cols[4], tblY + valH - 16, amtStr, [0.04, 0.24, 0.36]);
 
       // Amount in Words
-      const wordsTop = valTop + valRowH + 20;
-      const wordsLines = wrapCanvasLines(ctx, `Amount in Words: ${numberToWordsIndian(amtNum)}`, 1290);
-      const wordsH = wordsLines.length * 28 + 20;
-      ctx.fillStyle = '#f1f5f9';
-      ctx.fillRect(30, wordsTop, 1340, wordsH);
-      ctx.strokeRect(30, wordsTop, 1340, wordsH);
-      ctx.fillStyle = '#0b3c5d';
-      ctx.font = 'bold 19px Arial, sans-serif';
-      wordsLines.forEach((ln, li) => ctx.fillText(ln, 50, wordsTop + 32 + li * 28));
+      const wordsLines = wrapPdfLines(numberToWordsIndian(amtNum), 92);
+      const wordsH = wordsLines.length * 14 + 12;
+      const wordsY = tblY - 14 - wordsH;
+      rect(M + 12, wordsY, W - M * 2 - 24, wordsH, [0.95, 0.96, 0.98], [0.8, 0.85, 0.9], 0.8);
+      text('F2', 10, M + 20, wordsY + wordsH - 16, 'Amount in Words:', [0.04, 0.24, 0.36]);
+      wordsLines.forEach((ln, li) => text('F1', 10, M + 128, wordsY + wordsH - 16 - li * 13, ln, [0.04, 0.24, 0.36]));
 
-      // Remarks wrapped
-      const remTop = wordsTop + wordsH + 22;
-      const remLines = wrapCanvasLines(ctx, `Remarks: ${r.remarks || '-'}`, 1290);
-      ctx.fillStyle = '#0f172a';
-      ctx.font = '19px Arial, sans-serif';
-      remLines.forEach((ln, li) => ctx.fillText(ln, 50, remTop + li * 28));
+      // Remarks
+      const remLines = wrapPdfLines(r.remarks || '-', 96);
+      const remY = wordsY - 18;
+      text('F2', 10, M + 16, remY, 'Remarks:', [0.08, 0.12, 0.16]);
+      remLines.forEach((ln, li) => text('F1', 10, M + 76, remY - li * 13, ln, [0.15, 0.19, 0.24]));
 
       // 4 Signatures
-      const signY = Math.max(remTop + remLines.length * 28 + 92, 820);
+      const signY = M + 48;
       const signs = ['Driver Sign', 'Gate Check', 'Receiver Sign', 'Authorized Sign'];
-      const signWidth = 280;
-      const gap = (1340 - signs.length * signWidth) / (signs.length - 1);
-      ctx.strokeStyle = '#334155';
-      ctx.font = '18px Arial, sans-serif';
-      ctx.textAlign = 'center';
+      const sw = 155;
+      const gap = (W - M * 2 - 24 - signs.length * sw) / (signs.length - 1);
       signs.forEach((label, i) => {
-        const x0 = 30 + i * (signWidth + gap);
-        ctx.beginPath();
-        ctx.moveTo(x0, signY);
-        ctx.lineTo(x0 + signWidth, signY);
-        ctx.stroke();
-        ctx.fillText(label, x0 + signWidth / 2, signY + 30);
+        const sx = M + 12 + i * (sw + gap);
+        cmds.push(`0.25 0.32 0.4 RG 0.9 w ${sx.toFixed(1)} ${signY} m ${(sx + sw).toFixed(1)} ${signY} l S`);
+        text('F1', 9.5, sx + sw / 2, signY - 15, label, [0.2, 0.25, 0.3], 'center');
       });
-      ctx.textAlign = 'left';
-      return canvas;
-    }
 
-    function buildMultiPagePdfBlob(canvases, landscape = true) {
-      const pageW = landscape ? 842 : 595;
-      const pageH = landscape ? 595 : 842;
-      const margin = 22;
-      const encoder = new TextEncoder();
-      const parts = [];
-      const offsets = [0];
-      let curLen = 0;
-
-      function pushStr(str) {
-        const b = encoder.encode(str);
-        parts.push(b);
-        curLen += b.length;
-      }
-
-      const count = canvases.length;
-      const pageObjIds = [];
-      const imgObjIds = [];
-      const contentObjIds = [];
-      let nextId = 3;
-      for (let i = 0; i < count; i++) {
-        pageObjIds.push(nextId++);
-        imgObjIds.push(nextId++);
-        contentObjIds.push(nextId++);
-      }
-      const totalObjs = nextId;
-
-      pushStr('%PDF-1.4\n');
-      offsets.push(curLen);
-      pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
-      offsets.push(curLen);
-      pushStr(`2 0 obj\n<< /Type /Pages /Kids [${pageObjIds.map(id => `${id} 0 R`).join(' ')}] /Count ${count} >>\nendobj\n`);
-
-      for (let i = 0; i < count; i++) {
-        const c = canvases[i];
-        const dataUrl = c.toDataURL('image/jpeg', 0.92);
-        const imgBytes = atob(dataUrl.split(',')[1]);
-        const imgLen = imgBytes.length;
-        const w = c.width, h = c.height;
-        const drawW = pageW - margin * 2;
-        const drawH = Math.min(pageH - margin * 2, (drawW * h) / w);
-        const drawY = (pageH - drawH) / 2;
-
-        offsets.push(curLen);
-        pushStr(`${pageObjIds[i]} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im${i} ${imgObjIds[i]} 0 R >> >> /Contents ${contentObjIds[i]} 0 R >>\nendobj\n`);
-
-        offsets.push(curLen);
-        const imgHeader = `${imgObjIds[i]} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgLen} >>\nstream\n`;
-        pushStr(imgHeader);
-        const rawImg = new Uint8Array(imgLen);
-        for (let k = 0; k < imgLen; k++) rawImg[k] = imgBytes.charCodeAt(k);
-        parts.push(rawImg);
-        curLen += imgLen;
-        pushStr('\nendstream\nendobj\n');
-
-        const streamCmd = `q ${drawW.toFixed(2)} 0 0 ${drawH.toFixed(2)} ${margin} ${drawY.toFixed(2)} cm /Im${i} Do Q\n`;
-        offsets.push(curLen);
-        pushStr(`${contentObjIds[i]} 0 obj\n<< /Length ${streamCmd.length} >>\nstream\n${streamCmd}endstream\nendobj\n`);
-      }
-
-      const xrefStart = curLen;
-      pushStr(`xref\n0 ${totalObjs}\n0000000000 65535 f \n`);
-      for (let id = 1; id < totalObjs; id++) {
-        pushStr(String(offsets[id]).padStart(10, '0') + ' 00000 n \n');
-      }
-      pushStr(`trailer\n<< /Size ${totalObjs} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
-      return new Blob(parts, { type: 'application/pdf' });
-    }
-
-    function canvasToSinglePagePdfBlob(canvas) {
-      return buildMultiPagePdfBlob([canvas], true);
+      return cmds.join('
+');
     }
 
     async function downloadSlipPDFById(key) {
       const r = findEntryByKey(key) || state.entries[0];
       if (!r) return alert('స్లిప్ డేటా దొరకలేదు.');
-      const logoImg = await loadLogoImageSync();
+      const logoInfo = await getLogoJpegInfo();
       const filename = buildSlipPdfFilename(r);
-      const canvas = buildSlipCanvas(r, logoImg);
-      const blob = canvasToSinglePagePdfBlob(canvas);
+      const pageStream = buildSlipVectorPage(r, !!logoInfo);
+      const blob = assembleVectorPdfBlob([pageStream], logoInfo, true);
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -1703,7 +1759,7 @@
     function downloadBackupJSON() {
       const payload = JSON.stringify({
         app: 'NANDA_NUTRITIONS_PORTAL',
-        version: 'V12',
+        version: 'V13',
         exportedAt: new Date().toISOString(),
         state: state
       }, null, 2);
@@ -1891,103 +1947,91 @@
 
     async function downloadReportPDF() {
       if (!reportRows.length) return alert('ముందుగా Get Data కొట్టి రిపోర్ట్ లోడ్ చేయండి.');
-      const logoImg = await loadLogoImageSync();
+      const logoInfo = await getLogoJpegInfo();
       const t = document.getElementById('fltType').value;
       const a = document.getElementById('fltAccount').value || 'All Branches';
       const fD = document.getElementById('fltFromDate').value;
       const tD = document.getElementById('fltToDate').value;
       const d = (fD || tD) ? `${fD || 'Start'} to ${tD || 'Today'}` : 'All Dates';
-      const p = document.getElementById('fltParty').value || 'All Parties';
-      const m = document.getElementById('fltMaterial').value || 'All Materials';
-      const b = document.getElementById('fltBilling').value || 'All Billings';
       const tot = computeReportTotals(reportRows);
-
-      const perPage = 16;
-      const pages = [];
+      const W = 842, H = 595, M = 24;
+      const perPage = 14;
       const totalPages = Math.max(1, Math.ceil(reportRows.length / perPage));
+      const pages = [];
 
       for (let pg = 0; pg < totalPages; pg++) {
         const slice = reportRows.slice(pg * perPage, (pg + 1) * perPage);
-        const canvas = document.createElement('canvas');
-        canvas.width = 1600;
-        canvas.height = 1080;
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        const cmds = [];
+        const rect = (x, y, w, h, fillRgb, strokeRgb, lw = 0.6) => {
+          if (fillRgb) cmds.push(`${fillRgb[0]} ${fillRgb[1]} ${fillRgb[2]} rg ${x} ${y} ${w} ${h} re f`);
+          if (strokeRgb) cmds.push(`${strokeRgb[0]} ${strokeRgb[1]} ${strokeRgb[2]} RG ${lw} w ${x} ${y} ${w} ${h} re S`);
+        };
+        const text = (font, size, x, y, str, rgb, align = 'left') => {
+          const esc = pdfEscape(str);
+          cmds.push('BT');
+          cmds.push(`/${font} ${size} Tf`);
+          cmds.push(`${rgb[0]} ${rgb[1]} ${rgb[2]} rg`);
+          if (align === 'right') {
+            const approxW = esc.length * size * 0.48;
+            cmds.push(`1 0 0 1 ${(x - approxW).toFixed(2)} ${y.toFixed(2)} Tm`);
+          } else {
+            cmds.push(`1 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)} Tm`);
+          }
+          cmds.push(`(${esc}) Tj`);
+          cmds.push('ET');
+        };
 
-        ctx.fillStyle = '#0b3c5d';
-        ctx.fillRect(28, 24, 1544, 108);
-        ctx.fillStyle = '#ff9933';
-        ctx.fillRect(28, 126, 1544, 6);
-
-        let tx = 48;
-        if (logoImg) {
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(42, 36, 84, 84);
-          ctx.drawImage(logoImg, 48, 42, 72, 72);
-          tx = 140;
+        const hdrY = H - M - 56;
+        rect(M, hdrY, W - M * 2, 56, [0.04, 0.24, 0.36], null);
+        rect(M, hdrY, W - M * 2, 4, [1, 0.6, 0.2], null);
+        let tx = M + 10;
+        if (logoInfo) {
+          rect(M + 8, hdrY + 9, 38, 38, [1, 1, 1], null);
+          cmds.push(`q 36 0 0 36 ${(M + 9).toFixed(1)} ${(hdrY + 10).toFixed(1)} cm /Logo Do Q`);
+          tx = M + 54;
         }
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 26px Arial, sans-serif';
-        ctx.fillText('NANDA NUTRITIONS — RECORDS REPORT', tx, 70);
-        ctx.font = '15px Arial, sans-serif';
-        ctx.fillStyle = '#d6e4f0';
-        ctx.fillText(`Type: ${t} | Branch: ${a} | Date: ${d} | Party: ${p} | Material: ${m} | Billing: ${b}`, tx, 104);
+        text('F2', 14, tx, hdrY + 34, 'NANDA NUTRITIONS — RECORDS REPORT', [1, 1, 1]);
+        text('F1', 8.5, tx, hdrY + 16, `Type: ${t} | Branch: ${a} | Date: ${d}`, [0.84, 0.89, 0.94]);
+        text('F2', 9, W - M - 10, hdrY + 26, `Page ${pg + 1}/${totalPages} | Rows: ${reportRows.length}`, [1, 0.6, 0.2], 'right');
 
-        ctx.textAlign = 'right';
-        ctx.fillStyle = '#ff9933';
-        ctx.font = 'bold 16px Arial, sans-serif';
-        ctx.fillText(`Page ${pg + 1} / ${totalPages}  |  Rows: ${reportRows.length}`, 1554, 72);
-        ctx.textAlign = 'left';
+        const cols = [M, M + 54, M + 96, M + 158, M + 225, M + 345, M + 465, M + 535, M + 575, M + 665, M + 735, W - M];
+        const headers = ['Doc', 'Type', 'Date', 'Branch', 'Party', 'Material', 'Billing', 'Bags', 'Kgs/Tons', 'Amount', 'By'];
+        const thY = hdrY - 30;
+        rect(M, thY, W - M * 2, 22, [0.88, 0.91, 0.94], [0.6, 0.68, 0.76], 0.6);
+        headers.forEach((h, i) => text('F2', 8, cols[i] + 3, thY + 7, h, [0.04, 0.24, 0.36]));
 
-        const cols = [28, 130, 210, 325, 455, 655, 855, 985, 1065, 1230, 1380, 1572];
-        const headers = ['Doc No', 'Type', 'Date', 'Branch', 'Party', 'Material', 'Billing', 'Bags', 'Kgs/Tons', 'Amount', 'Entry By'];
-        const topY = 152;
-        ctx.fillStyle = '#e2e8f0';
-        ctx.fillRect(28, topY, 1544, 42);
-        ctx.strokeStyle = '#94a3b8';
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(28, topY, 1544, 42);
-        ctx.fillStyle = '#0b3c5d';
-        ctx.font = 'bold 14px Arial, sans-serif';
-        headers.forEach((h, i) => ctx.fillText(h, cols[i] + 6, topY + 27));
-
-        let ry = topY + 42;
-        ctx.font = '13.5px Arial, sans-serif';
+        let ry = thY - 22;
         slice.forEach((r) => {
-          const partyLines = wrapCanvasLines(ctx, r.partyName || '-', 185).slice(0, 2);
-          const matLines = wrapCanvasLines(ctx, r.material || '-', 185).slice(0, 2);
-          const rh = Math.max(partyLines.length, matLines.length) * 18 + 12;
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(28, ry, 1544, rh);
-          ctx.strokeRect(28, ry, 1544, rh);
-          ctx.fillStyle = '#0f172a';
+          rect(M, ry, W - M * 2, 22, [1, 1, 1], [0.78, 0.83, 0.88], 0.5);
           const vals = [
-            r.docNo || '', r.type || '', r.date || '', (r.account || '-').slice(0, 16),
-            '', '', (r.billing || '-').slice(0, 16), String(r.bags ?? 0),
-            (r.weightSummary || '-').slice(0, 22), `Rs.${formatINR(r.amount)}`, (r.operatorName || '-').slice(0, 20)
+            String(r.docNo || '').slice(0, 9),
+            String(r.type || '').slice(0, 7),
+            String(r.date || '').slice(0, 10),
+            String(r.account || '-').slice(0, 12),
+            String(r.partyName || '-').slice(0, 22),
+            String(r.material || '-').slice(0, 22),
+            String(r.billing || '-').slice(0, 13),
+            String(r.bags ?? 0),
+            String(r.weightSummary || '-').slice(0, 16),
+            'Rs.' + formatINR(r.amount).slice(0, 11),
+            String(r.operatorName || '-').slice(0, 11)
           ];
-          vals.forEach((v, i) => { if (v) ctx.fillText(v, cols[i] + 6, ry + 22); });
-          partyLines.forEach((ln, li) => ctx.fillText(ln, cols[4] + 6, ry + 22 + li * 18));
-          matLines.forEach((ln, li) => ctx.fillText(ln, cols[5] + 6, ry + 22 + li * 18));
-          ry += rh;
+          vals.forEach((v, i) => text('F1', 7.5, cols[i] + 3, ry + 7, v, [0.08, 0.12, 0.16]));
+          ry -= 22;
         });
 
         if (pg === totalPages - 1) {
-          ctx.fillStyle = '#eef3f7';
-          ctx.fillRect(28, ry, 1544, 42);
-          ctx.strokeRect(28, ry, 1544, 42);
-          ctx.fillStyle = '#0b3c5d';
-          ctx.font = 'bold 14.5px Arial, sans-serif';
-          ctx.fillText('GRAND TOTAL', cols[4] + 6, ry + 27);
-          ctx.fillText(String(tot.bags), cols[7] + 6, ry + 27);
-          ctx.fillText(`${tot.kg.toFixed(1)} kg / ${tot.tons.toFixed(3)} T`, cols[8] + 6, ry + 27);
-          ctx.fillText(`Rs.${formatINR(tot.amount)}`, cols[9] + 6, ry + 27);
+          rect(M, ry, W - M * 2, 24, [0.93, 0.95, 0.97], [0.04, 0.24, 0.36], 0.8);
+          text('F2', 8.5, cols[4] + 3, ry + 8, 'GRAND TOTAL', [0.04, 0.24, 0.36]);
+          text('F2', 8.5, cols[7] + 3, ry + 8, String(tot.bags), [0.04, 0.24, 0.36]);
+          text('F2', 8, cols[8] + 3, ry + 8, `${tot.kg.toFixed(0)}kg/${tot.tons.toFixed(2)}T`, [0.04, 0.24, 0.36]);
+          text('F2', 8.5, cols[9] + 3, ry + 8, 'Rs.' + formatINR(tot.amount), [0.04, 0.24, 0.36]);
         }
-        pages.push(canvas);
+        pages.push(cmds.join('
+'));
       }
 
-      const blob = buildMultiPagePdfBlob(pages, true);
+      const blob = assembleVectorPdfBlob(pages, logoInfo, true);
       const fname = `nanda_report_${new Date().toISOString().slice(0, 10)}.pdf`;
       const url = URL.createObjectURL(blob);
       const aEl = document.createElement('a');

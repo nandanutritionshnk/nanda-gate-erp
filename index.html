@@ -1341,8 +1341,10 @@
       const inp = document.getElementById('loginPass');
       const btn = document.getElementById('togglePassBtn');
       if (!inp) return;
-      const isHidden = inp.type === 'password';
-      inp.type = isHidden ? 'text' : 'password';
+      const isHidden = inp.getAttribute('type') === 'password' || inp.type === 'password';
+      const nextType = isHidden ? 'text' : 'password';
+      inp.type = nextType;
+      inp.setAttribute('type', nextType);
       if (btn) btn.textContent = isHidden ? '🙈' : '👁';
     }
 
@@ -1490,29 +1492,14 @@
 
       pushStr('%PDF-1.4\n');
       offsets.push(curLen);
-      pushStr('1 0 obj
-<< /Type /Catalog /Pages 2 0 R >>
-endobj
-');
+      pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
       offsets.push(curLen);
-      pushStr('2 0 obj
-<< /Type /Pages /Kids [3 0 R] /Count 1 >>
-endobj
-');
+      pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
       offsets.push(curLen);
-      pushStr(`3 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>
-endobj
-`);
+      pushStr(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`);
 
-      const imgHeader = `4 0 obj
-<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgLen} >>
-stream
-`;
-      const imgFooter = '
-endstream
-endobj
-';
+      const imgHeader = `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgLen} >>\nstream\n`;
+      const imgFooter = '\nendstream\nendobj\n';
       offsets.push(curLen);
       pushStr(imgHeader);
       const rawImg = new Uint8Array(imgLen);
@@ -1521,30 +1508,16 @@ endobj
       curLen += imgLen;
       pushStr(imgFooter);
 
-      const streamCmd = `q ${drawW.toFixed(2)} 0 0 ${drawH.toFixed(2)} ${margin} ${drawY.toFixed(2)} cm /Im0 Do Q
-`;
+      const streamCmd = `q ${drawW.toFixed(2)} 0 0 ${drawH.toFixed(2)} ${margin} ${drawY.toFixed(2)} cm /Im0 Do Q\n`;
       offsets.push(curLen);
-      pushStr(`5 0 obj
-<< /Length ${streamCmd.length} >>
-stream
-${streamCmd}endstream
-endobj
-`);
+      pushStr(`5 0 obj\n<< /Length ${streamCmd.length} >>\nstream\n${streamCmd}endstream\nendobj\n`);
 
       const xrefStart = curLen;
-      pushStr(`xref
-0 6
-0000000000 65535 f 
-`);
+      pushStr(`xref\n0 6\n0000000000 65535 f \n`);
       for (let i = 1; i <= 5; i++) {
-        pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n 
-');
+        pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
       }
-      pushStr(`trailer
-<< /Size 6 /Root 1 0 R >>
-startxref
-${xrefStart}
-%%EOF`);
+      pushStr(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
 
       return new Blob(parts, { type: 'application/pdf' });
     }

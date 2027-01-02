@@ -536,7 +536,7 @@
 
   <script>
     const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbxG2ERUnU9tErtortKO2T6fh9PMk57R-bQ23osqHxQGbu1s9ZQdSBa4Sw4E17kKhHIdzw/exec';
-    const STORAGE_KEY = 'NANDA_PORTAL_STATE_V14';
+    const STORAGE_KEY = 'NANDA_PORTAL_STATE_V16';
     const SESSION_KEY = 'NANDA_PORTAL_SESSION_V12';
 
     const defaultMaster = { accounts: [], parties: [], materials: [], billings: [], locations: [] };
@@ -1051,7 +1051,14 @@
       const type = document.getElementById('entryType').value;
       document.getElementById('entryForm').reset();
       document.getElementById('entryType').value = type;
-      document.getElementById('date').value = new Date().toISOString().slice(0, 10);
+      const togglePassBtnEl = document.getElementById('togglePassBtn');
+    if (togglePassBtnEl) {
+      togglePassBtnEl.addEventListener('click', (e) => {
+        e.preventDefault();
+        toggleLoginPassword();
+      });
+    }
+    document.getElementById('date').value = new Date().toISOString().slice(0, 10);
       document.getElementById('bagWeight').value = 50;
       document.getElementById('amountWordsPreview').textContent = '';
       if (currentUser) document.getElementById('operatorName').value = currentUser.name;
@@ -1394,9 +1401,9 @@
     function pdfEscape(str) {
       return String(str ?? '')
         .replace(/[^ -~]/g, ' ')
-        .replace(/\/g, '\\')
-        .replace(/\(/g, '\(')
-        .replace(/\)/g, '\)');
+        .replace(/\\/g, '\\\\')
+        .replace(/\(/g, '\\(')
+        .replace(/\)/g, '\\)');
     }
 
     function wrapPdfLines(text, maxChars) {
@@ -1698,7 +1705,7 @@ stream
       const head = '<thead><tr><th>Doc No</th><th>Date</th><th>Account</th><th>Vehicle No</th><th>Party</th><th>Material</th><th>Bags</th><th>Kgs/Tons</th><th>Amount ₹</th><th>Entry By</th><th>Slip</th></tr></thead>';
       const body = rows.slice(0, 8).map(r => `
         <tr><td>${escapeHtml(r.docNo)}</td><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.account || '-')}</td><td>${escapeHtml(r.vehicleNo || '-')}</td><td>${escapeHtml(r.partyName)}</td><td>${escapeHtml(r.material)}</td><td>${r.bags}</td><td>${escapeHtml(r.weightSummary)}</td><td>₹${formatINR(r.amount)}</td><td>${escapeHtml(r.operatorName || '-')}</td>
-        <td><button class="secondary sm" onclick='openSlip(${JSON.stringify(r).replace(/'/g, "&apos;")})'>Slip</button></td></tr>
+        <td><button type="button" class="secondary sm" data-slip-key="${escapeHtml(getEntryKey(r))}">Slip</button></td></tr>
       `).join('');
       document.getElementById(id).innerHTML = head + `<tbody>${body || '<tr><td colspan="11">No entries yet</td></tr>'}</tbody>`;
     }
@@ -1731,7 +1738,7 @@ stream
     function downloadBackupJSON() {
       const payload = JSON.stringify({
         app: 'NANDA_NUTRITIONS_PORTAL',
-        version: 'V14',
+        version: 'V16',
         exportedAt: new Date().toISOString(),
         state: state
       }, null, 2);
@@ -1802,7 +1809,7 @@ stream
     function renderReportsTable() {
       renderMaterialSummary();
       const head = '<thead><tr><th>Doc No</th><th>Type</th><th>Date</th><th>Branch</th><th>Party</th><th>Material</th><th>Billing</th><th>Bags</th><th>Kgs/Tons</th><th>Amount ₹</th><th>Entry By</th><th>Slip</th></tr></thead>';
-      const body = reportRows.map(r => `<tr><td>${escapeHtml(r.docNo)}</td><td>${escapeHtml(r.type)}</td><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.account || '-')}</td><td>${escapeHtml(r.partyName)}</td><td>${escapeHtml(r.material)}</td><td>${escapeHtml(r.billing || '-')}</td><td>${r.bags}</td><td>${escapeHtml(r.weightSummary)}</td><td>₹${formatINR(r.amount)}</td><td>${escapeHtml(r.operatorName || '-')}</td><td><button class="secondary sm" onclick='openSlip(${JSON.stringify(r).replace(/'/g, "&apos;")})'>Slip</button></td></tr>`).join('');
+      const body = reportRows.map(r => `<tr><td>${escapeHtml(r.docNo)}</td><td>${escapeHtml(r.type)}</td><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.account || '-')}</td><td>${escapeHtml(r.partyName)}</td><td>${escapeHtml(r.material)}</td><td>${escapeHtml(r.billing || '-')}</td><td>${r.bags}</td><td>${escapeHtml(r.weightSummary)}</td><td>₹${formatINR(r.amount)}</td><td>${escapeHtml(r.operatorName || '-')}</td><td><button type="button" class="secondary sm" data-slip-key="${escapeHtml(getEntryKey(r))}">Slip</button></td></tr>`).join('');
       const tot = computeReportTotals(reportRows);
       const foot = reportRows.length ? `<tfoot><tr style="background:#eef3f7;font-weight:700;color:#0b3c5d;"><td colspan="7" style="text-align:right;">GRAND TOTAL</td><td>${tot.bags}</td><td>${tot.kg.toFixed(1)} kg / ${tot.tons.toFixed(3)} T</td><td>₹${formatINR(tot.amount)}</td><td colspan="2"></td></tr></tfoot>` : '';
       document.getElementById('reportsTable').innerHTML = head + `<tbody>${body || '<tr><td colspan="12">Get Data బటన్ నొక్కండి లేదా రికార్డులు లేవు</td></tr>'}</tbody>` + foot;
@@ -2014,6 +2021,14 @@ stream
       setTimeout(() => URL.revokeObjectURL(url), 2000);
       showToast(`Downloaded ${fname}`);
     }
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-slip-key]');
+      if (!btn) return;
+      const key = btn.getAttribute('data-slip-key') || '';
+      const rec = findEntryByKey(key);
+      if (rec) openSlip(rec);
+    });
 
     function renderAll() {
       renderLogo(); renderMasterDropdowns(); renderKPIs();

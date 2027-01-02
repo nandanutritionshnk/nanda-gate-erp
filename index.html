@@ -41,19 +41,28 @@
       height: 5px;
       background: linear-gradient(90deg, #ff9933 0 33.3%, #ffffff 33.3% 66.6%, #138808 66.6% 100%);
     }
+    .tricolor {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+    }
     header {
+      position: sticky;
+      top: 5px;
+      z-index: 55;
       background: #0b3c5d !important;
       color: #ffffff !important;
-      padding: 12px 18px;
+      padding: 10px 18px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       border-bottom: 3px solid #ff9933;
       width: 100%;
       max-width: 100%;
       overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
     }
     .header-actions { max-width: 100%; }
     main, section, .card, .table-wrap { max-width: 100%; }
@@ -90,11 +99,17 @@
     button.danger { background: #b03a2e !important; color: #ffffff !important; }
     button.sm { padding: 4px 8px; font-size: 12px; }
     nav {
+      position: sticky;
+      top: 72px;
+      z-index: 50;
       background: #07273d !important;
       padding: 0 18px;
       display: flex;
       flex-wrap: wrap;
       gap: 4px;
+      width: 100%;
+      max-width: 100%;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
     }
     .tab-btn {
       background: transparent !important; color: #d6e4f0 !important; border-radius: 0;
@@ -417,6 +432,8 @@
           <button class="secondary" onclick="getReportData()">Get Data</button>
           <button class="secondary" onclick="clearFilters()">Clear</button>
           <button class="success" onclick="exportFilteredExcelCSV()">Download Excel (CSV)</button>
+          <button class="secondary" onclick="viewReportModal()">View Report</button>
+          <button class="warning" onclick="printReportView()">Print Report</button>
           <button onclick="downloadReportPDF()">Download PDF Report</button>
         </div>
       </div>
@@ -543,7 +560,7 @@
 
   <script>
     const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbxG2ERUnU9tErtortKO2T6fh9PMk57R-bQ23osqHxQGbu1s9ZQdSBa4Sw4E17kKhHIdzw/exec';
-    const STORAGE_KEY = 'NANDA_PORTAL_STATE_V18';
+    const STORAGE_KEY = 'NANDA_PORTAL_STATE_V19';
     const SESSION_KEY = 'NANDA_PORTAL_SESSION_V12';
 
     const defaultMaster = { accounts: [], parties: [], materials: [], billings: [], locations: [] };
@@ -1745,7 +1762,7 @@ stream
     function downloadBackupJSON() {
       const payload = JSON.stringify({
         app: 'NANDA_NUTRITIONS_PORTAL',
-        version: 'V18',
+        version: 'V19',
         exportedAt: new Date().toISOString(),
         state: state
       }, null, 2);
@@ -1991,7 +2008,7 @@ stream
       text('F2', 8.5, M + tableW - 10, hdrY + hdrH / 2 - 3, `Page 1/1 | Total Rows: ${totalRows}`, [1, 0.6, 0.2], 'right');
 
       // All 12 columns widths summing to 806pt
-      const colWidths = [52, 68, 44, 62, 68, 122, 120, 68, 38, 76, 66, 26];
+      const colWidths = [46, 56, 40, 56, 64, 118, 116, 62, 34, 72, 76, 66];
       const colX = [];
       let curX = M;
       for (let i = 0; i < colWidths.length; i++) {
@@ -2007,7 +2024,7 @@ stream
         text('F2', headFontSize, px, thY + thH / 2 - headFontSize * 0.35, h, [0.04, 0.24, 0.36], align);
       });
 
-      const fitChars = (w, fs) => Math.max(3, Math.floor((w - 5) / (fs * 0.50)));
+      const fitChars = (w, fs) => Math.max(3, Math.floor((w - 7) / (fs * 0.56)));
 
       let ry = thY;
       reportRows.forEach((r, idx) => {
@@ -2018,7 +2035,7 @@ stream
           String(r.docNo || '-'),
           String(r.invoiceNo || '-'),
           String(r.type || '-'),
-          String(r.date || '-'),
+          String(r.date || '-').slice(0, 10),
           String(r.account || '-'),
           String(r.partyName || '-'),
           String(r.material || '-'),
@@ -2056,6 +2073,69 @@ stream
       document.body.removeChild(aEl);
       setTimeout(() => URL.revokeObjectURL(url), 2000);
       showToast(`Downloaded ${fname} (Single Page)`);
+    }
+
+
+    function buildReportHtmlTable() {
+      const tot = computeReportTotals(reportRows);
+      const t = document.getElementById('fltType').value;
+      const a = document.getElementById('fltAccount').value || 'All Branches';
+      const fD = document.getElementById('fltFromDate').value;
+      const tD = document.getElementById('fltToDate').value;
+      const d = (fD || tD) ? `${fD || 'Start'} to ${tD || 'Today'}` : 'All Dates';
+      const logoHtml = state.logo ? `<img src="${state.logo}" style="height:38px;max-width:110px;object-fit:contain;margin-right:10px;background:#fff;padding:2px;border-radius:4px;" />` : '';
+      const rowsHtml = reportRows.map(r => `
+        <tr>
+          <td>${escapeHtml(r.docNo)}</td>
+          <td>${escapeHtml(r.invoiceNo || '-')}</td>
+          <td>${escapeHtml(r.type)}</td>
+          <td>${escapeHtml(String(r.date || '').slice(0, 10))}</td>
+          <td>${escapeHtml(r.account || '-')}</td>
+          <td>${escapeHtml(r.partyName)}</td>
+          <td>${escapeHtml(r.material)}</td>
+          <td>${escapeHtml(r.billing || '-')}</td>
+          <td style="text-align:right;">${r.bags}</td>
+          <td>${escapeHtml(r.weightSummary)}</td>
+          <td style="text-align:right;">₹${formatINR(r.amount)}</td>
+          <td>${escapeHtml(r.operatorName || '-')}</td>
+        </tr>`).join('');
+      return `
+        <div style="background:#0b3c5d;color:#fff;padding:10px 14px;border-radius:5px;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #ff9933;">
+          <div style="display:flex;align-items:center;">${logoHtml}<div><div style="font-size:17px;font-weight:800;">NANDA NUTRITIONS — RECORDS REPORT</div><div style="font-size:11.5px;color:#d6e4f0;">Type: ${escapeHtml(t)} | Branch: ${escapeHtml(a)} | Date: ${escapeHtml(d)}</div></div></div>
+          <div style="font-size:12px;font-weight:700;color:#ff9933;">Total Rows: ${reportRows.length}</div>
+        </div>
+        <div style="overflow-x:auto;margin-top:10px;">
+          <table style="font-size:11px;width:100%;border-collapse:collapse;">
+            <thead><tr><th>Doc No</th><th>Invoice No</th><th>Type</th><th>Date</th><th>Branch</th><th>Party</th><th>Material</th><th>Billing</th><th style="text-align:right;">Bags</th><th>Kgs/Tons</th><th style="text-align:right;">Amount ₹</th><th>Entry By</th></tr></thead>
+            <tbody>${rowsHtml}</tbody>
+            <tfoot>
+              <tr style="background:#eef3f7;font-weight:700;color:#0b3c5d;">
+                <td colspan="8" style="text-align:right;">GRAND TOTAL</td>
+                <td style="text-align:right;">${tot.bags}</td>
+                <td>${tot.kg.toFixed(1)} kg / ${tot.tons.toFixed(3)} T</td>
+                <td style="text-align:right;">₹${formatINR(tot.amount)}</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>`;
+    }
+
+    function viewReportModal() {
+      if (!reportRows.length) return alert('ముందుగా Get Data కొట్టి రిపోర్ట్ లోడ్ చేయండి.');
+      document.getElementById('printArea').innerHTML = buildReportHtmlTable() + `
+        <div class="no-print" style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+          <button type="button" class="warning" onclick="window.print()">Print</button>
+          <button type="button" class="success" onclick="downloadReportPDF()">Download PDF</button>
+          <button type="button" class="secondary" onclick="closeSlip()">Close</button>
+        </div>`;
+      document.getElementById('slipModal').classList.add('open');
+    }
+
+    function printReportView() {
+      if (!reportRows.length) return alert('ముందుగా Get Data కొట్టి రిపోర్ట్ లోడ్ చేయండి.');
+      viewReportModal();
+      setTimeout(() => window.print(), 250);
     }
 
     document.addEventListener('click', (e) => {

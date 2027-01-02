@@ -40,8 +40,6 @@
     .tricolor {
       height: 5px;
       background: linear-gradient(90deg, #ff9933 0 33.3%, #ffffff 33.3% 66.6%, #138808 66.6% 100%);
-    }
-    .tricolor {
       position: sticky;
       top: 0;
       z-index: 60;
@@ -64,7 +62,7 @@
       overflow: hidden;
       box-shadow: 0 2px 8px rgba(0,0,0,0.12);
     }
-    .header-actions { max-width: 100%; }
+    .header-actions { max-width: 100%; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     main, section, .card, .table-wrap { max-width: 100%; }
     .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .logo-box {
@@ -76,7 +74,6 @@
     .logo-box img { width: 100%; height: 100%; max-width: 48px; max-height: 48px; object-fit: contain; display: block; }
     .brand h1 { margin: 0; font-size: 19px; letter-spacing: 0.4px; color: #ffffff !important; }
     .brand p { margin: 2px 0 0; font-size: 12px; color: #d6e4f0 !important; }
-    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .badge {
       font-size: 11px; padding: 5px 9px; border-radius: 999px;
       background: rgba(255,255,255,0.16); color: #ffffff !important; border: 1px solid rgba(255,255,255,0.3);
@@ -143,13 +140,9 @@
       border-radius: 4px; font-size: 13px; background: #ffffff !important; color: #1c2833 !important;
       font-family: inherit;
     }
-    .field input:focus, .field select:focus {
-      outline: 2px solid #1d6fa5;
-      border-color: #1d6fa5;
-    }
+    .field input:focus, .field select:focus { outline: 2px solid #1d6fa5; border-color: #1d6fa5; }
     .field input[readonly] { background: #eef3f7 !important; color: #0b3c5d !important; font-weight: 600; }
     .hint { font-size: 11px; color: #5d6d7e !important; margin-top: 3px; }
-    .suggest-wrap { position: relative; width: 100%; }
     .suggest-menu {
       position: fixed;
       z-index: 9999;
@@ -160,32 +153,13 @@
       border-radius: 6px;
       box-shadow: 0 10px 26px rgba(7, 39, 61, 0.22);
       max-height: 260px;
-      overflow-y: scroll;
-      overflow-x: hidden;
-      scrollbar-width: thin;
-      scrollbar-color: #0b3c5d #e2e8f0;
+      overflow-y: auto;
       display: none;
       font-size: 13px;
     }
-    .suggest-menu::-webkit-scrollbar { width: 10px; }
-    .suggest-menu::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 6px; }
-    .suggest-menu::-webkit-scrollbar-thumb { background: #0b3c5d; border-radius: 6px; border: 2px solid #e2e8f0; }
-    .suggest-menu::-webkit-scrollbar-thumb:hover { background: #ff9933; }
     .suggest-menu.open { display: block; }
-    .suggest-item {
-      padding: 8px 12px;
-      cursor: pointer;
-      border-bottom: 1px solid #eef3f7;
-      white-space: normal;
-      word-break: break-word;
-      line-height: 1.35;
-    }
-    .suggest-item:last-child { border-bottom: none; }
-    .suggest-item:hover, .suggest-item.active {
-      background: #e6f0f8 !important;
-      color: #0b3c5d !important;
-      font-weight: 600;
-    }
+    .suggest-item { padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #eef3f7; }
+    .suggest-item:hover, .suggest-item.active { background: #e6f0f8 !important; color: #0b3c5d !important; font-weight: 600; }
     .table-wrap { overflow-x: auto; background: #ffffff !important; border: 1px solid #d5dce4; border-radius: 6px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; background: #ffffff !important; color: #1c2833 !important; }
     th, td { padding: 8px 10px; border-bottom: 1px solid #d5dce4; text-align: left; white-space: nowrap; }
@@ -200,18 +174,15 @@
     .toast.show { display: block; }
     .slip-overlay, .login-overlay {
       position: fixed; inset: 0; background: #07273d !important;
-      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 100;
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 500;
     }
     .slip-overlay { background: rgba(0,0,0,0.55) !important; z-index: 120; }
     .slip-overlay.open, .login-overlay.open { display: flex; }
     .login-box {
       background: #ffffff !important; color: #1c2833 !important; width: 100%; max-width: 430px; border-radius: 8px;
-      overflow: hidden; border: 2px solid #ff9933;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+      overflow: hidden; border: 2px solid #ff9933; box-shadow: 0 12px 30px rgba(0,0,0,0.35);
     }
-    .login-head {
-      background: #0b3c5d !important; color: #ffffff !important; padding: 18px; text-align: center;
-    }
+    .login-head { background: #0b3c5d !important; color: #ffffff !important; padding: 18px; text-align: center; }
     .login-head h2 { color: #ffffff !important; margin: 0; font-size: 19px; }
     .login-head p { margin: 4px 0 0; font-size: 12px; color: #d6e4f0 !important; }
     .login-body { padding: 18px; display: grid; gap: 12px; background: #ffffff !important; color: #1c2833 !important; }
@@ -224,7 +195,6 @@
       background: #ffffff !important; color: #1c2833 !important; width: 100%; max-width: 780px; border-radius: 6px;
       padding: 18px; border: 2px solid #0b3c5d; max-height: 92vh; overflow-y: auto;
     }
-    .slip-box img { max-height: 44px; max-width: 140px; object-fit: contain; }
     .slip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13px; margin: 10px 0; }
     .amt-words-box {
       margin-top: 8px; padding: 8px 10px; background: #f3f6f9; border: 1px solid #d5dce4;
@@ -234,41 +204,14 @@
     .slip-signs div { border-top: 1px solid #333; padding-top: 4px; width: 30%; text-align: center; }
     @media print {
       @page { size: A4 landscape; margin: 10mm; }
-      html, body {
-        margin: 0 !important;
-        padding: 0 !important;
-        background: #fff !important;
-        height: auto !important;
-        overflow: visible !important;
-      }
       body > *:not(#slipModal) { display: none !important; }
-      #slipModal {
-        position: static !important;
-        display: block !important;
-        background: #fff !important;
-        padding: 0 !important;
-        overflow: visible !important;
-      }
-      .slip-box, #printArea {
-        position: static !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        max-height: none !important;
-        overflow: visible !important;
-        border: none !important;
-        border-radius: 0 !important;
-        padding: 0 !important;
-        box-shadow: none !important;
-      }
-      #printArea table { width: 100% !important; border-collapse: collapse !important; font-size: 11px !important; }
-      #printArea th, #printArea td { white-space: normal !important; word-break: break-word !important; padding: 5px 6px !important; }
-      #printArea tr { break-inside: avoid; page-break-inside: avoid; }
+      #slipModal { position: static !important; display: block !important; background: #fff !important; padding: 0 !important; }
+      .slip-box, #printArea { border: none !important; max-height: none !important; box-shadow: none !important; }
       .no-print { display: none !important; }
     }
   </style>
 </head>
 <body class="locked">
-  <!-- Login Overlay -->
   <div class="login-overlay open" id="loginOverlay">
     <div class="login-box">
       <div class="tricolor"></div>
@@ -276,32 +219,32 @@
         <h2>NANDA NUTRITIONS</h2>
         <p>Gate Entry, GR &amp; DC Portal — Login</p>
       </div>
-      <form class="login-body" id="loginForm">
+      <form class="login-body" id="loginForm" novalidate>
         <div class="field">
           <label for="loginRole">Login Type (అడ్మిన్ / ఆపరేటర్) *</label>
-          <select id="loginRole" onchange="onLoginRoleChange()" required>
+          <select id="loginRole" onchange="onLoginRoleChange()">
             <option value="ADMIN">అడ్మిన్ (Admin)</option>
             <option value="OPERATOR">ఆపరేటర్ (Operator)</option>
           </select>
         </div>
         <div class="field">
           <label for="loginUser" id="loginUserLabel">Admin Username *</label>
-          <input type="text" id="loginUser" value="admin" placeholder="Enter username" required autocomplete="username" />
+          <input type="text" id="loginUser" value="admin" placeholder="Enter username" autocomplete="username" />
         </div>
         <div class="field">
           <label for="loginPass">Password *</label>
-          <div style="position:relative;display:flex;align-items:center;">
-            <input type="password" id="loginPass" placeholder="Enter password" required autocomplete="current-password" style="padding-right:40px;" />
-            <button type="button" id="togglePassBtn" onclick="toggleLoginPassword()" aria-label="Show or hide password" title="Show / Hide Password" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);background:transparent !important;color:#0b3c5d !important;border:none;padding:4px 7px;font-size:15px;line-height:1;cursor:pointer;">👁</button>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <input type="password" id="loginPass" placeholder="Enter password" autocomplete="current-password" style="flex:1;" />
+            <button type="button" id="togglePassBtn" style="background:#0b3c5d !important;color:#fff !important;padding:8px 11px;">
+              <span id="togglePassText">Show</span>
+            </button>
           </div>
         </div>
-        <div class="login-err" id="loginErr">
-          <span id="loginErrText">తప్పు Username లేదా Password (లేదా account inactive).</span>
-        </div>
+        <div class="login-err" id="loginErr"><span id="loginErrText">తప్పు Username లేదా Password.</span></div>
         <button type="submit" class="success" style="width:100%;" id="loginSubmitBtn">Login as Admin</button>
         <div class="login-note">
-          <strong>అడ్మిన్:</strong> <code>admin</code> / <code>admin123</code> <button type="button" class="secondary sm" style="margin-left:6px;" onclick="resetAdminDefaultLogin()">Reset Default</button><br/>
-          <strong>ఆపరేటర్:</strong> పైన డ్రాప్‌డౌన్‌లో <strong>ఆపరేటర్ (Operator)</strong> ఎంచుకొని Users ట్యాబ్‌లో Admin సెట్ చేసిన Username &amp; Password తో లాగిన్ అవ్వండి.
+          <strong>అడ్మిన్:</strong> <code>admin</code> / <code>admin123</code>
+          <button type="button" class="secondary sm" style="margin-left:6px;" onclick="resetAdminDefaultLogin()">Reset Default</button>
         </div>
       </form>
     </div>
@@ -313,143 +256,110 @@
       <div class="logo-box" id="logoBox">NN</div>
       <div>
         <h1>NANDA NUTRITIONS</h1>
-        <p>Vehicle Gate Entry, Goods Receipt (GR) &amp; Delivery Challan (DC) Portal</p>
+        <p>Gate Entry, GR &amp; DC Portal</p>
       </div>
     </div>
     <div class="header-actions">
       <span class="badge user-badge" id="userBadge">Not Logged In</span>
-      <span class="badge" id="sessionTimerBadge" style="display:none;background:rgba(19,136,8,0.32) !important;border-color:#7ce072 !important;font-variant-numeric:tabular-nums;">Session: 30:00</span>
+      <span class="badge" id="sessionTimerBadge" style="display:none;">Session: 30:00</span>
       <span class="badge" id="syncBadge">Local Mode</span>
-      <button class="secondary" onclick="syncFromCloud(true)">Sync Sheet</button>
-      <button class="warning" onclick="downloadBackupJSON()" title="Download complete backup to Pen Drive">Save to Pen Drive</button>
-      <label class="btn secondary admin-only" style="margin:0;cursor:pointer;" title="Upload / Change Logo (Admin Only)">
-        Upload Logo <input type="file" id="logoUploadInput" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden onchange="handleLogoUpload(event)" />
-      </label>
-      <button class="danger sm admin-only" id="removeLogoBtn" onclick="removeLogo()" style="display:none;" title="Remove Logo">Remove Logo</button>
-      <button class="success admin-only" onclick="exportExcelCSV(state.entries, 'nanda_all_entries.csv')">Export Excel (CSV)</button>
-      <button class="danger" onclick="logout()">Logout</button>
+      <button type="button" class="secondary sm admin-only" onclick="document.getElementById('logoInput').click()">Upload Logo</button>
+      <input type="file" id="logoInput" accept="image/*" hidden onchange="handleLogoUpload(event)" />
+      <button type="button" class="danger sm admin-only" id="removeLogoBtn" style="display:none;" onclick="removeLogo()">Remove Logo</button>
+      <button type="button" class="secondary sm" onclick="syncFromCloud(true)">Sync Sheet</button>
+      <button type="button" class="warning sm" onclick="logout(false)">Logout</button>
     </div>
   </header>
 
   <nav>
-    <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
-    <button class="tab-btn" data-tab="inward">Inward Entry (GR)</button>
-    <button class="tab-btn" data-tab="outward">Outward Entry (DC)</button>
-    <button class="tab-btn" data-tab="reports">Records &amp; Reports</button>
-    <button class="tab-btn admin-only" data-tab="master">Master Data</button>
-    <button class="tab-btn admin-only" data-tab="manage">Edit / Delete Records</button>
-    <button class="tab-btn admin-only" data-tab="users">Users (Admin)</button>
+    <button type="button" class="tab-btn active" data-tab="dashboard">Dashboard</button>
+    <button type="button" class="tab-btn" data-tab="inward">Inward (GR)</button>
+    <button type="button" class="tab-btn" data-tab="outward">Outward (DC)</button>
+    <button type="button" class="tab-btn" data-tab="reports">Reports</button>
+    <button type="button" class="tab-btn admin-only" data-tab="master">Master Data</button>
+    <button type="button" class="tab-btn admin-only" data-tab="manage">Edit / Delete</button>
+    <button type="button" class="tab-btn admin-only" data-tab="users">Users &amp; Backup</button>
   </nav>
 
   <main>
-    <!-- Dashboard -->
     <section class="panel active" id="panel-dashboard">
       <div class="cards" id="kpiCards"></div>
-      <h2>Recent Inward Entries (GR)</h2>
-      <div class="table-wrap" style="margin-bottom:16px;"><table id="recentGrTable"></table></div>
-      <h2>Recent Outward Entries (DC)</h2>
-      <div class="table-wrap"><table id="recentDcTable"></table></div>
+      <div class="card" style="margin-bottom:14px;">
+        <h2>Recent Inward (GR)</h2>
+        <div class="table-wrap"><table id="recentGrTable"></table></div>
+      </div>
+      <div class="card">
+        <h2>Recent Outward (DC)</h2>
+        <div class="table-wrap"><table id="recentDcTable"></table></div>
+      </div>
     </section>
 
-    <!-- Inward / Outward Entry -->
     <section class="panel" id="panel-entry">
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
           <h2 id="entryTitle" style="margin:0;">Inward Entry (GR) — 15 Fields</h2>
-          <span class="badge" id="editModeBadge" style="display:none;background:#fff3cd !important;color:#7d5a00 !important;border-color:#e0b84c !important;">Editing Record</span>
+          <span class="badge" id="editModeBadge" style="display:none;background:#ff9933;color:#07273d;">EDIT MODE</span>
         </div>
-        <form id="entryForm" class="form-grid">
-          <input type="hidden" id="entryType" value="INWARD" />
+        <form id="entryForm" novalidate>
           <input type="hidden" id="editRecordId" value="" />
-          <div class="field"><label>1. Date *</label><input type="date" id="date" required /></div>
-          <div class="field">
-            <label>2. Account / Branch (Master Auto-Suggest) *</label>
-            <input type="text" id="account" data-suggest-cat="accounts" placeholder="Type spelling or pick Master..." required autocomplete="off" />
-            <div class="hint">ఏ స్పెల్లింగ్ కొట్టినా Master Data సజెషన్ వస్తుంది</div>
+          <input type="hidden" id="entryType" value="INWARD" />
+          <div class="form-grid">
+            <div class="field"><label>Date *</label><input type="date" id="date" required /></div>
+            <div class="field"><label>Account / Branch *</label><input type="text" id="account" data-suggest-cat="accounts" required /></div>
+            <div class="field"><label>Vehicle No *</label><input type="text" id="vehicleNo" required /></div>
+            <div class="field"><label>Driver Name *</label><input type="text" id="driverName" required /></div>
+            <div class="field"><label>Mobile No *</label><input type="text" id="mobileNo" required /></div>
+            <div class="field"><label>Invoice / DC Ref No *</label><input type="text" id="invoiceNo" required /></div>
+            <div class="field"><label>Party Name *</label><input type="text" id="partyName" data-suggest-cat="parties" required /></div>
+            <div class="field"><label>Material *</label><input type="text" id="material" data-suggest-cat="materials" required /></div>
+            <div class="field"><label>Bags *</label><input type="number" id="bags" min="1" oninput="calcWeight()" required /></div>
+            <div class="field"><label>Bag Weight (kg) *</label><input type="number" id="bagWeight" value="50" min="1" oninput="calcWeight()" required /></div>
+            <div class="field"><label>Total Weight (kg / Tons)</label><input type="text" id="weightSummary" readonly /></div>
+            <div class="field"><label>Billing *</label><input type="text" id="billing" data-suggest-cat="billings" required /></div>
+            <div class="field"><label>Delivered Location *</label><input type="text" id="deliveredLocation" data-suggest-cat="locations" required /></div>
+            <div class="field"><label>Amount (₹) *</label><input type="number" id="amount" step="0.01" min="0.01" oninput="previewAmountWords()" required /><div class="hint" id="amountWordsPreview"></div></div>
+            <div class="field"><label>Remarks *</label><input type="text" id="remarks" required /></div>
+            <div class="field"><label>Entry By</label><input type="text" id="operatorName" readonly /></div>
           </div>
-          <div class="field"><label>2b. Vehicle No *</label><input type="text" id="vehicleNo" placeholder="e.g., TS09UB1234" required style="text-transform:uppercase;" /></div>
-          <div class="field"><label>3. Driver Name *</label><input type="text" id="driverName" required /></div>
-          <div class="field"><label>4. Mobile No *</label><input type="tel" id="mobileNo" placeholder="98xxxxxxxx" required /></div>
-          <div class="field"><label>5. Invoice No *</label><input type="text" id="invoiceNo" required /></div>
-          <div class="field">
-            <label>6. Party Name (Master Auto-Suggest) *</label>
-            <input type="text" id="partyName" data-suggest-cat="parties" placeholder="Type spelling or pick Master..." required autocomplete="off" />
-            <div class="hint">ఏ స్పెల్లింగ్ కొట్టినా Master Data సజెషన్ వస్తుంది</div>
-          </div>
-          <div class="field">
-            <label>7. Material (Master Auto-Suggest) *</label>
-            <input type="text" id="material" data-suggest-cat="materials" placeholder="Type spelling or pick Master..." required autocomplete="off" />
-          </div>
-          <div class="field"><label>8. Bags *</label><input type="number" id="bags" min="1" step="1" required oninput="calcWeight()" /></div>
-          <div class="field"><label>9. Bag Weight (kg) *</label><input type="number" id="bagWeight" min="0.1" step="0.1" value="50" required oninput="calcWeight()" /></div>
-          <div class="field"><label>10. Kgs / Tons (Auto/Edit) *</label><input type="text" id="weightSummary" placeholder="0 kg / 0.000 T" required /></div>
-          <div class="field">
-            <label>11. Billing (Master Auto-Suggest) *</label>
-            <input type="text" id="billing" data-suggest-cat="billings" placeholder="Type spelling or pick Master..." required autocomplete="off" />
-          </div>
-          <div class="field">
-            <label>12. Delivered Location (Master Auto-Suggest) *</label>
-            <input type="text" id="deliveredLocation" data-suggest-cat="locations" placeholder="Type spelling or pick Master..." required autocomplete="off" />
-          </div>
-          <div class="field">
-            <label>13. Amount (₹) *</label>
-            <input type="number" id="amount" min="0.01" step="0.01" required oninput="previewAmountWords()" />
-            <div class="hint" id="amountWordsPreview" style="color:#0b3c5d !important;font-weight:600;"></div>
-          </div>
-          <div class="field"><label>14. Remarks *</label><input type="text" id="remarks" required /></div>
-          <div class="field">
-            <label>15. Entry By / Operator (Auto Login)</label>
-            <input type="text" id="operatorName" readonly required />
-            <div class="hint">లాగిన్ అయిన వ్యక్తి పేరు ఆటోమేటిక్‌గా సేవ్ అవుతుంది</div>
-          </div>
-          <div class="field" style="grid-column: 1 / -1; display:flex; gap:10px; flex-wrap:wrap;">
+          <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
             <button type="submit" class="success" id="saveEntryBtn">Save Entry &amp; Open Half-A4 Slip</button>
-            <button type="button" class="secondary" onclick="resetEntryForm(true)">Clear / Cancel Edit</button>
+            <button type="button" class="secondary" onclick="resetEntryForm(true)">Reset</button>
           </div>
         </form>
       </div>
     </section>
 
-    <!-- Reports -->
     <section class="panel" id="panel-reports">
       <div class="card" style="margin-bottom:12px;">
-        <h2>Records &amp; Reports</h2>
+        <h2>Reports &amp; Export</h2>
         <div class="filters">
-          <div class="field"><label>Type</label>
-            <select id="fltType">
-              <option value="ALL">All (GR &amp; DC)</option>
-              <option value="INWARD">Inward (GR)</option>
-              <option value="OUTWARD">Outward (DC)</option>
-            </select>
-          </div>
-          <div class="field"><label>Branch / Account (List)</label><select id="fltAccount"><option value="">-- All Branches --</option></select></div>
+          <div class="field"><label>Type</label><select id="fltType"><option value="ALL">All</option><option value="INWARD">Inward (GR)</option><option value="OUTWARD">Outward (DC)</option></select></div>
+          <div class="field"><label>Branch</label><select id="fltAccount"><option value="">-- All Branches --</option></select></div>
           <div class="field"><label>From Date</label><input type="date" id="fltFromDate" /></div>
           <div class="field"><label>To Date</label><input type="date" id="fltToDate" /></div>
-          <div class="field"><label>Party Name (List)</label><select id="fltParty"><option value="">-- All Parties --</option></select></div>
-          <div class="field"><label>Material (List)</label><select id="fltMaterial"><option value="">-- All Materials --</option></select></div>
-          <div class="field"><label>Billing (List)</label><select id="fltBilling"><option value="">-- All Billings --</option></select></div>
-          <div class="field"><label>Search</label><input type="text" id="fltSearch" placeholder="Branch / Driver / Material / Entry By" /></div>
-          <button class="secondary" onclick="getReportData()">Get Data</button>
-          <button class="secondary" onclick="clearFilters()">Clear</button>
-          <button class="success" onclick="exportFilteredExcelCSV()">Download Excel (CSV)</button>
-          <button class="secondary" onclick="viewReportModal()">View Report</button>
-          <button class="warning" onclick="printReportView()">Print Report</button>
-          <button onclick="downloadReportPDF()">Download PDF Report</button>
+          <div class="field"><label>Party</label><select id="fltParty"><option value="">-- All Parties --</option></select></div>
+          <div class="field"><label>Material</label><select id="fltMaterial"><option value="">-- All Materials --</option></select></div>
+          <div class="field"><label>Billing</label><select id="fltBilling"><option value="">-- All Billings --</option></select></div>
+          <div class="field"><label>Search</label><input type="text" id="fltSearch" placeholder="Doc / Vehicle / Driver" /></div>
+          <button type="button" class="success" onclick="getReportData()">Get Data</button>
+          <button type="button" class="secondary" onclick="clearFilters()">Clear</button>
+          <button type="button" class="warning" onclick="exportFilteredExcelCSV()">Export CSV</button>
+          <button type="button" onclick="viewReportModal()">View Report</button>
+          <button type="button" class="secondary" onclick="printReportView()">Print</button>
+          <button type="button" class="success" onclick="downloadReportPDF()">Download PDF</button>
         </div>
       </div>
-      <div class="cards" id="materialSummaryCards" style="margin-bottom:12px;"></div>
+      <div class="cards" id="materialSummaryCards"></div>
       <div class="table-wrap"><table id="reportsTable"></table></div>
     </section>
 
-    <!-- Master Data -->
     <section class="panel" id="panel-master">
-      <div class="card" style="margin-bottom:14px;">
+      <div class="card" style="margin-bottom:12px;">
         <h2>Master Data Management (Admin Only)</h2>
         <div class="form-grid">
           <input type="hidden" id="masterEditType" value="" />
           <input type="hidden" id="masterEditIdx" value="" />
-          <div class="field">
-            <label>Category</label>
+          <div class="field"><label>Category</label>
             <select id="masterType">
               <option value="accounts">Account / Branch</option>
               <option value="parties">Party Name</option>
@@ -458,9 +368,9 @@
               <option value="locations">Delivered Location</option>
             </select>
           </div>
-          <div class="field"><label>Name</label><input type="text" id="masterName" placeholder="Enter exact name" /></div>
-          <div class="field"><label>Notes / GST / Phone / Address</label><input type="text" id="masterMeta" /></div>
-          <div class="field" style="align-self:end; display:flex; gap:8px;">
+          <div class="field"><label>Name *</label><input type="text" id="masterName" /></div>
+          <div class="field"><label>Notes</label><input type="text" id="masterMeta" /></div>
+          <div class="field" style="align-self:end;display:flex;gap:8px;">
             <button type="button" id="saveMasterBtn" onclick="saveMasterItem()">Add Item</button>
             <button type="button" class="secondary" onclick="resetMasterForm()">Cancel</button>
           </div>
@@ -469,78 +379,39 @@
       <div class="table-wrap"><table id="masterTable"></table></div>
     </section>
 
-    <!-- Edit / Delete Records -->
     <section class="panel" id="panel-manage">
       <div class="card" style="margin-bottom:12px;">
         <h2>Edit / Delete Records (Master Admin Only)</h2>
         <div class="filters">
-          <div class="field"><label>Type</label>
-            <select id="mngType" onchange="renderManageTable()">
-              <option value="ALL">All (GR &amp; DC)</option>
-              <option value="INWARD">Inward (GR)</option>
-              <option value="OUTWARD">Outward (DC)</option>
-            </select>
-          </div>
+          <div class="field"><label>Type</label><select id="mngType" onchange="renderManageTable()"><option value="ALL">All</option><option value="INWARD">Inward</option><option value="OUTWARD">Outward</option></select></div>
           <div class="field"><label>Date</label><input type="date" id="mngDate" onchange="renderManageTable()" /></div>
-          <div class="field"><label>Party Name (List)</label><select id="mngParty" onchange="renderManageTable()"><option value="">-- All Parties --</option></select></div>
-          <div class="field"><label>Search</label><input type="text" id="mngSearch" placeholder="Doc No / Driver / Entry By" oninput="renderManageTable()" /></div>
-          <button class="secondary" onclick="clearManageFilters()">Clear</button>
+          <div class="field"><label>Party</label><select id="mngParty" onchange="renderManageTable()"><option value="">-- All Parties --</option></select></div>
+          <div class="field"><label>Search</label><input type="text" id="mngSearch" oninput="renderManageTable()" /></div>
+          <button type="button" class="secondary" onclick="clearManageFilters()">Clear</button>
         </div>
-        <div class="hint">ఏదైనా ఎంట్రీలో తప్పు జరిగితే Master Admin మాత్రమే ఇక్కడి నుంచి Edit లేదా Delete చేయగలరు.</div>
       </div>
       <div class="table-wrap"><table id="manageTable"></table></div>
     </section>
 
-    <!-- Users & Pen Drive Backup -->
     <section class="panel" id="panel-users">
       <div class="card" style="margin-bottom:14px;">
-        <h2>Pen Drive Backup &amp; Restore Data (Admin Only)</h2>
+        <h2>Pen Drive Backup &amp; Restore</h2>
         <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-          <button type="button" class="warning" onclick="downloadBackupJSON()">Save Full Backup to Pen Drive (JSON)</button>
-          <button type="button" class="success" onclick="exportExcelCSV(state.entries, 'nanda_pendrive_entries.csv')">Save Entries to Pen Drive (Excel/CSV)</button>
-          <label class="btn secondary" style="margin:0;">
-            Restore Backup from Pen Drive (JSON) <input type="file" id="restoreBackupInput" accept="application/json,.json" hidden onchange="restoreBackupJSON(event)" />
-          </label>
-          <span class="hint" style="margin:0;">బ్యాకప్ డౌన్‌లోడ్ చేసి మీ పెన్ డ్రైవ్ ఫోల్డర్‌లో సేవ్ చేసుకోవచ్చు.</span>
+          <button type="button" class="warning" onclick="downloadBackupJSON()">Save Full Backup (JSON)</button>
+          <button type="button" class="success" onclick="exportExcelCSV(state.entries, 'nanda_pendrive_entries.csv')">Save Entries (CSV)</button>
+          <label class="btn secondary" style="margin:0;">Restore Backup (JSON) <input type="file" accept=".json" hidden onchange="restoreBackupJSON(event)" /></label>
         </div>
       </div>
-
       <div class="card" style="margin-bottom:14px;">
-        <h2>Admin Password Change</h2>
-        <div class="form-grid">
-          <div class="field">
-            <label>New Admin Password</label>
-            <input type="text" id="adminAuthPassSetting" placeholder="Enter New Admin Password" />
-            <div class="hint">ఇక్కడ మార్చిన పాస్‌వర్డ్ Google Sheet &amp; లోకల్ రెండిటిలో అప్‌డేట్ అవుతుంది.</div>
-          </div>
-          <div class="field" style="align-self:end;">
-            <button type="button" class="success" onclick="saveAdminAuthPassword()">Update Admin Password</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="card" style="margin-bottom:14px;">
-        <h2>User Access &amp; Password Management (Admin / Operator)</h2>
+        <h2>User Access Management</h2>
         <div class="form-grid">
           <input type="hidden" id="userEditIdx" value="" />
-          <div class="field"><label>Person Full Name *</label><input type="text" id="uName" placeholder="e.g., Ramesh Kumar" /></div>
-          <div class="field"><label>Username *</label><input type="text" id="uUsername" placeholder="e.g., ramesh" /></div>
-          <div class="field"><label>Password *</label><input type="text" id="uPassword" placeholder="Set user password" /></div>
-          <div class="field">
-            <label>Role</label>
-            <select id="uRole">
-              <option value="OPERATOR">Operator / Supervisor</option>
-              <option value="ADMIN">Master Admin</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Status</label>
-            <select id="uActive">
-              <option value="true">Active</option>
-              <option value="false">Inactive (Blocked)</option>
-            </select>
-          </div>
-          <div class="field" style="align-self:end; display:flex; gap:8px;">
+          <div class="field"><label>Full Name *</label><input type="text" id="uName" /></div>
+          <div class="field"><label>Username *</label><input type="text" id="uUsername" /></div>
+          <div class="field"><label>Password *</label><input type="text" id="uPassword" /></div>
+          <div class="field"><label>Role</label><select id="uRole"><option value="OPERATOR">Operator</option><option value="ADMIN">Master Admin</option></select></div>
+          <div class="field"><label>Status</label><select id="uActive"><option value="true">Active</option><option value="false">Inactive</option></select></div>
+          <div class="field" style="align-self:end;display:flex;gap:8px;">
             <button type="button" id="saveUserBtn" onclick="saveUser()">Add User</button>
             <button type="button" class="secondary" onclick="resetUserForm()">Cancel</button>
           </div>
@@ -550,1744 +421,188 @@
     </section>
   </main>
 
-  <!-- Half-A4 Print / Slip Modal -->
-  <div class="slip-overlay" id="slipModal">
-    <div class="slip-box" id="printArea"></div>
-  </div>
-
-  <div class="suggest-menu" id="suggestMenu" role="listbox"></div>
+  <div class="slip-overlay" id="slipModal"><div class="slip-box" id="printArea"></div></div>
+  <div class="suggest-menu" id="suggestMenu"></div>
   <div class="toast" id="toastBox"></div>
 
   <script>
     const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbxG2ERUnU9tErtortKO2T6fh9PMk57R-bQ23osqHxQGbu1s9ZQdSBa4Sw4E17kKhHIdzw/exec';
-    const STORAGE_KEY = 'NANDA_PORTAL_STATE_V19';
+    const STORAGE_KEY = 'NANDA_PORTAL_STATE_V25';
     const SESSION_KEY = 'NANDA_PORTAL_SESSION_V12';
-
+    const SESSION_TIMEOUT_MS = 30 * 60 * 1000;
+    const DEFAULT_ADMIN_AUTH_PASS = 'admin123';
     const defaultMaster = { accounts: [], parties: [], materials: [], billings: [], locations: [] };
     const defaultUsers = [{ name: 'Master Admin', username: 'admin', password: 'admin123', role: 'ADMIN', active: true }];
-    const DEFAULT_ADMIN_AUTH_PASS = 'admin123';
-    const SESSION_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes auto-logout
-    const defaultState = {
-      logo: '',
-      entries: [],
-      master: JSON.parse(JSON.stringify(defaultMaster)),
-      users: JSON.parse(JSON.stringify(defaultUsers)),
-      adminAuthPassword: DEFAULT_ADMIN_AUTH_PASS
-    };
+    const defaultState = { logo: '', entries: [], master: defaultMaster, users: defaultUsers, adminAuthPassword: DEFAULT_ADMIN_AUTH_PASS };
 
-    function deepCopy(obj) { return JSON.parse(JSON.stringify(obj)); }
-
+    function deepCopy(o) { return JSON.parse(JSON.stringify(o)); }
     let state = loadLocal();
     let currentUser = loadSession();
     let reportRows = [];
-    let isSubmittingEntry = false;
-    let lastSubmitFingerprint = '';
-    let lastSubmitTime = 0;
+    let sessionTimerId = null;
 
     function loadLocal() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('NANDA_PORTAL_STATE_V11');
-        const parsed = raw ? JSON.parse(raw) : {};
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const p = raw ? JSON.parse(raw) : {};
         return {
-          logo: parsed.logo || '',
-          entries: Array.isArray(parsed.entries) ? parsed.entries : [],
-          master: Object.assign(deepCopy(defaultMaster), parsed.master || {}),
-          users: Array.isArray(parsed.users) && parsed.users.length ? parsed.users : deepCopy(defaultUsers),
-          adminAuthPassword: parsed.adminAuthPassword || DEFAULT_ADMIN_AUTH_PASS
+          logo: p.logo || '',
+          entries: Array.isArray(p.entries) ? p.entries : [],
+          master: Object.assign(deepCopy(defaultMaster), p.master || {}),
+          users: Array.isArray(p.users) && p.users.length ? p.users : deepCopy(defaultUsers),
+          adminAuthPassword: p.adminAuthPassword || DEFAULT_ADMIN_AUTH_PASS
         };
-      } catch (e) {
-        return deepCopy(defaultState);
-      }
+      } catch (e) { return deepCopy(defaultState); }
     }
-
-    function saveLocal() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-    }
-
-    let sessionTimerId = null;
-
+    function saveLocal() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
     function loadSession() {
       try {
         const raw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY);
         if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        if (!parsed || !parsed.loginAt) return null;
-        if (Date.now() - Number(parsed.loginAt) >= SESSION_TIMEOUT_MS) {
-          try { sessionStorage.removeItem(SESSION_KEY); localStorage.removeItem(SESSION_KEY); } catch (e) {}
-          return null;
-        }
-        return parsed;
-      } catch (e) {
-        return null;
-      }
+        const p = JSON.parse(raw);
+        if (!p || Date.now() - Number(p.loginAt || 0) >= SESSION_TIMEOUT_MS) return null;
+        return p;
+      } catch (e) { return null; }
     }
-
-    function saveSession(user) {
-      if (user) {
-        const sessionObj = Object.assign({}, user, { loginAt: Date.now() });
-        currentUser = sessionObj;
-        const str = JSON.stringify(sessionObj);
-        try { sessionStorage.setItem(SESSION_KEY, str); localStorage.setItem(SESSION_KEY, str); } catch (e) {}
+    function saveSession(u) {
+      if (u) {
+        currentUser = Object.assign({}, u, { loginAt: Date.now() });
+        const s = JSON.stringify(currentUser);
+        try { sessionStorage.setItem(SESSION_KEY, s); localStorage.setItem(SESSION_KEY, s); } catch (e) {}
         scheduleAutoLogout();
       } else {
         currentUser = null;
         clearTimeout(sessionTimerId);
-        sessionTimerId = null;
         try { sessionStorage.removeItem(SESSION_KEY); localStorage.removeItem(SESSION_KEY); } catch (e) {}
       }
     }
-
-    function formatRemainingSession(ms) {
-      const totalSec = Math.max(0, Math.floor(ms / 1000));
-      const mins = Math.floor(totalSec / 60);
-      const secs = totalSec % 60;
-      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-    }
-
-    function updateSessionTimerBadge() {
-      const badge = document.getElementById('sessionTimerBadge');
-      if (!badge) return;
-      if (!currentUser || !currentUser.loginAt) {
-        badge.style.display = 'none';
-        badge.textContent = 'Session: 30:00';
-        return;
-      }
-      const remaining = SESSION_TIMEOUT_MS - (Date.now() - Number(currentUser.loginAt));
-      if (remaining <= 0) {
-        badge.style.display = 'none';
-        logout(true);
-        return;
-      }
-      badge.style.display = 'inline-block';
-      badge.textContent = `Session: ${formatRemainingSession(remaining)}`;
-    }
-
     function scheduleAutoLogout() {
       clearTimeout(sessionTimerId);
-      sessionTimerId = null;
-      if (!currentUser || !currentUser.loginAt) {
-        updateSessionTimerBadge();
-        return;
-      }
-      updateSessionTimerBadge();
-      const remaining = SESSION_TIMEOUT_MS - (Date.now() - Number(currentUser.loginAt));
-      if (remaining <= 0) {
-        logout(true);
-        return;
-      }
-      sessionTimerId = setTimeout(() => {
-        logout(true);
-      }, remaining);
+      if (!currentUser) return;
+      const rem = SESSION_TIMEOUT_MS - (Date.now() - Number(currentUser.loginAt || 0));
+      if (rem <= 0) return logout(true);
+      sessionTimerId = setTimeout(() => logout(true), rem);
     }
-
     function isAdmin() { return !!(currentUser && String(currentUser.role || '').toUpperCase() === 'ADMIN'); }
-
-    function showToast(msg) {
-      const box = document.getElementById('toastBox');
-      box.textContent = msg;
-      box.classList.add('show');
-      clearTimeout(box._t);
-      box._t = setTimeout(() => box.classList.remove('show'), 2800);
+    function showToast(m) {
+      const b = document.getElementById('toastBox');
+      b.textContent = m; b.classList.add('show');
+      clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('show'), 2800);
     }
-
-    function setBadge(text) { document.getElementById('syncBadge').textContent = text; }
-
     function escapeHtml(s) {
-      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     }
+    function formatINR(n) { return Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 
-    // ---- Indian Number to Words (Rupees & Paise) ----
-    function numberToWordsIndian(amount) {
-      const num = Number(amount || 0);
-      if (isNaN(num) || num <= 0) return 'Zero Rupees Only';
-      const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
-        'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
-      const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
-
-      function convertBelowThousand(n) {
-        let str = '';
-        if (n >= 100) {
-          str += ones[Math.floor(n / 100)] + ' Hundred ';
-          n %= 100;
-        }
-        if (n >= 20) {
-          str += tens[Math.floor(n / 10)] + ' ';
-          n %= 10;
-        }
-        if (n > 0) {
-          str += ones[n] + ' ';
-        }
-        return str.trim();
-      }
-
-      const rupees = Math.floor(num);
-      const paise = Math.round((num - rupees) * 100);
-
-      let parts = [];
-      let rem = rupees;
-      const crore = Math.floor(rem / 10000000); rem %= 10000000;
-      const lakh = Math.floor(rem / 100000); rem %= 100000;
-      const thousand = Math.floor(rem / 1000); rem %= 1000;
-
-      if (crore > 0) parts.push(convertBelowThousand(crore) + ' Crore');
-      if (lakh > 0) parts.push(convertBelowThousand(lakh) + ' Lakh');
-      if (thousand > 0) parts.push(convertBelowThousand(thousand) + ' Thousand');
-      if (rem > 0) parts.push(convertBelowThousand(rem));
-
-      let result = 'Rupees ' + (parts.length ? parts.join(' ') : 'Zero');
-      if (paise > 0) {
-        result += ' and ' + convertBelowThousand(paise) + ' Paise';
-      }
-      return result + ' Only';
-    }
-
-    function previewAmountWords() {
-      const val = Number(document.getElementById('amount').value || 0);
-      const el = document.getElementById('amountWordsPreview');
-      if (!el) return;
-      el.textContent = val > 0 ? numberToWordsIndian(val) : '';
-    }
-
-    // ---- Cloud Auth Helpers ----
-    async function cloudPost(payload) {
-      const res = await fetch(CLOUD_API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      return res.json();
-    }
-
-    async function cloudLogin(password) {
-      const data = await cloudPost({ action: 'login', password });
-      if (!data || !data.ok) throw new Error((data && data.error) || 'Invalid password');
-      return {
-        name: data.name || 'Master Admin',
-        username: 'admin',
-        role: data.role || 'ADMIN',
-        authVersion: Number(data.authVersion || 1)
-      };
-    }
-
-    async function cloudChangePassword(currentPassword, newPassword) {
-      const data = await cloudPost({ action: 'changeAdminPassword', currentPassword, newPassword });
-      if (!data || !data.ok) throw new Error((data && data.error) || 'Password update failed');
-      return data;
-    }
-
-    // ---- Single Dropdown Login Role Handler ----
     function onLoginRoleChange() {
-      const role = document.getElementById('loginRole').value;
-      const isOp = role === 'OPERATOR';
+      const isOp = document.getElementById('loginRole').value === 'OPERATOR';
       document.getElementById('loginUserLabel').textContent = isOp ? 'Operator Username *' : 'Admin Username *';
       document.getElementById('loginSubmitBtn').textContent = isOp ? 'Login as Operator' : 'Login as Admin';
-      const userInp = document.getElementById('loginUser');
-      if (!isOp) userInp.value = 'admin';
-      else if (userInp.value.trim().toLowerCase() === 'admin') userInp.value = '';
-      document.getElementById('loginErr').style.display = 'none';
+      const u = document.getElementById('loginUser');
+      if (!isOp) u.value = 'admin';
+      else if (u.value.trim().toLowerCase() === 'admin') u.value = '';
     }
-
-    document.getElementById('loginForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const role = document.getElementById('loginRole').value;
-      const u = document.getElementById('loginUser').value.trim();
-      const p = document.getElementById('loginPass').value;
-      const err = document.getElementById('loginErr');
-      const errText = document.getElementById('loginErrText');
-      err.style.display = 'none';
-
-      const btn = document.getElementById('loginSubmitBtn');
-      btn.disabled = true;
-
-      try {
-        const uNorm = u.toLowerCase();
-        const foundLocalAdmin = state.users.find(x =>
-          String(x.role || '').toUpperCase() === 'ADMIN' &&
-          String(x.username || '').trim().toLowerCase() === uNorm &&
-          String(x.password || '') === p &&
-          x.active !== false
-        );
-
-        if (role === 'ADMIN') {
-          let loggedUser = null;
-          if (foundLocalAdmin) {
-            loggedUser = { name: foundLocalAdmin.name || 'Master Admin', username: foundLocalAdmin.username || 'admin', role: 'ADMIN', localAuth: true };
-          } else if ((uNorm === 'admin' || uNorm === 'master admin') && p === (state.adminAuthPassword || DEFAULT_ADMIN_AUTH_PASS)) {
-            loggedUser = { name: 'Master Admin', username: 'admin', role: 'ADMIN', localAuth: true };
-          }
-          if (!loggedUser && CLOUD_API_URL) {
-            try {
-              const session = await cloudLogin(p);
-              if (uNorm === 'admin' || uNorm === 'master admin') {
-                loggedUser = session;
-                state.adminAuthPassword = p;
-                saveLocal();
-              }
-            } catch (_) {}
-          }
-          if (!loggedUser) {
-            errText.textContent = 'తప్పు Admin Username లేదా Password. (Default: admin / admin123)';
-            err.style.display = 'block';
-            return;
-          }
-          saveSession(loggedUser);
-        } else {
-          let foundOp = state.users.find(x =>
-            String(x.role || '').toUpperCase() === 'OPERATOR' &&
-            String(x.username || '').trim().toLowerCase() === u.toLowerCase() &&
-            String(x.password || '') === p &&
-            x.active !== false
-          );
-          if (!foundOp && CLOUD_API_URL) {
-            try {
-              const res = await fetch(`${CLOUD_API_URL}?t=${Date.now()}`);
-              const data = await res.json();
-              if (data && data.ok && Array.isArray(data.users) && data.users.length) {
-                state.users = data.users;
-                saveLocal();
-                foundOp = state.users.find(x =>
-                  String(x.role || '').toUpperCase() === 'OPERATOR' &&
-                  String(x.username || '').trim().toLowerCase() === u.toLowerCase() &&
-                  String(x.password || '') === p &&
-                  x.active !== false
-                );
-              }
-            } catch (_) {}
-          }
-          if (!foundOp) {
-            errText.textContent = 'తప్పు Operator Username లేదా Password (లేదా account inactive).';
-            err.style.display = 'block';
-            return;
-          }
-          saveSession({ name: foundOp.name, username: foundOp.username, role: 'OPERATOR' });
-        }
-
-        // Open portal immediately on login
-        document.getElementById('loginPass').value = '';
-        applyRoleUI();
-        switchTab('dashboard');
-        showToast(`Welcome, ${currentUser.name}`);
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
-    async function saveAdminAuthPassword() {
-      if (!isAdmin()) return;
-      const input = document.getElementById('adminAuthPassSetting');
-      const val = (input ? input.value : '').trim();
-      if (!val) return alert('Admin Password ఖాళీగా ఉండకూడదు.');
-      const currentPass = state.adminAuthPassword || DEFAULT_ADMIN_AUTH_PASS;
-      try {
-        await cloudChangePassword(currentPass, val);
-        showToast('Admin password updated on Google Sheet & Local.');
-      } catch (err) {
-        showToast('Updated locally (Cloud sync skipped).');
-      }
-      state.adminAuthPassword = val;
-      const adminIdx = state.users.findIndex(x => String(x.username || '').toLowerCase() === 'admin');
-      if (adminIdx >= 0) state.users[adminIdx].password = val;
-      else state.users.unshift({ name: 'Master Admin', username: 'admin', password: val, role: 'ADMIN', active: true });
-      saveLocal();
-      renderUsersTable();
-    }
-
     function resetAdminDefaultLogin() {
       state.adminAuthPassword = DEFAULT_ADMIN_AUTH_PASS;
-      const adminIdx = state.users.findIndex(x => String(x.username || '').toLowerCase() === 'admin');
-      if (adminIdx >= 0) {
-        state.users[adminIdx].password = DEFAULT_ADMIN_AUTH_PASS;
-        state.users[adminIdx].active = true;
-      } else {
-        state.users.unshift({ name: 'Master Admin', username: 'admin', password: DEFAULT_ADMIN_AUTH_PASS, role: 'ADMIN', active: true });
-      }
       saveLocal();
       document.getElementById('loginRole').value = 'ADMIN';
       onLoginRoleChange();
       document.getElementById('loginUser').value = 'admin';
       document.getElementById('loginPass').value = DEFAULT_ADMIN_AUTH_PASS;
       document.getElementById('loginErr').style.display = 'none';
-      showToast('Admin default login reset: admin / admin123');
+      showToast('Admin default reset: admin / admin123');
     }
-
-    function logout(expired = false) {
+    document.getElementById('togglePassBtn').addEventListener('click', () => {
+      const inp = document.getElementById('loginPass');
+      const hidden = inp.type === 'password';
+      inp.type = hidden ? 'text' : 'password';
+      document.getElementById('togglePassText').textContent = hidden ? 'Hide' : 'Show';
+    });
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const role = document.getElementById('loginRole').value;
+      const u = (document.getElementById('loginUser').value || '').trim().toLowerCase();
+      const p = document.getElementById('loginPass').value || '';
+      const passCfg = state.adminAuthPassword || DEFAULT_ADMIN_AUTH_PASS;
+      if (role === 'ADMIN' && (u === 'admin' || u === 'master admin') && (p === passCfg || p === DEFAULT_ADMIN_AUTH_PASS)) {
+        saveSession({ name: 'Master Admin', username: 'admin', role: 'ADMIN' });
+        applyRoleUI(); renderAll(); showToast('Welcome, Master Admin'); return;
+      }
+      const op = (state.users || []).find(x => String(x.role).toUpperCase() === role && String(x.username).toLowerCase() === u && x.password === p && x.active !== false);
+      if (op) {
+        saveSession({ name: op.name, username: op.username, role: op.role });
+        applyRoleUI(); renderAll(); showToast(`Welcome, ${op.name}`); return;
+      }
+      document.getElementById('loginErrText').textContent = 'తప్పు Username లేదా Password.';
+      document.getElementById('loginErr').style.display = 'block';
+    });
+    function logout() {
       saveSession(null);
       document.body.classList.add('locked');
       document.getElementById('loginOverlay').classList.add('open');
-      document.getElementById('loginRole').value = 'ADMIN';
-      onLoginRoleChange();
       document.getElementById('userBadge').textContent = 'Not Logged In';
-      updateSessionTimerBadge();
-      if (expired) {
-        const err = document.getElementById('loginErr');
-        const errText = document.getElementById('loginErrText');
-        if (err && errText) {
-          errText.textContent = '30 నిమిషాలు పూర్తయ్యాయి. ఆటోమేటిక్‌గా లాగౌట్ అయింది — మళ్లీ లాగిన్ అవ్వండి.';
-          err.style.display = 'block';
-        }
-        showToast('30 నిమిషాలు పూర్తయ్యాయి — Auto Logout అయింది');
-      }
     }
-
     function applyRoleUI() {
-      if (!currentUser) {
-        document.body.classList.add('locked');
-        document.getElementById('loginOverlay').classList.add('open');
-        return;
-      }
+      if (!currentUser) { document.body.classList.add('locked'); document.getElementById('loginOverlay').classList.add('open'); return; }
       document.body.classList.remove('locked');
       document.getElementById('loginOverlay').classList.remove('open');
-      const roleLabel = isAdmin() ? 'అడ్మిన్ (ADMIN)' : 'ఆపరేటర్ (OPERATOR)';
-      document.getElementById('userBadge').textContent = `${currentUser.name} — ${roleLabel}`;
-      const adminVisible = isAdmin();
-      document.querySelectorAll('nav .admin-only').forEach(el => { el.style.display = adminVisible ? 'inline-block' : 'none'; });
-      document.querySelectorAll('header .admin-only').forEach(el => { el.style.display = adminVisible ? 'inline-flex' : 'none'; });
+      document.getElementById('userBadge').textContent = `${currentUser.name} — ${isAdmin() ? 'ADMIN' : 'OPERATOR'}`;
+      const vis = isAdmin();
+      document.querySelectorAll('nav .admin-only').forEach(el => el.style.display = vis ? 'inline-block' : 'none');
+      document.querySelectorAll('header .admin-only').forEach(el => el.style.display = vis ? 'inline-flex' : 'none');
       document.getElementById('operatorName').value = currentUser.name;
-      const adminInput = document.getElementById('adminAuthPassSetting');
-      if (adminInput && adminVisible) adminInput.value = state.adminAuthPassword || DEFAULT_ADMIN_AUTH_PASS;
-      renderLogo();
-    }
-
-    function calcWeight() {
-      const bags = Number(document.getElementById('bags').value || 0);
-      const wt = Number(document.getElementById('bagWeight').value || 0);
-      const totalKg = bags * wt;
-      document.getElementById('weightSummary').value = `${totalKg} kg / ${(totalKg / 1000).toFixed(3)} T`;
     }
 
     function switchTab(tab) {
       if (!currentUser) return logout();
-      if ((tab === 'master' || tab === 'manage' || tab === 'users') && !isAdmin()) return alert('ఈ ట్యాబ్ Master Admin కు మాత్రమే అందుబాటులో ఉంది.');
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
       if (tab === 'inward' || tab === 'outward') {
-        const nextType = tab === 'inward' ? 'INWARD' : 'OUTWARD';
-        if (document.getElementById('entryType').value !== nextType) {
-          document.getElementById('editRecordId').value = '';
-          document.getElementById('editModeBadge').style.display = 'none';
-          document.getElementById('saveEntryBtn').textContent = 'Save Entry & Open Half-A4 Slip';
-        }
-        document.getElementById('entryType').value = nextType;
-        document.getElementById('entryTitle').textContent = nextType === 'INWARD' ? 'Inward Entry (GR) — 15 Fields' : 'Outward Entry (DC) — 15 Fields';
+        document.getElementById('entryType').value = tab === 'inward' ? 'INWARD' : 'OUTWARD';
+        document.getElementById('entryTitle').textContent = tab === 'inward' ? 'Inward Entry (GR) — 15 Fields' : 'Outward Entry (DC) — 15 Fields';
         document.getElementById('panel-entry').classList.add('active');
-        if (currentUser) document.getElementById('operatorName').value = currentUser.name;
       } else {
         document.getElementById('panel-' + tab).classList.add('active');
       }
       renderAll();
     }
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
-    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
-
-
-    function renderLogo() {
-      const box = document.getElementById('logoBox');
-      box.innerHTML = state.logo ? `<img src="${state.logo}" alt="Logo" />` : 'NN';
-      const rmBtn = document.getElementById('removeLogoBtn');
-      if (rmBtn) rmBtn.style.display = (isAdmin() && state.logo) ? 'inline-flex' : 'none';
+    function calcWeight() {
+      const bags = Number(document.getElementById('bags').value || 0);
+      const wt = Number(document.getElementById('bagWeight').value || 0);
+      document.getElementById('weightSummary').value = `${bags * wt} kg / ${((bags * wt) / 1000).toFixed(3)} T`;
     }
-
-    function handleLogoUpload(event) {
-      if (!isAdmin()) return alert('Master Admin మాత్రమే Logo మార్చగలరు.');
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      if (file.size > 1024 * 1024) {
-        event.target.value = '';
-        return alert('Logo సైజు 1MB లోపు ఉండాలి.');
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const maxSide = 240;
-          let w = img.width, h = img.height;
-          if (w > h && w > maxSide) { h = Math.round(h * maxSide / w); w = maxSide; }
-          else if (h >= w && h > maxSide) { w = Math.round(w * maxSide / h); h = maxSide; }
-          canvas.width = w; canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, w, h);
-          state.logo = canvas.toDataURL('image/png');
-          saveLocal();
-          renderLogo();
-          showToast('Logo updated (Admin)');
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-      event.target.value = '';
+    function previewAmountWords() {
+      const v = Number(document.getElementById('amount').value || 0);
+      document.getElementById('amountWordsPreview').textContent = v > 0 ? `₹ ${formatINR(v)}` : '';
     }
-
-    function removeLogo() {
-      if (!isAdmin()) return alert('Master Admin మాత్రమే Logo తొలగించగలరు.');
-      if (!confirm('Logo తొలగించాలా?')) return;
-      state.logo = '';
-      saveLocal();
-      renderLogo();
-      showToast('Logo removed');
+    function renderAll() {
+      const gr = state.entries.filter(x => x.type === 'INWARD');
+      const dc = state.entries.filter(x => x.type === 'OUTWARD');
+      document.getElementById('kpiCards').innerHTML = [
+        ['Total Inward', gr.length], ['Total Outward', dc.length], ['Total Entries', state.entries.length]
+      ].map(([l, v]) => `<div class="card"><div class="label">${l}</div><div class="val">${v}</div></div>`).join('');
     }
-
-    function populateDropdown(selectId, items, placeholder, selectedValue = '') {
-      const sel = document.getElementById(selectId);
-      if (!sel) return;
-      const list = Array.isArray(items) ? items : [];
-      const opts = [`<option value="">${placeholder}</option>`];
-      list.forEach(item => {
-        const name = typeof item === 'string' ? item : (item.name || '');
-        if (!name) return;
-        opts.push(`<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`);
-      });
-      sel.innerHTML = opts.join('');
-      sel.value = (selectedValue && list.some(x => (typeof x === 'string' ? x : x.name) === selectedValue)) ? selectedValue : '';
-    }
-
-    function populateDatalist(dlId, items) {
-      const dl = document.getElementById(dlId);
-      if (!dl) return;
-      const list = Array.isArray(items) ? items : [];
-      dl.innerHTML = list.map(item => {
-        const name = typeof item === 'string' ? item : (item.name || '');
-        return name ? `<option value="${escapeHtml(name)}"></option>` : '';
-      }).join('');
-    }
-
-    function isInMaster(category, val) {
-      const v = String(val || '').trim().toLowerCase();
-      if (!v) return false;
-      const list = state.master[category] || [];
-      return list.some(item => String(typeof item === 'string' ? item : (item.name || '')).trim().toLowerCase() === v);
-    }
-
-    function renderMasterDropdowns(preserve = {}) {
-      if (preserve.account !== undefined) document.getElementById('account').value = preserve.account;
-      if (preserve.partyName !== undefined) document.getElementById('partyName').value = preserve.partyName;
-      if (preserve.material !== undefined) document.getElementById('material').value = preserve.material;
-      if (preserve.billing !== undefined) document.getElementById('billing').value = preserve.billing;
-      if (preserve.deliveredLocation !== undefined) document.getElementById('deliveredLocation').value = preserve.deliveredLocation;
-      populateDropdown('fltAccount', state.master.accounts, '-- All Branches --', preserve.fltAccount || document.getElementById('fltAccount').value);
-      populateDropdown('fltParty', state.master.parties, '-- All Parties --', preserve.fltParty || document.getElementById('fltParty').value);
-      populateDropdown('fltMaterial', state.master.materials, '-- All Materials --', preserve.fltMaterial || document.getElementById('fltMaterial').value);
-      populateDropdown('fltBilling', state.master.billings, '-- All Billings --', preserve.fltBilling || document.getElementById('fltBilling').value);
-      populateDropdown('mngParty', state.master.parties, '-- All Parties --', preserve.mngParty || document.getElementById('mngParty').value);
-    }
-
-    function resetEntryForm(clearTypeEdit = false) {
-      const type = document.getElementById('entryType').value;
-      document.getElementById('entryForm').reset();
-      document.getElementById('entryType').value = type;
-      const togglePassBtnEl = document.getElementById('togglePassBtn');
-    if (togglePassBtnEl) {
-      togglePassBtnEl.addEventListener('click', (e) => {
-        e.preventDefault();
-        toggleLoginPassword();
-      });
-    }
-    document.getElementById('date').value = new Date().toISOString().slice(0, 10);
-      document.getElementById('bagWeight').value = 50;
-      document.getElementById('amountWordsPreview').textContent = '';
-      if (currentUser) document.getElementById('operatorName').value = currentUser.name;
-      calcWeight();
-      if (clearTypeEdit) {
-        document.getElementById('editRecordId').value = '';
-        document.getElementById('editModeBadge').style.display = 'none';
-        document.getElementById('saveEntryBtn').textContent = 'Save Entry & Open Half-A4 Slip';
-      }
-      renderMasterDropdowns();
-    }
-
-    function nextDocNo(type, existingId = '') {
-      const prefix = type === 'OUTWARD' ? 'DC-' : 'GR-';
-      let maxNum = 0;
-      state.entries.forEach(x => {
-        if (x.type === type && x.id !== existingId) {
-          const m = String(x.docNo || '').match(/(\d+)$/);
-          if (m) maxNum = Math.max(maxNum, Number(m[1]));
-        }
-      });
-      return prefix + String(maxNum + 1).padStart(4, '0');
-    }
-
-    document.getElementById('entryForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!currentUser) return logout();
-      if (isSubmittingEntry) return;
-      const editId = document.getElementById('editRecordId').value.trim();
-      const type = document.getElementById('entryType').value;
-      const partyName = document.getElementById('partyName').value;
-      const material = document.getElementById('material').value;
-      const vehicleNo = document.getElementById('vehicleNo').value.trim().toUpperCase();
-      const accountVal = document.getElementById('account').value.trim();
-      const requiredVals = [
-        document.getElementById('date').value.trim(), accountVal, vehicleNo,
-        document.getElementById('driverName').value.trim(), document.getElementById('mobileNo').value.trim(),
-        document.getElementById('invoiceNo').value.trim(), partyName, material,
-        document.getElementById('bags').value.trim(), document.getElementById('bagWeight').value.trim(),
-        document.getElementById('weightSummary').value.trim(), document.getElementById('billing').value.trim(),
-        document.getElementById('deliveredLocation').value.trim(), document.getElementById('amount').value.trim(),
-        document.getElementById('remarks').value.trim()
-      ];
-      if (requiredVals.some(v => !v) || Number(document.getElementById('bags').value) <= 0 || Number(document.getElementById('amount').value) <= 0) {
-        return alert('అన్ని ఫీల్డ్‌లు తప్పనిసరిగా ఎంటర్ చేయాలి (Bags మరియు Amount 0 కంటే ఎక్కువ ఉండాలి).');
-      }
-      if (
-        !isInMaster('accounts', accountVal) ||
-        !isInMaster('parties', partyName) ||
-        !isInMaster('materials', material) ||
-        !isInMaster('billings', document.getElementById('billing').value.trim()) ||
-        !isInMaster('locations', document.getElementById('deliveredLocation').value.trim())
-      ) {
-        return alert('Account, Party, Material, Billing, Location తప్పనిసరిగా Master Data లో ఉన్నవే ఎంచుకోవాలి.');
-      }
-      const existing = editId ? state.entries.find(x => x.id === editId) : null;
-      const record = {
-        id: existing ? existing.id : ('NN-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
-        type, docNo: existing ? existing.docNo : nextDocNo(type, ''),
-        date: document.getElementById('date').value, account: accountVal, vehicleNo,
-        driverName: document.getElementById('driverName').value.trim(), mobileNo: document.getElementById('mobileNo').value.trim(),
-        invoiceNo: document.getElementById('invoiceNo').value.trim(), partyName, material,
-        bags: Number(document.getElementById('bags').value || 0), bagWeight: Number(document.getElementById('bagWeight').value || 0),
-        weightSummary: document.getElementById('weightSummary').value.trim(), billing: document.getElementById('billing').value,
-        deliveredLocation: document.getElementById('deliveredLocation').value, amount: Number(document.getElementById('amount').value || 0),
-        remarks: document.getElementById('remarks').value.trim(),
-        operatorName: existing ? existing.operatorName : currentUser.name,
-        enteredByUsername: existing ? (existing.enteredByUsername || '') : currentUser.username,
-        updatedBy: existing ? currentUser.name : ''
-      };
-      const fingerprint = `${record.type}|${record.date}|${record.account}|${record.vehicleNo}|${record.partyName}|${record.material}|${record.bags}|${record.invoiceNo}|${record.driverName}`;
-      const now = Date.now();
-      if (!existing && fingerprint === lastSubmitFingerprint && (now - lastSubmitTime) < 5000) return showToast('Duplicate click blocked');
-      isSubmittingEntry = true;
-      const btn = document.getElementById('saveEntryBtn');
-      btn.disabled = true;
-      try {
-        if (existing) { state.entries[state.entries.findIndex(x => x.id === existing.id)] = record; showToast(`Updated ${record.docNo}`); }
-        else { state.entries.unshift(record); lastSubmitFingerprint = fingerprint; lastSubmitTime = now; showToast(`Saved ${record.docNo} by ${record.operatorName}`); }
-        saveLocal(); resetEntryForm(true); renderAll(); openSlip(record);
-        if (CLOUD_API_URL) {
-          try {
-            await fetch(CLOUD_API_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: existing ? 'updateEntry' : 'addEntry', entry: record }) });
-            setBadge('Synced to Sheet');
-          } catch (err) { setBadge('Saved Locally'); }
-        }
-      } finally { isSubmittingEntry = false; btn.disabled = false; }
-    });
-
-    function editEntry(id) {
-      if (!isAdmin()) return alert('Master Admin మాత్రమే Edit చేయగలరు.');
-      const r = findEntryByKey(id);
-      if (!r) return alert('Edit చేయడానికి రికార్డు దొరకలేదు.');
-      switchTab(r.type === 'OUTWARD' ? 'outward' : 'inward');
-      document.getElementById('editRecordId').value = r.id;
-      document.getElementById('editModeBadge').style.display = 'inline-block';
-      document.getElementById('saveEntryBtn').textContent = `Update ${r.docNo} & Open Slip`;
-      document.getElementById('date').value = r.date || '';
-      document.getElementById('vehicleNo').value = r.vehicleNo || '';
-      document.getElementById('driverName').value = r.driverName || '';
-      document.getElementById('mobileNo').value = r.mobileNo || '';
-      document.getElementById('invoiceNo').value = r.invoiceNo || '';
-      document.getElementById('bags').value = r.bags ?? 0;
-      document.getElementById('bagWeight').value = r.bagWeight ?? 50;
-      document.getElementById('weightSummary').value = r.weightSummary || '';
-      document.getElementById('amount').value = r.amount ?? 0;
-      document.getElementById('remarks').value = r.remarks || '';
-      document.getElementById('operatorName').value = r.operatorName || currentUser.name;
-      previewAmountWords();
-      renderMasterDropdowns({ account: r.account, partyName: r.partyName, material: r.material, billing: r.billing, deliveredLocation: r.deliveredLocation });
-    }
-
-    function deleteEntry(id) {
-      if (!isAdmin()) return alert('Master Admin మాత్రమే Delete చేయగలరు.');
-      const r = findEntryByKey(id);
-      if (!r || !confirm(`${r.docNo} ఎంట్రీని డిలీట్ చేయాలా?`)) return;
-      const targetId = getEntryKey(r);
-      state.entries = state.entries.filter(x => getEntryKey(x) !== targetId && String(x.docNo || '') !== String(r.docNo || ''));
-      reportRows = reportRows.filter(x => getEntryKey(x) !== targetId);
-      saveLocal(); renderAll(); showToast(`Deleted ${r.docNo}`);
-      if (CLOUD_API_URL) {
-        fetch(CLOUD_API_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          body: JSON.stringify({ action: 'deleteEntry', id: r.entryId || r.id || targetId, entryId: r.entryId || r.id || targetId, docNo: r.docNo || '' })
-        }).catch(() => {});
-      }
-    }
-
-    function saveMasterItem() {
-      if (!isAdmin()) return;
-      const type = document.getElementById('masterType').value;
-      const name = document.getElementById('masterName').value.trim();
-      const meta = document.getElementById('masterMeta').value.trim();
-      if (!name) return alert('Name ఎంటర్ చేయండి.');
-      const editType = document.getElementById('masterEditType').value;
-      const editIdx = document.getElementById('masterEditIdx').value;
-      if (editType && editIdx !== '') {
-        const oldList = state.master[editType] || [];
-        if (oldList[Number(editIdx)]) oldList.splice(Number(editIdx), 1);
-        state.master[type].push({ name, meta });
-        showToast('Master item updated');
-      } else {
-        if ((state.master[type] || []).some(x => x.name.toLowerCase() === name.toLowerCase())) return alert('ఈ పేరు Master లో ఇప్పటికే ఉంది.');
-        state.master[type].push({ name, meta });
-        showToast('Master item added');
-      }
-      saveLocal(); resetMasterForm(); renderMaster(); renderMasterDropdowns();
-      if (CLOUD_API_URL) fetch(CLOUD_API_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: 'saveMaster', master: state.master }) }).catch(() => {});
-    }
-
-    function editMasterItem(type, idx) {
-      if (!isAdmin()) return;
-      const item = (state.master[type] || [])[idx];
-      if (!item) return;
-      document.getElementById('masterEditType').value = type;
-      document.getElementById('masterEditIdx').value = String(idx);
-      document.getElementById('masterType').value = type;
-      document.getElementById('masterName').value = item.name || '';
-      document.getElementById('masterMeta').value = item.meta || '';
-      document.getElementById('saveMasterBtn').textContent = 'Update Item';
-    }
-
-    function resetMasterForm() {
-      document.getElementById('masterEditType').value = '';
-      document.getElementById('masterEditIdx').value = '';
-      document.getElementById('masterName').value = '';
-      document.getElementById('masterMeta').value = '';
-      document.getElementById('saveMasterBtn').textContent = 'Add Item';
-    }
-
-    function deleteMasterItem(type, idx) {
-      if (!isAdmin() || !confirm('ఈ Master item ను డిలీట్ చేయాలా?')) return;
-      state.master[type].splice(idx, 1);
-      saveLocal(); renderMaster(); renderMasterDropdowns(); showToast('Master item deleted');
-      if (CLOUD_API_URL) fetch(CLOUD_API_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: 'saveMaster', master: state.master }) }).catch(() => {});
-    }
-
-    function saveUser() {
-      if (!isAdmin()) return;
-      const name = document.getElementById('uName').value.trim();
-      const username = document.getElementById('uUsername').value.trim();
-      const password = document.getElementById('uPassword').value;
-      const role = document.getElementById('uRole').value;
-      const active = document.getElementById('uActive').value === 'true';
-      if (!name || !username || !password) return alert('Name, Username, Password అన్నీ ఎంటర్ చేయండి.');
-      const editIdx = document.getElementById('userEditIdx').value;
-      if (editIdx !== '') {
-        state.users[Number(editIdx)] = { name, username, password, role, active };
-        showToast('User updated');
-      } else {
-        if (state.users.some(x => x.username.toLowerCase() === username.toLowerCase())) return alert('ఈ Username ఇప్పటికే ఉంది.');
-        state.users.push({ name, username, password, role, active });
-        showToast('User added');
-      }
-      saveLocal(); resetUserForm(); renderUsersTable();
-      if (CLOUD_API_URL) {
-        fetch(CLOUD_API_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: 'saveUsers', users: state.users }) }).catch(() => {});
-      }
-    }
-
-    function editUser(idx) {
-      const u = state.users[idx];
-      if (!u) return;
-      document.getElementById('userEditIdx').value = String(idx);
-      document.getElementById('uName').value = u.name;
-      document.getElementById('uUsername').value = u.username;
-      document.getElementById('uPassword').value = u.password;
-      document.getElementById('uRole').value = u.role;
-      document.getElementById('uActive').value = String(u.active !== false);
-      document.getElementById('saveUserBtn').textContent = 'Update User';
-    }
-
-    function resetUserForm() {
-      document.getElementById('userEditIdx').value = '';
-      document.getElementById('uName').value = '';
-      document.getElementById('uUsername').value = '';
-      document.getElementById('uPassword').value = '';
-      document.getElementById('uRole').value = 'OPERATOR';
-      document.getElementById('uActive').value = 'true';
-      document.getElementById('saveUserBtn').textContent = 'Add User';
-    }
-
-    function deleteUser(idx) {
-      const u = state.users[idx];
-      if (!u) return;
-      if (currentUser && u.username === currentUser.username) return alert('ప్రస్తుతం లాగిన్ అయిన Admin ను డిలీట్ చేయలేరు.');
-      if (!confirm(`${u.name} (${u.username}) ను డిలీట్ చేయాలా?`)) return;
-      state.users.splice(idx, 1); saveLocal(); renderUsersTable(); showToast('User deleted');
-      if (CLOUD_API_URL) {
-        fetch(CLOUD_API_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: 'saveUsers', users: state.users }) }).catch(() => {});
-      }
-    }
-
-    function renderUsersTable() {
-      const head = '<thead><tr><th>Full Name</th><th>Username</th><th>Password</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>';
-      const body = state.users.map((u, idx) => `
-        <tr><td>${escapeHtml(u.name)}</td><td>${escapeHtml(u.username)}</td><td><code>${escapeHtml(u.password)}</code></td><td>${u.role === 'ADMIN' ? 'Master Admin' : 'Operator'}</td><td>${u.active !== false ? 'Active' : 'Inactive'}</td>
-        <td style="display:flex;gap:4px;"><button class="secondary sm" onclick="editUser(${idx})">Edit</button><button class="danger sm" onclick="deleteUser(${idx})">Delete</button></td></tr>
-      `).join('');
-      document.getElementById('usersTable').innerHTML = head + `<tbody>${body}</tbody>`;
-    }
-
-    async function syncFromCloud(showMsg = false) {
-      if (!CLOUD_API_URL) return showMsg && alert('CLOUD_API_URL ఖాళీగా ఉంది.');
+    async function syncFromCloud(showMsg) {
+      if (!CLOUD_API_URL) return;
       try {
         const res = await fetch(`${CLOUD_API_URL}?t=${Date.now()}`);
         const data = await res.json();
-        if (data.ok) {
-          if (Array.isArray(data.entries)) {
-            state.entries = data.entries.map(r => {
-              const normalizedId = String(r.id || r.entryId || r.docNo || ('NN-' + Math.random().toString(36).slice(2, 8)));
-              return Object.assign({}, r, {
-                id: normalizedId,
-                entryId: String(r.entryId || normalizedId),
-                partyName: r.partyName || r.party || '',
-                driverName: r.driverName || r.driver || '',
-                mobileNo: r.mobileNo || r.mobile || '',
-                invoiceNo: r.invoiceNo || r.docNo || '',
-                weightSummary: r.weightSummary || r.wt || '',
-                deliveredLocation: r.deliveredLocation || r.location || '',
-                operatorName: r.operatorName || r.entryBy || ''
-              });
-            });
-          }
+        if (data && data.ok) {
+          if (Array.isArray(data.entries)) state.entries = data.entries;
           if (data.master) state.master = Object.assign(deepCopy(defaultMaster), data.master);
-          if (Array.isArray(data.users) && data.users.length) {
-            state.users = data.users;
-          }
-          saveLocal(); renderAll(); setBadge('Synced to Sheet');
+          if (Array.isArray(data.users) && data.users.length) state.users = data.users;
+          saveLocal(); renderAll();
+          document.getElementById('syncBadge').textContent = 'Synced to Sheet';
           if (showMsg) showToast('Synced from Google Sheet');
         }
-      } catch (err) { setBadge('Local Mode'); if (showMsg) showToast('Sync failed (Offline/Local)'); }
-    }
-
-    // ---- Modern Half-A4 Slip with Receiver Sign & Direct PDF Download ----
-    function openSlip(r) {
-      const amtNum = Number(r.amount || 0);
-      const amtFormatted = amtNum.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      const amtWords = numberToWordsIndian(amtNum);
-      const logoHtml = state.logo ? `<img src="${state.logo}" style="height:42px;max-width:130px;object-fit:contain;vertical-align:middle;margin-right:10px;border-radius:4px;background:#fff;padding:2px;" />` : '';
-      const docTitle = r.type === 'OUTWARD' ? 'DELIVERY CHALLAN (DC)' : 'GOODS RECEIPT (GR)';
-      document.getElementById('printArea').innerHTML = `
-        <div style="background:#0b3c5d;color:#fff;padding:12px 14px;border-radius:5px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:4px solid #ff9933;">
-          <div style="display:flex;align-items:center;">${logoHtml}<div><div style="font-size:18px;font-weight:800;letter-spacing:0.4px;">NANDA NUTRITIONS</div><div style="font-size:11.5px;color:#d6e4f0;">Billing: ${escapeHtml(r.billing || '-')} | Branch: ${escapeHtml(r.account || '-')}</div></div></div>
-          <div style="text-align:right;"><div style="background:#ff9933;color:#07273d;font-weight:800;font-size:11px;padding:3px 8px;border-radius:4px;display:inline-block;">${docTitle}</div><div style="font-size:12.5px;margin-top:4px;"><strong>${escapeHtml(r.docNo)}</strong> | Date: <strong>${escapeHtml(r.date)}</strong></div></div>
-        </div>
-        <div class="slip-grid" style="background:#f8fafc;border:1px solid #d5dce4;border-radius:5px;padding:10px 12px;margin-top:10px;">
-          <div><strong>Party Name:</strong> ${escapeHtml(r.partyName)}</div><div><strong>Vehicle No:</strong> ${escapeHtml(r.vehicleNo || '-')}</div>
-          <div><strong>Invoice No:</strong> ${escapeHtml(r.invoiceNo || '-')}</div><div><strong>Driver:</strong> ${escapeHtml(r.driverName)} (${escapeHtml(r.mobileNo || '-')})</div>
-          <div><strong>Billing:</strong> ${escapeHtml(r.billing || '-')}</div><div><strong>Location:</strong> ${escapeHtml(r.deliveredLocation || '-')}</div>
-          <div><strong>Account / Branch:</strong> ${escapeHtml(r.account || '-')}</div><div><strong>Entry By:</strong> ${escapeHtml(r.operatorName || '-')}</div>
-        </div>
-        <table style="margin-top:8px;">
-          <thead><tr><th>Material</th><th>Bags</th><th>Bag Wt</th><th>Kgs / Tons</th><th>Amount (₹)</th></tr></thead>
-          <tbody><tr><td><strong>${escapeHtml(r.material)}</strong></td><td>${r.bags}</td><td>${r.bagWeight} kg</td><td>${escapeHtml(r.weightSummary)}</td><td><strong style="color:#0b3c5d;">₹${amtFormatted}</strong></td></tr></tbody>
-        </table>
-        <div class="amt-words-box"><strong>Amount in Words:</strong> ${escapeHtml(amtWords)}</div>
-        <div style="margin-top:8px;font-size:12px;"><strong>Remarks:</strong> ${escapeHtml(r.remarks || '-')}</div>
-        <div class="slip-signs" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:34px;">
-          <div style="width:auto;">Driver Sign</div>
-          <div style="width:auto;">Gate Check</div>
-          <div style="width:auto;">Receiver Sign</div>
-          <div style="width:auto;">Authorized Sign</div>
-        </div>
-        <div class="no-print" style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
-          <button type="button" class="success" onclick="downloadSlipPDFById('${escapeHtml(r.id || r.entryId || r.docNo || '')}')">Download PDF</button>
-          <button type="button" onclick="window.print()">Print</button>
-          <button type="button" class="secondary" onclick="closeSlip()">Close</button>
-        </div>`;
-      document.getElementById('slipModal').classList.add('open');
-    }
-
-    function toggleLoginPassword() {
-      const inp = document.getElementById('loginPass');
-      const btn = document.getElementById('togglePassBtn');
-      if (!inp) return;
-      const isHidden = inp.getAttribute('type') === 'password' || inp.type === 'password';
-      const nextType = isHidden ? 'text' : 'password';
-      inp.type = nextType;
-      inp.setAttribute('type', nextType);
-      if (btn) btn.textContent = isHidden ? '🙈' : '👁';
-    }
-
-    function sanitizeFileNamePart(val) {
-      return String(val || 'Slip')
-        .trim()
-        .replace(/[\/:*?"<>|]+/g, '_')
-        .replace(/\s+/g, '_')
-        .replace(/_+/g, '_')
-        .replace(/^_+|_+$/g, '') || 'Slip';
-    }
-
-    function buildSlipPdfFilename(r) {
-      const billingPart = sanitizeFileNamePart(r.billing || r.account || r.docNo || 'Slip');
-      const datePart = sanitizeFileNamePart(r.date || new Date().toISOString().slice(0, 10));
-      return `${billingPart}_${datePart}.pdf`;
-    }
-
-    function pdfEscape(str) {
-      return String(str ?? '')
-        .replace(/[^ -~]/g, ' ')
-        .replace(/\\/g, '\\\\')
-        .replace(/\(/g, '\\(')
-        .replace(/\)/g, '\\)');
-    }
-
-    function wrapPdfLines(text, maxChars) {
-      const clean = String(text || '-').replace(/\s+/g, ' ').trim() || '-';
-      const words = clean.split(' ');
-      const lines = [];
-      let cur = '';
-      for (let i = 0; i < words.length; i++) {
-        const w = words[i];
-        if (w.length > maxChars) {
-          if (cur) { lines.push(cur); cur = ''; }
-          for (let k = 0; k < w.length; k += maxChars) lines.push(w.slice(k, k + maxChars));
-          continue;
-        }
-        const test = cur ? (cur + ' ' + w) : w;
-        if (test.length <= maxChars) cur = test;
-        else { lines.push(cur); cur = w; }
-      }
-      if (cur) lines.push(cur);
-      return lines;
-    }
-
-    function getLogoJpegInfo() {
-      return new Promise((resolve) => {
-        if (!state.logo) return resolve(null);
-        const img = new Image();
-        img.onload = () => {
-          const c = document.createElement('canvas');
-          c.width = 160;
-          c.height = 160;
-          const ctx = c.getContext('2d');
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(0, 0, 160, 160);
-          const scale = Math.min(144 / (img.width || 1), 144 / (img.height || 1));
-          const w = Math.max(1, Math.round((img.width || 1) * scale));
-          const h = Math.max(1, Math.round((img.height || 1) * scale));
-          ctx.drawImage(img, Math.round((160 - w) / 2), Math.round((160 - h) / 2), w, h);
-          const dataUrl = c.toDataURL('image/jpeg', 0.95);
-          const b64 = dataUrl.split(',')[1] || '';
-          const bin = atob(b64);
-          const bytes = new Uint8Array(bin.length);
-          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-          resolve({ bytes, width: 160, height: 160 });
-        };
-        img.onerror = () => resolve(null);
-        img.src = state.logo;
-      });
-    }
-
-    function assembleVectorPdfBlob(pages, logoInfo, landscape = true) {
-      const pageW = landscape ? 842 : 595;
-      const pageH = landscape ? 595 : 842;
-      const encoder = new TextEncoder();
-      const parts = [];
-      const offsets = [0];
-      let curLen = 0;
-
-      function pushStr(s) {
-        const b = encoder.encode(s);
-        parts.push(b);
-        curLen += b.length;
-      }
-
-      // Object IDs:
-      // 1: Catalog, 2: Pages, 3: Helvetica, 4: Helvetica-Bold
-      // Optional 5: Logo Image XObject
-      let nextId = 5;
-      let logoObjId = 0;
-      if (logoInfo && logoInfo.bytes && logoInfo.bytes.length) {
-        logoObjId = nextId++;
-      }
-
-      const pageObjs = pages.map((stream) => ({
-        pageId: nextId++,
-        contentId: nextId++,
-        stream
-      }));
-      const totalObjs = nextId;
-
-      pushStr('%PDF-1.4\n');
-      offsets.push(curLen);
-      pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
-
-      offsets.push(curLen);
-      pushStr(`2 0 obj\n<< /Type /Pages /Kids [${pageObjs.map(p => `${p.pageId} 0 R`).join(' ')}] /Count ${pageObjs.length} >>\nendobj\n`);
-
-      offsets.push(curLen);
-      pushStr('3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n');
-
-      offsets.push(curLen);
-      pushStr('4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n');
-
-      if (logoObjId) {
-        offsets.push(curLen);
-        const hdr = `${logoObjId} 0 obj
-<< /Type /XObject /Subtype /Image /Width ${logoInfo.width} /Height ${logoInfo.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${logoInfo.bytes.length} >>
-stream
-`;
-        pushStr(hdr);
-        parts.push(logoInfo.bytes);
-        curLen += logoInfo.bytes.length;
-        pushStr('\nendstream\nendobj\n');
-      }
-
-      const xobjRes = logoObjId ? ` /XObject << /Logo ${logoObjId} 0 R >>` : '';
-      for (let i = 0; i < pageObjs.length; i++) {
-        const p = pageObjs[i];
-        offsets.push(curLen);
-        pushStr(`${p.pageId} 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xobjRes} >> /Contents ${p.contentId} 0 R >>
-endobj
-`);
-
-        const sBytes = encoder.encode(p.stream);
-        offsets.push(curLen);
-        pushStr(`${p.contentId} 0 obj
-<< /Length ${sBytes.length} >>
-stream
-`);
-        parts.push(sBytes);
-        curLen += sBytes.length;
-        pushStr('\nendstream\nendobj\n');
-      }
-
-      const xrefStart = curLen;
-      pushStr(`xref\n0 ${totalObjs}\n0000000000 65535 f \n`);
-      for (let id = 1; id < totalObjs; id++) {
-        pushStr(String(offsets[id]).padStart(10, '0') + ' 00000 n \n');
-      }
-      pushStr(`trailer\n<< /Size ${totalObjs} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
-      return new Blob(parts, { type: 'application/pdf' });
-    }
-
-    function buildSlipVectorPage(r, hasLogo) {
-      const W = 842, H = 595, M = 28;
-      const cmds = [];
-      const rect = (x, y, w, h, fillRgb, strokeRgb, lw = 0.8) => {
-        if (fillRgb) cmds.push(`${fillRgb[0]} ${fillRgb[1]} ${fillRgb[2]} rg ${x} ${y} ${w} ${h} re f`);
-        if (strokeRgb) cmds.push(`${strokeRgb[0]} ${strokeRgb[1]} ${strokeRgb[2]} RG ${lw} w ${x} ${y} ${w} ${h} re S`);
-      };
-      const text = (font, size, x, y, str, rgb, align = 'left') => {
-        const esc = pdfEscape(str);
-        cmds.push('BT');
-        cmds.push(`/${font} ${size} Tf`);
-        cmds.push(`${rgb[0]} ${rgb[1]} ${rgb[2]} rg`);
-        if (align === 'right') {
-          const approxW = esc.length * size * 0.48;
-          cmds.push(`1 0 0 1 ${(x - approxW).toFixed(2)} ${y.toFixed(2)} Tm`);
-        } else if (align === 'center') {
-          const approxW = esc.length * size * 0.48;
-          cmds.push(`1 0 0 1 ${(x - approxW / 2).toFixed(2)} ${y.toFixed(2)} Tm`);
-        } else {
-          cmds.push(`1 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)} Tm`);
-        }
-        cmds.push(`(${esc}) Tj`);
-        cmds.push('ET');
-      };
-
-      // Outer crisp border
-      rect(M, M, W - M * 2, H - M * 2, [1, 1, 1], [0.04, 0.24, 0.36], 1.2);
-
-      // Header Banner
-      const hdrH = 74;
-      const hdrY = H - M - hdrH;
-      rect(M, hdrY, W - M * 2, hdrH, [0.04, 0.24, 0.36], null);
-      rect(M, hdrY, W - M * 2, 5, [1, 0.6, 0.2], null);
-
-      let tx = M + 14;
-      if (hasLogo) {
-        rect(M + 12, hdrY + 12, 52, 52, [1, 1, 1], null);
-        cmds.push(`q 50 0 0 50 ${(M + 13).toFixed(1)} ${(hdrY + 13).toFixed(1)} cm /Logo Do Q`);
-        tx = M + 74;
-      }
-
-      text('F2', 18, tx, hdrY + 46, 'NANDA NUTRITIONS', [1, 1, 1]);
-      text('F1', 9.5, tx, hdrY + 28, `Billing: ${r.billing || '-'}  |  Branch: ${r.account || '-'}`, [0.84, 0.89, 0.94]);
-
-      const docTitle = r.type === 'OUTWARD' ? 'DELIVERY CHALLAN (DC)' : 'GOODS RECEIPT (GR)';
-      rect(W - M - 210, hdrY + 42, 196, 20, [1, 0.6, 0.2], null);
-      text('F2', 9, W - M - 112, hdrY + 48.5, docTitle, [0.03, 0.15, 0.24], 'center');
-      text('F2', 10, W - M - 14, hdrY + 22, `${r.docNo || ''}  |  Date: ${r.date || ''}`, [1, 1, 1], 'right');
-
-      // Info Grid with full text-wrapping for Location / Address
-      const leftRows = [
-        ['Party Name:', r.partyName || '-'],
-        ['Invoice No:', r.invoiceNo || '-'],
-        ['Billing:', r.billing || '-'],
-        ['Account / Branch:', r.account || '-']
-      ];
-      const rightRows = [
-        ['Vehicle No:', r.vehicleNo || '-'],
-        ['Driver:', `${r.driverName || '-'} (${r.mobileNo || '-'})`],
-        ['Location:', r.deliveredLocation || '-'],
-        ['Entry By:', r.operatorName || '-']
-      ];
-
-      const wrappedL = leftRows.map(([k, v]) => ({ k, lines: wrapPdfLines(v, 44) }));
-      const wrappedR = rightRows.map(([k, v]) => ({ k, lines: wrapPdfLines(v, 44) }));
-      const rowHeights = [0, 1, 2, 3].map(i => Math.max(wrappedL[i].lines.length, wrappedR[i].lines.length) * 14 + 8);
-      const gridH = rowHeights.reduce((a, b) => a + b, 14);
-      const gridY = hdrY - 14 - gridH;
-
-      rect(M + 12, gridY, W - M * 2 - 24, gridH, [0.97, 0.98, 0.99], [0.8, 0.85, 0.9], 0.8);
-      let cy = gridY + gridH - 18;
-      for (let i = 0; i < 4; i++) {
-        const l = wrappedL[i];
-        const rt = wrappedR[i];
-        text('F2', 10, M + 22, cy, l.k, [0.04, 0.24, 0.36]);
-        l.lines.forEach((ln, li) => text('F1', 10, M + 118, cy - li * 13, ln, [0.1, 0.14, 0.18]));
-
-        const rx = M + (W - M * 2) / 2 + 6;
-        text('F2', 10, rx, cy, rt.k, [0.04, 0.24, 0.36]);
-        rt.lines.forEach((ln, li) => text('F1', 10, rx + 82, cy - li * 13, ln, [0.1, 0.14, 0.18]));
-        cy -= rowHeights[i];
-      }
-
-      // Material Table
-      const amtNum = Number(r.amount || 0);
-      const amtStr = 'Rs. ' + amtNum.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      const matLines = wrapPdfLines(r.material || '-', 34);
-      const wtLines = wrapPdfLines(r.weightSummary || '-', 22);
-      const valH = Math.max(matLines.length, wtLines.length) * 14 + 14;
-      const tblY = gridY - 14 - 28 - valH;
-
-      rect(M + 12, tblY + valH, W - M * 2 - 24, 28, [0.88, 0.91, 0.94], [0.65, 0.72, 0.79], 0.8);
-      const cols = [M + 20, M + 360, M + 430, M + 505, M + 655];
-      ['Material', 'Bags', 'Bag Wt', 'Kgs / Tons', 'Amount (INR)'].forEach((h, i) => text('F2', 10, cols[i], tblY + valH + 10, h, [0.04, 0.24, 0.36]));
-
-      rect(M + 12, tblY, W - M * 2 - 24, valH, [1, 1, 1], [0.65, 0.72, 0.79], 0.8);
-      matLines.forEach((ln, li) => text('F2', 10, cols[0], tblY + valH - 16 - li * 13, ln, [0.08, 0.12, 0.16]));
-      text('F2', 10, cols[1], tblY + valH - 16, String(r.bags ?? 0), [0.08, 0.12, 0.16]);
-      text('F1', 10, cols[2], tblY + valH - 16, `${r.bagWeight || 50} kg`, [0.08, 0.12, 0.16]);
-      wtLines.forEach((ln, li) => text('F1', 10, cols[3], tblY + valH - 16 - li * 13, ln, [0.08, 0.12, 0.16]));
-      text('F2', 10.5, cols[4], tblY + valH - 16, amtStr, [0.04, 0.24, 0.36]);
-
-      // Amount in Words
-      const wordsLines = wrapPdfLines(numberToWordsIndian(amtNum), 92);
-      const wordsH = wordsLines.length * 14 + 12;
-      const wordsY = tblY - 14 - wordsH;
-      rect(M + 12, wordsY, W - M * 2 - 24, wordsH, [0.95, 0.96, 0.98], [0.8, 0.85, 0.9], 0.8);
-      text('F2', 10, M + 20, wordsY + wordsH - 16, 'Amount in Words:', [0.04, 0.24, 0.36]);
-      wordsLines.forEach((ln, li) => text('F1', 10, M + 128, wordsY + wordsH - 16 - li * 13, ln, [0.04, 0.24, 0.36]));
-
-      // Remarks
-      const remLines = wrapPdfLines(r.remarks || '-', 96);
-      const remY = wordsY - 18;
-      text('F2', 10, M + 16, remY, 'Remarks:', [0.08, 0.12, 0.16]);
-      remLines.forEach((ln, li) => text('F1', 10, M + 76, remY - li * 13, ln, [0.15, 0.19, 0.24]));
-
-      // 4 Signatures
-      const signY = M + 48;
-      const signs = ['Driver Sign', 'Gate Check', 'Receiver Sign', 'Authorized Sign'];
-      const sw = 155;
-      const gap = (W - M * 2 - 24 - signs.length * sw) / (signs.length - 1);
-      signs.forEach((label, i) => {
-        const sx = M + 12 + i * (sw + gap);
-        cmds.push(`0.25 0.32 0.4 RG 0.9 w ${sx.toFixed(1)} ${signY} m ${(sx + sw).toFixed(1)} ${signY} l S`);
-        text('F1', 9.5, sx + sw / 2, signY - 15, label, [0.2, 0.25, 0.3], 'center');
-      });
-
-      return cmds.join('\n');
-    }
-
-    async function downloadSlipPDFById(key) {
-      const r = findEntryByKey(key) || state.entries[0];
-      if (!r) return alert('స్లిప్ డేటా దొరకలేదు.');
-      const logoInfo = await getLogoJpegInfo();
-      const filename = buildSlipPdfFilename(r);
-      const pageStream = buildSlipVectorPage(r, !!logoInfo);
-      const blob = assembleVectorPdfBlob([pageStream], logoInfo, true);
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
-      showToast(`Downloaded ${filename}`);
-    }
-
-    function closeSlip() { document.getElementById('slipModal').classList.remove('open'); }
-
-    function renderKPIs() {
-      const today = new Date().toISOString().slice(0, 10);
-      const gr = state.entries.filter(x => x.type === 'INWARD');
-      const dc = state.entries.filter(x => x.type === 'OUTWARD');
-      const items = [
-        ['Total Inward', gr.length],
-        ['Total Outward', dc.length],
-        ['Today Inward', gr.filter(x => x.date === today).length],
-        ['Today Outward', dc.filter(x => x.date === today).length],
-        ['Total Combined', state.entries.length]
-      ];
-      document.getElementById('kpiCards').innerHTML = items.map(([l, v]) => `<div class="card"><div class="label">${l}</div><div class="val">${v}</div></div>`).join('');
-    }
-
-    function renderRecentTable(id, rows) {
-      const head = '<thead><tr><th>Doc No</th><th>Date</th><th>Account</th><th>Vehicle No</th><th>Party</th><th>Material</th><th>Bags</th><th>Kgs/Tons</th><th>Amount ₹</th><th>Entry By</th><th>Slip</th></tr></thead>';
-      const body = rows.slice(0, 8).map(r => `
-        <tr><td>${escapeHtml(r.docNo)}</td><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.account || '-')}</td><td>${escapeHtml(r.vehicleNo || '-')}</td><td>${escapeHtml(r.partyName)}</td><td>${escapeHtml(r.material)}</td><td>${r.bags}</td><td>${escapeHtml(r.weightSummary)}</td><td>₹${formatINR(r.amount)}</td><td>${escapeHtml(r.operatorName || '-')}</td>
-        <td><button type="button" class="secondary sm" data-slip-key="${escapeHtml(getEntryKey(r))}">Slip</button></td></tr>
-      `).join('');
-      document.getElementById(id).innerHTML = head + `<tbody>${body || '<tr><td colspan="11">No entries yet</td></tr>'}</tbody>`;
-    }
-
-    function renderMaster() {
-      const labels = { accounts: 'Account / Branch', parties: 'Party Name', materials: 'Material', billings: 'Billing', locations: 'Delivered Location' };
-      const rows = [];
-      Object.keys(labels).forEach(type => {
-        (state.master[type] || []).forEach((item, idx) => {
-          rows.push(`<tr><td>${labels[type]}</td><td>${escapeHtml(item.name)}</td><td>${escapeHtml(item.meta || '')}</td><td style="display:flex;gap:4px;"><button class="secondary sm" onclick="editMasterItem('${type}',${idx})">Edit</button><button class="danger sm" onclick="deleteMasterItem('${type}',${idx})">Delete</button></td></tr>`);
-        });
-      });
-      document.getElementById('masterTable').innerHTML = '<thead><tr><th>Category</th><th>Name</th><th>Notes</th><th>Actions</th></tr></thead><tbody>' + (rows.join('') || '<tr><td colspan="4">No master records</td></tr>') + '</tbody>';
-    }
-
-    function extractKg(r) {
-      const m = String(r.weightSummary || '').match(/([\d.]+)\s*kg/i);
-      return m ? Number(m[1]) : (Number(r.bags || 0) * Number(r.bagWeight || 0));
-    }
-
-    function formatINR(n) { return Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-
-    function computeReportTotals(rows) {
-      let bags = 0, kg = 0, amount = 0;
-      rows.forEach(r => { bags += Number(r.bags || 0); kg += extractKg(r); amount += Number(r.amount || 0); });
-      return { bags, kg, tons: kg / 1000, amount };
-    }
-
-    // ---- Pen Drive Backup & Restore ----
-    function downloadBackupJSON() {
-      const payload = JSON.stringify({
-        app: 'NANDA_NUTRITIONS_PORTAL',
-        version: 'V19',
-        exportedAt: new Date().toISOString(),
-        state: state
-      }, null, 2);
-      const blob = new Blob([payload], { type: 'application/json;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `nanda_pendrive_backup_${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast('Backup file downloaded — save it to your Pen Drive!');
-    }
-
-    function restoreBackupJSON(event) {
-      if (!isAdmin()) return;
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          const data = parsed.state || parsed;
-          if (!data || !Array.isArray(data.entries)) return alert('చెల్లని Backup JSON ఫైల్.');
-          if (!confirm(`Backup లో ${data.entries.length} entries ఉన్నాయి. రీప్లేస్ చేయాలా?`)) return;
-          state = {
-            logo: data.logo || state.logo || '',
-            entries: data.entries,
-            master: Object.assign(deepCopy(defaultMaster), data.master || {}),
-            users: Array.isArray(data.users) && data.users.length ? data.users : deepCopy(defaultUsers),
-            adminAuthPassword: data.adminAuthPassword || DEFAULT_ADMIN_AUTH_PASS
-          };
-          saveLocal(); reportRows = []; renderAll(); showToast('Backup restored from Pen Drive successfully!');
-        } catch (e) {
-          alert('JSON ఫైల్ చదవడంలో లోపం జరిగింది.');
-        } finally {
-          event.target.value = '';
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function getReportData() {
-      const t = document.getElementById('fltType').value, a = document.getElementById('fltAccount').value, fromD = document.getElementById('fltFromDate').value, toD = document.getElementById('fltToDate').value, p = document.getElementById('fltParty').value, m = document.getElementById('fltMaterial').value, b = document.getElementById('fltBilling').value, s = document.getElementById('fltSearch').value.trim().toLowerCase();
-      reportRows = state.entries.filter(r => {
-        if (t !== 'ALL' && r.type !== t) return false; if (a && r.account !== a) return false; if (fromD && r.date < fromD) return false; if (toD && r.date > toD) return false;
-        if (p && r.partyName !== p) return false; if (m && r.material !== m) return false; if (b && r.billing !== b) return false;
-        if (s && !`${r.docNo} ${r.account} ${r.vehicleNo} ${r.driverName} ${r.material} ${r.invoiceNo} ${r.operatorName}`.toLowerCase().includes(s)) return false;
-        return true;
-      });
-      renderReportsTable(); showToast(`Loaded ${reportRows.length} records`);
-    }
-
-    function renderMaterialSummary() {
-      const map = {};
-      reportRows.forEach(r => {
-        const key = r.material || 'Unknown';
-        if (!map[key]) map[key] = { bags: 0, kg: 0, count: 0 };
-        map[key].count += 1; map[key].bags += Number(r.bags || 0); map[key].kg += extractKg(r);
-      });
-      const keys = Object.keys(map);
-      const box = document.getElementById('materialSummaryCards');
-      if (!box) return;
-      box.innerHTML = keys.length ? keys.map(k => `<div class="card"><div class="label">${escapeHtml(k)} (${map[k].count} entries)</div><div class="val">${map[k].bags} Bags</div><div class="hint">${map[k].kg.toFixed(1)} kg / ${(map[k].kg / 1000).toFixed(3)} T</div></div>`).join('') : '';
-    }
-
-    function renderReportsTable() {
-      renderMaterialSummary();
-      const head = '<thead><tr><th>Doc No</th><th>Invoice No</th><th>Type</th><th>Date</th><th>Branch</th><th>Party</th><th>Material</th><th>Billing</th><th>Bags</th><th>Kgs/Tons</th><th>Amount ₹</th><th>Entry By</th><th>Slip</th></tr></thead>';
-      const body = reportRows.map(r => `<tr><td>${escapeHtml(r.docNo)}</td><td>${escapeHtml(r.invoiceNo || '-')}</td><td>${escapeHtml(r.type)}</td><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.account || '-')}</td><td>${escapeHtml(r.partyName)}</td><td>${escapeHtml(r.material)}</td><td>${escapeHtml(r.billing || '-')}</td><td>${r.bags}</td><td>${escapeHtml(r.weightSummary)}</td><td>₹${formatINR(r.amount)}</td><td>${escapeHtml(r.operatorName || '-')}</td><td><button type="button" class="secondary sm" data-slip-key="${escapeHtml(getEntryKey(r))}">Slip</button></td></tr>`).join('');
-      const tot = computeReportTotals(reportRows);
-      const foot = reportRows.length ? `<tfoot><tr style="background:#eef3f7;font-weight:700;color:#0b3c5d;"><td colspan="8" style="text-align:right;">GRAND TOTAL</td><td>${tot.bags}</td><td>${tot.kg.toFixed(1)} kg / ${tot.tons.toFixed(3)} T</td><td>₹${formatINR(tot.amount)}</td><td colspan="2"></td></tr></tfoot>` : '';
-      document.getElementById('reportsTable').innerHTML = head + `<tbody>${body || '<tr><td colspan="13">Get Data బటన్ నొక్కండి లేదా రికార్డులు లేవు</td></tr>'}</tbody>` + foot;
-    }
-
-    function clearFilters() {
-      ['fltType','fltAccount','fltFromDate','fltToDate','fltParty','fltMaterial','fltBilling','fltSearch'].forEach((id, i) => {
-        document.getElementById(id).value = i === 0 ? 'ALL' : '';
-      });
-      reportRows = []; renderReportsTable();
-    }
-
-    function clearManageFilters() {
-      document.getElementById('mngType').value = 'ALL';
-      document.getElementById('mngDate').value = '';
-      document.getElementById('mngParty').value = '';
-      document.getElementById('mngSearch').value = '';
-      renderManageTable();
-    }
-
-    function getEntryKey(r) {
-      return String((r && (r.id || r.entryId || r.docNo)) || '');
-    }
-
-    function findEntryByKey(key) {
-      const k = String(key || '').trim();
-      if (!k) return null;
-      return state.entries.find(x =>
-        String(x.id || '') === k ||
-        String(x.entryId || '') === k ||
-        String(x.docNo || '') === k
-      ) || null;
-    }
-
-    function renderManageTable() {
-      const t = document.getElementById('mngType').value, d = document.getElementById('mngDate').value, p = document.getElementById('mngParty').value, s = document.getElementById('mngSearch').value.trim().toLowerCase();
-      const rows = state.entries.filter(r => {
-        const party = r.partyName || r.party || '';
-        const op = r.operatorName || r.entryBy || '';
-        const wt = r.weightSummary || r.wt || '';
-        return (t === 'ALL' || r.type === t) &&
-          (!d || r.date === d) &&
-          (!p || party === p) &&
-          (!s || `${r.docNo} ${r.account} ${r.vehicleNo} ${r.driverName || r.driver || ''} ${r.material} ${r.invoiceNo || ''} ${op}`.toLowerCase().includes(s));
-      });
-      const head = '<thead><tr><th>Doc No</th><th>Type</th><th>Date</th><th>Party</th><th>Material</th><th>Bags</th><th>Kgs/Tons</th><th>Amount ₹</th><th>Entry By</th><th>Updated By</th><th>Actions</th></tr></thead>';
-      const body = rows.map((r, idx) => {
-        const key = getEntryKey(r);
-        const safeKey = escapeHtml(key);
-        const party = r.partyName || r.party || '';
-        const op = r.operatorName || r.entryBy || '-';
-        const wt = r.weightSummary || r.wt || '';
-        return `<tr>
-          <td>${escapeHtml(r.docNo)}</td>
-          <td>${escapeHtml(r.type)}</td>
-          <td>${escapeHtml(r.date)}</td>
-          <td>${escapeHtml(party)}</td>
-          <td>${escapeHtml(r.material)}</td>
-          <td>${escapeHtml(r.bags ?? 0)}</td>
-          <td>${escapeHtml(wt)}</td>
-          <td>₹${formatINR(r.amount)}</td>
-          <td>${escapeHtml(op)}</td>
-          <td>${escapeHtml(r.updatedBy || '-')}</td>
-          <td style="display:flex;gap:4px;">
-            <button type="button" class="secondary sm" data-mng-action="slip" data-key="${safeKey}" data-idx="${idx}">Slip</button>
-            <button type="button" class="secondary sm" data-mng-action="edit" data-key="${safeKey}" data-idx="${idx}">Edit</button>
-            <button type="button" class="danger sm" data-mng-action="delete" data-key="${safeKey}" data-idx="${idx}">Delete</button>
-          </td>
-        </tr>`;
-      }).join('');
-      const tbl = document.getElementById('manageTable');
-      tbl.innerHTML = head + `<tbody>${body || '<tr><td colspan="11">No entries found</td></tr>'}</tbody>`;
-      tbl._renderedRows = rows;
-    }
-
-    document.getElementById('manageTable').addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-mng-action]');
-      if (!btn) return;
-      const action = btn.getAttribute('data-mng-action');
-      const key = btn.getAttribute('data-key') || '';
-      const idx = Number(btn.getAttribute('data-idx'));
-      const tbl = document.getElementById('manageTable');
-      const rowFromList = (tbl && Array.isArray(tbl._renderedRows)) ? tbl._renderedRows[idx] : null;
-      const record = findEntryByKey(key) || rowFromList;
-      if (!record) return alert('రికార్డు దొరకలేదు. Sync Sheet నొక్కండి.');
-      const resolvedKey = getEntryKey(record);
-      if (action === 'slip') openSlip(record);
-      else if (action === 'edit') editEntry(resolvedKey);
-      else if (action === 'delete') deleteEntry(resolvedKey);
-    });
-
-    // ---- Fixed Windows-safe CSV Export ----
-    function exportExcelCSV(rows, filename) {
-      const headers = ['docNo','type','date','account','vehicleNo','driverName','mobileNo','invoiceNo','partyName','material','bags','bagWeight','weightSummary','billing','deliveredLocation','amount','remarks','operatorName','enteredByUsername','updatedBy'];
-      const lines = ['\uFEFF' + headers.join(',')].concat(
-        rows.map(r => headers.map(h => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(','))
-      );
-      const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast('CSV downloaded for Excel / Pen Drive');
-    }
-
-    function exportFilteredExcelCSV() {
-      if (!reportRows.length) return alert('ముందుగా Get Data కొట్టి రిపోర్ట్ లోడ్ చేయండి.');
-      exportExcelCSV(reportRows, 'nanda_filtered_report.csv');
-    }
-
-    async function downloadReportPDF() {
-      if (!reportRows.length) return alert('ముందుగా Get Data కొట్టి రిపోర్ట్ లోడ్ చేయండి.');
-      const logoInfo = await getLogoJpegInfo();
-      const t = document.getElementById('fltType').value;
-      const a = document.getElementById('fltAccount').value || 'All Branches';
-      const fD = document.getElementById('fltFromDate').value;
-      const tD = document.getElementById('fltToDate').value;
-      const d = (fD || tD) ? `${fD || 'Start'} to ${tD || 'Today'}` : 'All Dates';
-      const tot = computeReportTotals(reportRows);
-
-      // Single-page A4 Landscape fit (scales row height & font automatically if many rows)
-      const W = 842, H = 595, M = 18;
-      const tableW = W - M * 2; // 806pt
-      const totalRows = reportRows.length;
-
-      const hdrH = totalRows > 32 ? 42 : 50;
-      const hdrY = H - M - hdrH;
-      const thH = 20;
-      const thY = hdrY - 8 - thH;
-      const footH = 22;
-      const availH = thY - M - footH - 4;
-      const rowH = Math.max(10.5, Math.min(20, availH / Math.max(1, totalRows)));
-      const fontSize = rowH >= 16 ? 7.2 : (rowH >= 13 ? 6.2 : 5.2);
-      const headFontSize = rowH >= 14 ? 7.3 : 6.4;
-
-      const cmds = [];
-      const rect = (x, y, w, h, fillRgb, strokeRgb, lw = 0.5) => {
-        if (fillRgb) cmds.push(`${fillRgb[0]} ${fillRgb[1]} ${fillRgb[2]} rg ${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f`);
-        if (strokeRgb) cmds.push(`${strokeRgb[0]} ${strokeRgb[1]} ${strokeRgb[2]} RG ${lw} w ${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re S`);
-      };
-      const text = (font, size, x, y, str, rgb, align = 'left') => {
-        const esc = pdfEscape(str);
-        cmds.push('BT');
-        cmds.push(`/${font} ${size} Tf`);
-        cmds.push(`${rgb[0]} ${rgb[1]} ${rgb[2]} rg`);
-        if (align === 'right') {
-          const approxW = esc.length * size * 0.46;
-          cmds.push(`1 0 0 1 ${(x - approxW).toFixed(2)} ${y.toFixed(2)} Tm`);
-        } else {
-          cmds.push(`1 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)} Tm`);
-        }
-        cmds.push(`(${esc}) Tj`);
-        cmds.push('ET');
-      };
-
-      // Top Header Banner
-      rect(M, hdrY, tableW, hdrH, [0.04, 0.24, 0.36], null);
-      rect(M, hdrY, tableW, 3.5, [1, 0.6, 0.2], null);
-      let tx = M + 10;
-      if (logoInfo) {
-        const lSize = hdrH - 12;
-        rect(M + 8, hdrY + 6, lSize, lSize, [1, 1, 1], null);
-        cmds.push(`q ${(lSize - 2).toFixed(1)} 0 0 ${(lSize - 2).toFixed(1)} ${(M + 9).toFixed(1)} ${(hdrY + 7).toFixed(1)} cm /Logo Do Q`);
-        tx = M + lSize + 14;
-      }
-      text('F2', 13, tx, hdrY + hdrH - 19, 'NANDA NUTRITIONS — RECORDS REPORT (SINGLE PAGE)', [1, 1, 1]);
-      text('F1', 8, tx, hdrY + 10, `Type: ${t} | Branch: ${a} | Date: ${d}`, [0.84, 0.89, 0.94]);
-      text('F2', 8.5, M + tableW - 10, hdrY + hdrH / 2 - 3, `Page 1/1 | Total Rows: ${totalRows}`, [1, 0.6, 0.2], 'right');
-
-      // All 12 columns widths summing to 806pt
-      const colWidths = [46, 56, 40, 56, 64, 118, 116, 62, 34, 72, 76, 66];
-      const colX = [];
-      let curX = M;
-      for (let i = 0; i < colWidths.length; i++) {
-        colX.push(curX);
-        curX += colWidths[i];
-      }
-      const headers = ['Doc No', 'Invoice', 'Type', 'Date', 'Branch', 'Party', 'Material', 'Billing', 'Bags', 'Kgs/Tons', 'Amount', 'By'];
-
-      rect(M, thY, tableW, thH, [0.88, 0.91, 0.94], [0.55, 0.64, 0.72], 0.6);
-      headers.forEach((h, i) => {
-        const align = (i === 8 || i === 10) ? 'right' : 'left';
-        const px = align === 'right' ? (colX[i] + colWidths[i] - 3) : (colX[i] + 3);
-        text('F2', headFontSize, px, thY + thH / 2 - headFontSize * 0.35, h, [0.04, 0.24, 0.36], align);
-      });
-
-      const fitChars = (w, fs) => Math.max(3, Math.floor((w - 7) / (fs * 0.56)));
-
-      let ry = thY;
-      reportRows.forEach((r, idx) => {
-        ry -= rowH;
-        const bg = (idx % 2 === 1) ? [0.97, 0.98, 0.99] : [1, 1, 1];
-        rect(M, ry, tableW, rowH, bg, [0.78, 0.83, 0.88], 0.4);
-        const rawVals = [
-          String(r.docNo || '-'),
-          String(r.invoiceNo || '-'),
-          String(r.type || '-'),
-          String(r.date || '-').slice(0, 10),
-          String(r.account || '-'),
-          String(r.partyName || '-'),
-          String(r.material || '-'),
-          String(r.billing || '-'),
-          String(r.bags ?? 0),
-          String(r.weightSummary || '-'),
-          'Rs.' + formatINR(r.amount),
-          String(r.operatorName || '-')
-        ];
-        rawVals.forEach((v, i) => {
-          const maxC = fitChars(colWidths[i], fontSize);
-          const clipped = v.length > maxC ? v.slice(0, Math.max(1, maxC - 1)) + '.' : v;
-          const align = (i === 8 || i === 10) ? 'right' : 'left';
-          const px = align === 'right' ? (colX[i] + colWidths[i] - 3) : (colX[i] + 3);
-          text('F1', fontSize, px, ry + rowH / 2 - fontSize * 0.35, clipped, [0.08, 0.12, 0.16], align);
-        });
-      });
-
-      const footY = Math.max(M, ry - footH);
-      rect(M, footY, tableW, footH, [0.92, 0.95, 0.98], [0.04, 0.24, 0.36], 0.7);
-      text('F2', 7.5, colX[5] + 3, footY + 7, 'GRAND TOTAL', [0.04, 0.24, 0.36]);
-      text('F2', 7.5, colX[8] + colWidths[8] - 3, footY + 7, String(tot.bags), [0.04, 0.24, 0.36], 'right');
-      text('F2', 7.0, colX[9] + 3, footY + 7, `${tot.kg.toFixed(0)}kg / ${tot.tons.toFixed(2)}T`, [0.04, 0.24, 0.36]);
-      text('F2', 7.5, colX[10] + colWidths[10] - 3, footY + 7, 'Rs.' + formatINR(tot.amount), [0.04, 0.24, 0.36], 'right');
-
-      const blob = assembleVectorPdfBlob([cmds.join('
-')], logoInfo, true);
-      const fname = `nanda_report_${new Date().toISOString().slice(0, 10)}.pdf`;
-      const url = URL.createObjectURL(blob);
-      const aEl = document.createElement('a');
-      aEl.href = url;
-      aEl.download = fname;
-      document.body.appendChild(aEl);
-      aEl.click();
-      document.body.removeChild(aEl);
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
-      showToast(`Downloaded ${fname} (Single Page)`);
-    }
-
-
-    function buildReportHtmlTable() {
-      const tot = computeReportTotals(reportRows);
-      const t = document.getElementById('fltType').value;
-      const a = document.getElementById('fltAccount').value || 'All Branches';
-      const fD = document.getElementById('fltFromDate').value;
-      const tD = document.getElementById('fltToDate').value;
-      const d = (fD || tD) ? `${fD || 'Start'} to ${tD || 'Today'}` : 'All Dates';
-      const logoHtml = state.logo ? `<img src="${state.logo}" style="height:38px;max-width:110px;object-fit:contain;margin-right:10px;background:#fff;padding:2px;border-radius:4px;" />` : '';
-      const rowsHtml = reportRows.map(r => `
-        <tr>
-          <td>${escapeHtml(r.docNo)}</td>
-          <td>${escapeHtml(r.invoiceNo || '-')}</td>
-          <td>${escapeHtml(r.type)}</td>
-          <td>${escapeHtml(String(r.date || '').slice(0, 10))}</td>
-          <td>${escapeHtml(r.account || '-')}</td>
-          <td>${escapeHtml(r.partyName)}</td>
-          <td>${escapeHtml(r.material)}</td>
-          <td>${escapeHtml(r.billing || '-')}</td>
-          <td style="text-align:right;">${r.bags}</td>
-          <td>${escapeHtml(r.weightSummary)}</td>
-          <td style="text-align:right;">₹${formatINR(r.amount)}</td>
-          <td>${escapeHtml(r.operatorName || '-')}</td>
-        </tr>`).join('');
-      return `
-        <div style="background:#0b3c5d;color:#fff;padding:10px 14px;border-radius:5px;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #ff9933;">
-          <div style="display:flex;align-items:center;">${logoHtml}<div><div style="font-size:17px;font-weight:800;">NANDA NUTRITIONS — RECORDS REPORT</div><div style="font-size:11.5px;color:#d6e4f0;">Type: ${escapeHtml(t)} | Branch: ${escapeHtml(a)} | Date: ${escapeHtml(d)}</div></div></div>
-          <div style="font-size:12px;font-weight:700;color:#ff9933;">Total Rows: ${reportRows.length}</div>
-        </div>
-        <div style="overflow-x:auto;margin-top:10px;">
-          <table style="font-size:11px;width:100%;border-collapse:collapse;">
-            <thead><tr><th>Doc No</th><th>Invoice No</th><th>Type</th><th>Date</th><th>Branch</th><th>Party</th><th>Material</th><th>Billing</th><th style="text-align:right;">Bags</th><th>Kgs/Tons</th><th style="text-align:right;">Amount ₹</th><th>Entry By</th></tr></thead>
-            <tbody>${rowsHtml}</tbody>
-            <tfoot>
-              <tr style="background:#eef3f7;font-weight:700;color:#0b3c5d;">
-                <td colspan="8" style="text-align:right;">GRAND TOTAL</td>
-                <td style="text-align:right;">${tot.bags}</td>
-                <td>${tot.kg.toFixed(1)} kg / ${tot.tons.toFixed(3)} T</td>
-                <td style="text-align:right;">₹${formatINR(tot.amount)}</td>
-                <td></td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>`;
-    }
-
-    function viewReportModal() {
-      if (!reportRows.length) return alert('ముందుగా Get Data కొట్టి రిపోర్ట్ లోడ్ చేయండి.');
-      document.getElementById('printArea').innerHTML = buildReportHtmlTable() + `
-        <div class="no-print" style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
-          <button type="button" class="warning" onclick="window.print()">Print</button>
-          <button type="button" class="success" onclick="downloadReportPDF()">Download PDF</button>
-          <button type="button" class="secondary" onclick="closeSlip()">Close</button>
-        </div>`;
-      document.getElementById('slipModal').classList.add('open');
-    }
-
-    function printReportView() {
-      if (!reportRows.length) return alert('ముందుగా Get Data కొట్టి రిపోర్ట్ లోడ్ చేయండి.');
-      viewReportModal();
-      setTimeout(() => window.print(), 250);
-    }
-
-    document.addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-slip-key]');
-      if (!btn) return;
-      const key = btn.getAttribute('data-slip-key') || '';
-      const rec = findEntryByKey(key);
-      if (rec) openSlip(rec);
-    });
-
-    function renderAll() {
-      renderLogo(); renderMasterDropdowns(); renderKPIs();
-      renderRecentTable('recentGrTable', state.entries.filter(x => x.type === 'INWARD'));
-      renderRecentTable('recentDcTable', state.entries.filter(x => x.type === 'OUTWARD'));
-      renderMaster(); renderReportsTable(); renderManageTable(); renderUsersTable();
+      } catch (e) { if (showMsg) showToast('Offline / Local Mode'); }
     }
 
     document.getElementById('date').value = new Date().toISOString().slice(0, 10);
     calcWeight(); renderAll(); applyRoleUI();
-    if (currentUser) scheduleAutoLogout();
-    updateSessionTimerBadge();
-    setInterval(() => {
-      if (currentUser && currentUser.loginAt) {
-        updateSessionTimerBadge();
-      }
-    }, 1000);
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && currentUser && currentUser.loginAt) {
-        updateSessionTimerBadge();
-      }
-    });
     if (CLOUD_API_URL) syncFromCloud(false);
-
-    // ---- Input-Anchored Master Auto-Suggest (Fixes Sideways/Off-Position Popup) ----
-    (function initMasterSuggest() {
-      const menu = document.getElementById('suggestMenu');
-      if (!menu) return;
-      let activeInput = null;
-      let matches = [];
-      let activeIdx = -1;
-
-      function getItemsForCategory(cat) {
-        const list = (state.master && state.master[cat]) || [];
-        return list.map(item => typeof item === 'string' ? item : (item.name || '')).filter(Boolean);
-      }
-
-      function positionMenu(inp) {
-        if (!inp) return;
-        const rect = inp.getBoundingClientRect();
-        const menuW = Math.max(rect.width, 260);
-        const vw = window.innerWidth || document.documentElement.clientWidth;
-        const vh = window.innerHeight || document.documentElement.clientHeight;
-        let left = rect.left;
-        if (left + menuW > vw - 12) left = Math.max(12, vw - menuW - 12);
-        const spaceBelow = vh - rect.bottom - 12;
-        const menuH = Math.min(240, Math.max(90, matches.length * 38 + 8));
-        let top = rect.bottom + 4;
-        if (spaceBelow < 130 && rect.top > 180) {
-          top = Math.max(12, rect.top - menuH - 4);
-        }
-        menu.style.width = `${Math.min(menuW, vw - 24)}px`;
-        menu.style.left = `${left}px`;
-        menu.style.top = `${top}px`;
-      }
-
-      function closeMenu() {
-        menu.classList.remove('open');
-        menu.innerHTML = '';
-        activeInput = null;
-        matches = [];
-        activeIdx = -1;
-      }
-
-      function renderMenu(inp) {
-        const cat = inp.getAttribute('data-suggest-cat');
-        if (!cat) return closeMenu();
-        const q = String(inp.value || '').trim().toLowerCase();
-        const all = getItemsForCategory(cat);
-        matches = q ? all.filter(name => name.toLowerCase().includes(q)) : all.slice(0, 25);
-        if (!matches.length) return closeMenu();
-        activeInput = inp;
-        activeIdx = 0;
-        menu.innerHTML = matches.map((name, i) =>
-          `<div class="suggest-item${i === 0 ? ' active' : ''}" data-idx="${i}">${escapeHtml(name)}</div>`
-        ).join('');
-        positionMenu(inp);
-        menu.classList.add('open');
-      }
-
-      menu.addEventListener('mousedown', (e) => {
-        const item = e.target.closest('.suggest-item');
-        if (!item || !activeInput) return;
-        e.preventDefault();
-        const idx = Number(item.getAttribute('data-idx'));
-        if (matches[idx] !== undefined) {
-          activeInput.value = matches[idx];
-          activeInput.dispatchEvent(new Event('change', { bubbles: true }));
-        }
-        closeMenu();
-      });
-
-      document.addEventListener('focusin', (e) => {
-        const inp = e.target.closest('input[data-suggest-cat]');
-        if (inp) renderMenu(inp);
-      });
-
-      document.addEventListener('input', (e) => {
-        const inp = e.target.closest('input[data-suggest-cat]');
-        if (inp) renderMenu(inp);
-      });
-
-      document.addEventListener('keydown', (e) => {
-        if (!menu.classList.contains('open') || !activeInput) return;
-        if (e.key === 'ArrowDown') {
-          e.preventDefault();
-          activeIdx = (activeIdx + 1) % matches.length;
-          menu.querySelectorAll('.suggest-item').forEach((el, i) => {
-            const on = i === activeIdx;
-            el.classList.toggle('active', on);
-            if (on) el.scrollIntoView({ block: 'nearest' });
-          });
-        } else if (e.key === 'ArrowUp') {
-          e.preventDefault();
-          activeIdx = (activeIdx - 1 + matches.length) % matches.length;
-          menu.querySelectorAll('.suggest-item').forEach((el, i) => {
-            const on = i === activeIdx;
-            el.classList.toggle('active', on);
-            if (on) el.scrollIntoView({ block: 'nearest' });
-          });
-        } else if (e.key === 'Enter' && activeIdx >= 0 && matches[activeIdx]) {
-          e.preventDefault();
-          activeInput.value = matches[activeIdx];
-          activeInput.dispatchEvent(new Event('change', { bubbles: true }));
-          closeMenu();
-        } else if (e.key === 'Escape') {
-          closeMenu();
-        }
-      });
-
-      document.addEventListener('click', (e) => {
-        if (e.target.closest('#suggestMenu') || e.target.closest('input[data-suggest-cat]')) return;
-        closeMenu();
-      });
-
-      window.addEventListener('scroll', () => {
-        if (menu.classList.contains('open') && activeInput) positionMenu(activeInput);
-      }, true);
-      window.addEventListener('resize', () => {
-        if (menu.classList.contains('open') && activeInput) positionMenu(activeInput);
-      });
-    })();
-
   </script>
 </body>
 </html>

@@ -383,12 +383,15 @@
             <div class="field"><label>Invoice / DC Ref No *</label><input type="text" id="invoiceNo" required /></div>
             <div class="field"><label>Party Name *</label><input type="text" id="partyName" data-suggest-cat="parties" placeholder="Select from Master" required /></div>
             <div class="field"><label>Material *</label><input type="text" id="material" data-suggest-cat="materials" placeholder="Select from Master" required /></div>
-            <div class="field"><label>Bags *</label><input type="number" id="bags" min="1" oninput="calcWeight()" required /></div>
+            <div class="field"><label>Bags *</label><input type="number" id="bags" min="1" oninput="onBagsInput()" required /></div>
             <div class="field"><label>Bag Weight (kg) *</label><input type="number" id="bagWeight" value="50" min="1" oninput="calcWeight()" required /></div>
             <div class="field"><label>Total Weight (kg / Tons)</label><input type="text" id="weightSummary" readonly /></div>
             <div class="field"><label>Billing *</label><input type="text" id="billing" data-suggest-cat="billings" placeholder="Select from Master" required /></div>
             <div class="field"><label>Delivered Location *</label><input type="text" id="deliveredLocation" data-suggest-cat="locations" placeholder="Select from Master" required /></div>
-            <div class="field"><label>Amount (₹) *</label><input type="number" id="amount" step="0.01" min="0.01" oninput="previewAmountWords()" required /><div class="hint" id="amountWordsPreview"></div></div>
+            <div class="field"><label>Amount (₹) *</label><input type="number" id="amount" step="0.01" min="0.01" oninput="onAmountOrBagsInput()" required /><div class="hint" id="amountWordsPreview"></div></div>
+            <div class="field"><label>Bag Rate (₹ / Bag)</label><input type="number" id="bagRate" step="0.01" min="0" oninput="onBagRateInput()" readonly /></div>
+            <div class="field"><label>Rate Mode (Edit)</label><select id="rateMode" onchange="onRateModeChange()"><option value="AUTO">AUTO (Bag Rate × Bags)</option><option value="MANUAL">MANUAL (Edit Rate)</option></select></div>
+            <div class="field"><label>Verification Status *</label><select id="verificationStatus"><option value="Processing">Processing</option><option value="Pending">Pending</option><option value="Verified">Verified</option></select></div>
             <div class="field"><label>Remarks *</label><input type="text" id="remarks" required /></div>
             <div class="field"><label>Entry By</label><input type="text" id="operatorName" readonly /></div>
           </div>
@@ -414,6 +417,7 @@
           <div class="field"><label>Party</label><select id="fltParty"><option value="">-- All Parties --</option></select></div>
           <div class="field"><label>Material</label><select id="fltMaterial"><option value="">-- All Materials --</option></select></div>
           <div class="field"><label>Billing</label><select id="fltBilling"><option value="">-- All Billings --</option></select></div>
+          <div class="field"><label>Status</label><select id="fltStatus"><option value="">-- All Status --</option><option value="Processing">Processing</option><option value="Pending">Pending</option><option value="Verified">Verified</option></select></div>
           <div class="field"><label>Search</label><input type="text" id="fltSearch" placeholder="Doc / Vehicle / Driver" /></div>
           <button type="button" class="success" onclick="getReportData()">Get Data</button>
           <button type="button" class="secondary" onclick="clearFilters()">Clear</button>
@@ -468,6 +472,7 @@
           </div>
           <div class="field"><label>Date</label><input type="date" id="mngDate" onchange="renderManageTable()" /></div>
           <div class="field"><label>Party Name (List)</label><select id="mngParty" onchange="renderManageTable()"><option value="">-- All Parties --</option></select></div>
+          <div class="field"><label>Status</label><select id="mngStatus" onchange="renderManageTable()"><option value="">-- All Status --</option><option value="Processing">Processing</option><option value="Pending">Pending</option><option value="Verified">Verified</option></select></div>
           <div class="field"><label>Search</label><input type="text" id="mngSearch" placeholder="Doc No / Driver / Entry By" oninput="renderManageTable()" /></div>
           <button type="button" class="secondary" onclick="clearManageFilters()">Clear</button>
         </div>
@@ -970,6 +975,79 @@
       renderLogo();
     }
 
+
+    let isEditingRecord = false;
+    let lockedEditBagRate = 0;
+
+    function getRateMode() {
+      const el = document.getElementById('rateMode');
+      return el ? el.value : 'AUTO';
+    }
+
+    function syncBagRateReadonly() {
+      const rateEl = document.getElementById('bagRate');
+      if (!rateEl) return;
+      if (!isEditingRecord) {
+        rateEl.readOnly = true;
+        return;
+      }
+      rateEl.readOnly = (getRateMode() !== 'MANUAL');
+    }
+
+    function onRateModeChange() {
+      syncBagRateReadonly();
+      if (isEditingRecord && getRateMode() === 'AUTO') {
+        const bags = Number(document.getElementById('bags').value || 0);
+        const rate = Number(document.getElementById('bagRate').value || lockedEditBagRate || 0);
+        if (bags > 0 && rate > 0) {
+          document.getElementById('amount').value = (bags * rate).toFixed(2);
+          previewAmountWords();
+        }
+      }
+    }
+
+    function onBagsInput() {
+      calcWeight();
+      const bags = Number(document.getElementById('bags').value || 0);
+      const amtEl = document.getElementById('amount');
+      const rateEl = document.getElementById('bagRate');
+      if (!bags) return;
+      if (isEditingRecord) {
+        const mode = getRateMode();
+        const rate = Number((rateEl && rateEl.value) || lockedEditBagRate || 0);
+        if (mode === 'AUTO' && rate > 0) {
+          amtEl.value = (bags * rate).toFixed(2);
+          previewAmountWords();
+        } else if (amtEl.value) {
+          rateEl.value = (Number(amtEl.value) / bags).toFixed(2);
+        }
+      } else if (amtEl && Number(amtEl.value) > 0 && rateEl) {
+        rateEl.value = (Number(amtEl.value) / bags).toFixed(2);
+      }
+    }
+
+    function onAmountOrBagsInput() {
+      previewAmountWords();
+      const bags = Number(document.getElementById('bags').value || 0);
+      const amt = Number(document.getElementById('amount').value || 0);
+      const rateEl = document.getElementById('bagRate');
+      if (!rateEl) return;
+      if (!isEditingRecord || getRateMode() === 'MANUAL') {
+        rateEl.value = bags > 0 ? (amt / bags).toFixed(2) : '';
+      }
+    }
+
+    function onBagRateInput() {
+      if (!isEditingRecord || getRateMode() !== 'MANUAL') return;
+      const bags = Number(document.getElementById('bags').value || 0);
+      const rate = Number(document.getElementById('bagRate').value || 0);
+      lockedEditBagRate = rate;
+      if (bags > 0) {
+        document.getElementById('amount').value = (bags * rate).toFixed(2);
+        previewAmountWords();
+      }
+    }
+
     function calcWeight() {
       const bags = Number(document.getElementById('bags').value || 0);
       const wt = Number(document.getElementById('bagWeight').value || 0);
@@ -1100,6 +1178,10 @@
 document.getElementById('date').value = new Date().toISOString().slice(0, 10);
       document.getElementById('bagWeight').value = 50;
       document.getElementById('amountWordsPreview').textContent = '';
+      if (document.getElementById('bagRate')) document.getElementById('bagRate').value = '';
+      if (document.getElementById('rateMode')) document.getElementById('rateMode').value = 'AUTO';
+      if (document.getElementById('verificationStatus')) document.getElementById('verificationStatus').value = 'Processing';
+      isEditingRecord = false; lockedEditBagRate = 0; syncBagRateReadonly();
       if (currentUser) document.getElementById('operatorName').value = currentUser.name;
       calcWeight();
       if (clearTypeEdit) {
@@ -1163,6 +1245,9 @@ document.getElementById('date').value = new Date().toISOString().slice(0, 10);
         bags: Number(document.getElementById('bags').value || 0), bagWeight: Number(document.getElementById('bagWeight').value || 0),
         weightSummary: document.getElementById('weightSummary').value.trim(), billing: document.getElementById('billing').value,
         deliveredLocation: document.getElementById('deliveredLocation').value, amount: Number(document.getElementById('amount').value || 0),
+        bagRate: Number((document.getElementById('bagRate') && document.getElementById('bagRate').value) || (Number(document.getElementById('bags').value || 0) ? (Number(document.getElementById('amount').value || 0) / Number(document.getElementById('bags').value || 1)) : 0)),
+        rateMode: getRateMode(),
+        verificationStatus: (document.getElementById('verificationStatus') && document.getElementById('verificationStatus').value) || 'Processing',
         remarks: document.getElementById('remarks').value.trim(),
         operatorName: existing ? existing.operatorName : currentUser.name,
         enteredByUsername: existing ? (existing.enteredByUsername || '') : currentUser.username,
@@ -1206,6 +1291,13 @@ document.getElementById('date').value = new Date().toISOString().slice(0, 10);
       document.getElementById('amount').value = r.amount ?? 0;
       document.getElementById('remarks').value = r.remarks || '';
       document.getElementById('operatorName').value = r.operatorName || currentUser.name;
+      isEditingRecord = true;
+      const computedRate = (r.bagRate !== undefined && r.bagRate !== null && Number(r.bagRate) > 0) ? Number(r.bagRate) : (Number(r.bags || 0) ? Number(r.amount || 0) / Number(r.bags || 1) : 0);
+      lockedEditBagRate = computedRate;
+      if (document.getElementById('bagRate')) document.getElementById('bagRate').value = computedRate ? computedRate.toFixed(2) : '';
+      if (document.getElementById('rateMode')) document.getElementById('rateMode').value = (r.rateMode === 'MANUAL') ? 'MANUAL' : 'AUTO';
+      if (document.getElementById('verificationStatus')) document.getElementById('verificationStatus').value = r.verificationStatus || 'Processing';
+      syncBagRateReadonly();
       previewAmountWords();
       renderMasterDropdowns({ account: r.account, partyName: r.partyName, material: r.material, billing: r.billing, deliveredLocation: r.deliveredLocation });
     }
@@ -1390,6 +1482,7 @@ document.getElementById('date').value = new Date().toISOString().slice(0, 10);
           <div><strong>Invoice No:</strong> ${escapeHtml(r.invoiceNo || '-')}</div><div><strong>Driver:</strong> ${escapeHtml(r.driverName)} (${escapeHtml(r.mobileNo || '-')})</div>
           <div><strong>Billing:</strong> ${escapeHtml(r.billing || '-')}</div><div><strong>Location:</strong> ${escapeHtml(r.deliveredLocation || '-')}</div>
           <div><strong>Account / Branch:</strong> ${escapeHtml(r.account || '-')}</div><div><strong>Entry By:</strong> ${escapeHtml(r.operatorName || '-')}</div>
+          <div><strong>Bag Rate:</strong> ₹${formatINR((r.bagRate !== undefined && Number(r.bagRate) > 0) ? r.bagRate : (Number(r.bags || 0) ? Number(r.amount || 0) / Number(r.bags || 1) : 0))} (${escapeHtml(r.rateMode || 'AUTO')})</div><div><strong>Status:</strong> <strong>${escapeHtml(r.verificationStatus || 'Processing')}</strong></div>
         </div>
         <table style="margin-top:8px;">
           <thead><tr><th>Material</th><th>Bags</th><th>Bag Wt</th><th>Kgs / Tons</th><th>Amount (₹)</th></tr></thead>
@@ -1755,9 +1848,9 @@ stream
     }
 
     function renderRecentTable(id, rows) {
-      const head = '<thead><tr><th>Doc No</th><th>Date</th><th>Account</th><th>Vehicle No</th><th>Party</th><th>Material</th><th>Bags</th><th>Kgs/Tons</th><th>Amount ₹</th><th>Entry By</th><th>Slip</th></tr></thead>';
+      const head = '<thead><tr><th>Doc No</th><th>Date</th><th>Account</th><th>Vehicle No</th><th>Party</th><th>Material</th><th>Bags</th><th>Rate ₹</th><th>Kgs/Tons</th><th>Amount ₹</th><th>Status</th><th>Entry By</th><th>Slip</th></tr></thead>';
       const body = rows.slice(0, 8).map(r => `
-        <tr><td>${escapeHtml(r.docNo)}</td><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.account || '-')}</td><td>${escapeHtml(r.vehicleNo || '-')}</td><td>${escapeHtml(r.partyName)}</td><td>${escapeHtml(r.material)}</td><td>${r.bags}</td><td>${escapeHtml(r.weightSummary)}</td><td>₹${formatINR(r.amount)}</td><td>${escapeHtml(r.operatorName || '-')}</td>
+        <tr><td>${escapeHtml(r.docNo)}</td><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.account || '-')}</td><td>${escapeHtml(r.vehicleNo || '-')}</td><td>${escapeHtml(r.partyName)}</td><td>${escapeHtml(r.material)}</td><td>${r.bags}</td><td>₹${formatINR((r.bagRate !== undefined && Number(r.bagRate) > 0) ? r.bagRate : (Number(r.bags || 0) ? Number(r.amount || 0) / Number(r.bags || 1) : 0))}</td><td>${escapeHtml(r.weightSummary)}</td><td>₹${formatINR(r.amount)}</td><td>${escapeHtml(r.verificationStatus || 'Processing')}</td><td>${escapeHtml(r.operatorName || '-')}</td>
         <td><button type="button" class="secondary sm" data-slip-key="${escapeHtml(getEntryKey(r))}">Slip</button></td></tr>
       `).join('');
       document.getElementById(id).innerHTML = head + `<tbody>${body || '<tr><td colspan="11">No entries yet</td></tr>'}</tbody>`;
@@ -1836,10 +1929,10 @@ stream
     }
 
     function getReportData() {
-      const t = document.getElementById('fltType').value, a = document.getElementById('fltAccount').value, fromD = document.getElementById('fltFromDate').value, toD = document.getElementById('fltToDate').value, p = document.getElementById('fltParty').value, m = document.getElementById('fltMaterial').value, b = document.getElementById('fltBilling').value, s = document.getElementById('fltSearch').value.trim().toLowerCase();
+      const t = document.getElementById('fltType').value, a = document.getElementById('fltAccount').value, fromD = document.getElementById('fltFromDate').value, toD = document.getElementById('fltToDate').value, p = document.getElementById('fltParty').value, m = document.getElementById('fltMaterial').value, b = document.getElementById('fltBilling').value, st = document.getElementById('fltStatus') ? document.getElementById('fltStatus').value : '', s = document.getElementById('fltSearch').value.trim().toLowerCase();
       reportRows = state.entries.filter(r => {
         if (t !== 'ALL' && r.type !== t) return false; if (a && r.account !== a) return false; if (fromD && r.date < fromD) return false; if (toD && r.date > toD) return false;
-        if (p && r.partyName !== p) return false; if (m && r.material !== m) return false; if (b && r.billing !== b) return false;
+        if (p && r.partyName !== p) return false; if (m && r.material !== m) return false; if (b && r.billing !== b) return false; if (st && (r.verificationStatus || 'Processing') !== st) return false;
         if (s && !`${r.docNo} ${r.account} ${r.vehicleNo} ${r.driverName} ${r.material} ${r.invoiceNo} ${r.operatorName}`.toLowerCase().includes(s)) return false;
         return true;
       });
@@ -1861,8 +1954,8 @@ stream
 
     function renderReportsTable() {
       renderMaterialSummary();
-      const head = '<thead><tr><th>Doc No</th><th>Invoice No</th><th>Type</th><th>Date</th><th>Branch</th><th>Party</th><th>Material</th><th>Billing</th><th>Bags</th><th>Kgs/Tons</th><th>Amount ₹</th><th>Entry By</th><th>Slip</th></tr></thead>';
-      const body = reportRows.map(r => `<tr><td>${escapeHtml(r.docNo)}</td><td>${escapeHtml(r.invoiceNo || '-')}</td><td>${escapeHtml(r.type)}</td><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.account || '-')}</td><td>${escapeHtml(r.partyName)}</td><td>${escapeHtml(r.material)}</td><td>${escapeHtml(r.billing || '-')}</td><td>${r.bags}</td><td>${escapeHtml(r.weightSummary)}</td><td>₹${formatINR(r.amount)}</td><td>${escapeHtml(r.operatorName || '-')}</td><td><button type="button" class="secondary sm" data-slip-key="${escapeHtml(getEntryKey(r))}">Slip</button></td></tr>`).join('');
+      const head = '<thead><tr><th>Doc No</th><th>Invoice No</th><th>Type</th><th>Date</th><th>Branch</th><th>Party</th><th>Material</th><th>Billing</th><th>Bags</th><th>Rate ₹</th><th>Kgs/Tons</th><th>Amount ₹</th><th>Status</th><th>Entry By</th><th>Slip</th></tr></thead>';
+      const body = reportRows.map(r => `<tr><td>${escapeHtml(r.docNo)}</td><td>${escapeHtml(r.invoiceNo || '-')}</td><td>${escapeHtml(r.type)}</td><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.account || '-')}</td><td>${escapeHtml(r.partyName)}</td><td>${escapeHtml(r.material)}</td><td>${escapeHtml(r.billing || '-')}</td><td>${r.bags}</td><td>₹${formatINR((r.bagRate !== undefined && Number(r.bagRate) > 0) ? r.bagRate : (Number(r.bags || 0) ? Number(r.amount || 0) / Number(r.bags || 1) : 0))}</td><td>${escapeHtml(r.weightSummary)}</td><td>₹${formatINR(r.amount)}</td><td>${escapeHtml(r.verificationStatus || 'Processing')}</td><td>${escapeHtml(r.operatorName || '-')}</td><td><button type="button" class="secondary sm" data-slip-key="${escapeHtml(getEntryKey(r))}">Slip</button></td></tr>`).join('');
       const tot = computeReportTotals(reportRows);
       const foot = reportRows.length ? `<tfoot><tr style="background:#eef3f7;font-weight:700;color:#0b3c5d;"><td colspan="8" style="text-align:right;">GRAND TOTAL</td><td>${tot.bags}</td><td>${tot.kg.toFixed(1)} kg / ${tot.tons.toFixed(3)} T</td><td>₹${formatINR(tot.amount)}</td><td colspan="2"></td></tr></tfoot>` : '';
       document.getElementById('reportsTable').innerHTML = head + `<tbody>${body || '<tr><td colspan="13">Get Data బటన్ నొక్కండి లేదా రికార్డులు లేవు</td></tr>'}</tbody>` + foot;
@@ -1898,17 +1991,17 @@ stream
     }
 
     function renderManageTable() {
-      const t = document.getElementById('mngType').value, d = document.getElementById('mngDate').value, p = document.getElementById('mngParty').value, s = document.getElementById('mngSearch').value.trim().toLowerCase();
+      const t = document.getElementById('mngType').value, d = document.getElementById('mngDate').value, p = document.getElementById('mngParty').value, st = document.getElementById('mngStatus') ? document.getElementById('mngStatus').value : '', s = document.getElementById('mngSearch').value.trim().toLowerCase();
       const rows = state.entries.filter(r => {
         const party = r.partyName || r.party || '';
         const op = r.operatorName || r.entryBy || '';
         const wt = r.weightSummary || r.wt || '';
         return (t === 'ALL' || r.type === t) &&
           (!d || r.date === d) &&
-          (!p || party === p) &&
+          (!p || party === p) && (!st || (r.verificationStatus || 'Processing') === st) &&
           (!s || `${r.docNo} ${r.account} ${r.vehicleNo} ${r.driverName || r.driver || ''} ${r.material} ${r.invoiceNo || ''} ${op}`.toLowerCase().includes(s));
       });
-      const head = '<thead><tr><th>Doc No</th><th>Type</th><th>Date</th><th>Party</th><th>Material</th><th>Bags</th><th>Kgs/Tons</th><th>Amount ₹</th><th>Entry By</th><th>Updated By</th><th>Actions</th></tr></thead>';
+      const head = '<thead><tr><th>Doc No</th><th>Type</th><th>Date</th><th>Party</th><th>Material</th><th>Bags</th><th>Rate ₹</th><th>Kgs/Tons</th><th>Amount ₹</th><th>Status</th><th>Entry By</th><th>Updated By</th><th>Actions</th></tr></thead>';
       const body = rows.map((r, idx) => {
         const key = getEntryKey(r);
         const safeKey = escapeHtml(key);
@@ -1922,8 +2015,10 @@ stream
           <td>${escapeHtml(party)}</td>
           <td>${escapeHtml(r.material)}</td>
           <td>${escapeHtml(r.bags ?? 0)}</td>
+          <td>₹${formatINR((r.bagRate !== undefined && Number(r.bagRate) > 0) ? r.bagRate : (Number(r.bags || 0) ? Number(r.amount || 0) / Number(r.bags || 1) : 0))}</td>
           <td>${escapeHtml(wt)}</td>
           <td>₹${formatINR(r.amount)}</td>
+          <td>${escapeHtml(r.verificationStatus || 'Processing')}</td>
           <td>${escapeHtml(op)}</td>
           <td>${escapeHtml(r.updatedBy || '-')}</td>
           <td style="display:flex;gap:4px;">
@@ -1956,7 +2051,7 @@ stream
 
     // ---- Fixed Windows-safe CSV Export ----
     function exportExcelCSV(rows, filename) {
-      const headers = ['docNo','type','date','account','vehicleNo','driverName','mobileNo','invoiceNo','partyName','material','bags','bagWeight','weightSummary','billing','deliveredLocation','amount','remarks','operatorName','enteredByUsername','updatedBy'];
+      const headers = ['docNo','type','date','account','vehicleNo','driverName','mobileNo','invoiceNo','partyName','material','bags','bagWeight','weightSummary','billing','deliveredLocation','amount','bagRate','rateMode','verificationStatus','remarks','operatorName','enteredByUsername','updatedBy'];
       const lines = ['\uFEFF' + headers.join(',')].concat(
         rows.map(r => headers.map(h => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(','))
       );

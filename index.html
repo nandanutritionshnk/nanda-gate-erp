@@ -536,7 +536,7 @@
 
   <script>
     const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbxG2ERUnU9tErtortKO2T6fh9PMk57R-bQ23osqHxQGbu1s9ZQdSBa4Sw4E17kKhHIdzw/exec';
-    const STORAGE_KEY = 'NANDA_PORTAL_STATE_V13';
+    const STORAGE_KEY = 'NANDA_PORTAL_STATE_V14';
     const SESSION_KEY = 'NANDA_PORTAL_SESSION_V12';
 
     const defaultMaster = { accounts: [], parties: [], materials: [], billings: [], locations: [] };
@@ -1476,31 +1476,18 @@
       }));
       const totalObjs = nextId;
 
-      pushStr('%PDF-1.4
-');
+      pushStr('%PDF-1.4\n');
       offsets.push(curLen);
-      pushStr('1 0 obj
-<< /Type /Catalog /Pages 2 0 R >>
-endobj
-');
+      pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
 
       offsets.push(curLen);
-      pushStr(`2 0 obj
-<< /Type /Pages /Kids [${pageObjs.map(p => `${p.pageId} 0 R`).join(' ')}] /Count ${pageObjs.length} >>
-endobj
-`);
+      pushStr(`2 0 obj\n<< /Type /Pages /Kids [${pageObjs.map(p => `${p.pageId} 0 R`).join(' ')}] /Count ${pageObjs.length} >>\nendobj\n`);
 
       offsets.push(curLen);
-      pushStr('3 0 obj
-<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
-endobj
-');
+      pushStr('3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n');
 
       offsets.push(curLen);
-      pushStr('4 0 obj
-<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
-endobj
-');
+      pushStr('4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n');
 
       if (logoObjId) {
         offsets.push(curLen);
@@ -1511,10 +1498,7 @@ stream
         pushStr(hdr);
         parts.push(logoInfo.bytes);
         curLen += logoInfo.bytes.length;
-        pushStr('
-endstream
-endobj
-');
+        pushStr('\nendstream\nendobj\n');
       }
 
       const xobjRes = logoObjId ? ` /XObject << /Logo ${logoObjId} 0 R >>` : '';
@@ -1534,26 +1518,15 @@ stream
 `);
         parts.push(sBytes);
         curLen += sBytes.length;
-        pushStr('
-endstream
-endobj
-');
+        pushStr('\nendstream\nendobj\n');
       }
 
       const xrefStart = curLen;
-      pushStr(`xref
-0 ${totalObjs}
-0000000000 65535 f 
-`);
+      pushStr(`xref\n0 ${totalObjs}\n0000000000 65535 f \n`);
       for (let id = 1; id < totalObjs; id++) {
-        pushStr(String(offsets[id]).padStart(10, '0') + ' 00000 n 
-');
+        pushStr(String(offsets[id]).padStart(10, '0') + ' 00000 n \n');
       }
-      pushStr(`trailer
-<< /Size ${totalObjs} /Root 1 0 R >>
-startxref
-${xrefStart}
-%%EOF`);
+      pushStr(`trailer\n<< /Size ${totalObjs} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
       return new Blob(parts, { type: 'application/pdf' });
     }
 
@@ -1684,8 +1657,7 @@ ${xrefStart}
         text('F1', 9.5, sx + sw / 2, signY - 15, label, [0.2, 0.25, 0.3], 'center');
       });
 
-      return cmds.join('
-');
+      return cmds.join('\n');
     }
 
     async function downloadSlipPDFById(key) {
@@ -1759,7 +1731,7 @@ ${xrefStart}
     function downloadBackupJSON() {
       const payload = JSON.stringify({
         app: 'NANDA_NUTRITIONS_PORTAL',
-        version: 'V13',
+        version: 'V14',
         exportedAt: new Date().toISOString(),
         state: state
       }, null, 2);
@@ -2027,8 +1999,7 @@ ${xrefStart}
           text('F2', 8, cols[8] + 3, ry + 8, `${tot.kg.toFixed(0)}kg/${tot.tons.toFixed(2)}T`, [0.04, 0.24, 0.36]);
           text('F2', 8.5, cols[9] + 3, ry + 8, 'Rs.' + formatINR(tot.amount), [0.04, 0.24, 0.36]);
         }
-        pages.push(cmds.join('
-'));
+        pages.push(cmds.join('\n'));
       }
 
       const blob = assembleVectorPdfBlob(pages, logoInfo, true);

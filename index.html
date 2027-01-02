@@ -241,7 +241,7 @@
         </div>
         <button type="submit" class="success" style="width:100%;" id="loginSubmitBtn">Login as Admin</button>
         <div class="login-note">
-          <strong>అడ్మిన్:</strong> <code>admin</code> / <code>admin123</code><br/>
+          <strong>అడ్మిన్:</strong> <code>admin</code> / <code>admin123</code> <button type="button" class="secondary sm" style="margin-left:6px;" onclick="resetAdminDefaultLogin()">Reset Default</button><br/>
           <strong>ఆపరేటర్:</strong> పైన డ్రాప్‌డౌన్‌లో <strong>ఆపరేటర్ (Operator)</strong> ఎంచుకొని Users ట్యాబ్‌లో Admin సెట్ చేసిన Username &amp; Password తో లాగిన్ అవ్వండి.
         </div>
       </form>
@@ -743,29 +743,33 @@
       btn.disabled = true;
 
       try {
+        const uNorm = u.toLowerCase();
+        const foundLocalAdmin = state.users.find(x =>
+          String(x.role || '').toUpperCase() === 'ADMIN' &&
+          String(x.username || '').trim().toLowerCase() === uNorm &&
+          String(x.password || '') === p &&
+          x.active !== false
+        );
+
         if (role === 'ADMIN') {
-          const foundLocalAdmin = state.users.find(x =>
-            String(x.role || '').toUpperCase() === 'ADMIN' &&
-            String(x.username || '').trim().toLowerCase() === u.toLowerCase() &&
-            String(x.password || '') === p &&
-            x.active !== false
-          );
           let loggedUser = null;
-          // Try cloud login first for master admin; fallback to local so site always opens reliably on Windows
-          try {
-            const session = await cloudLogin(p);
-            if (u.toLowerCase() === 'admin' || u.toLowerCase() === 'master admin') {
-              loggedUser = session;
-            }
-          } catch (_) {
-            if (foundLocalAdmin) {
-              loggedUser = { name: foundLocalAdmin.name, username: foundLocalAdmin.username, role: 'ADMIN', localFallback: true };
-            } else if (u.toLowerCase() === 'admin' && p === (state.adminAuthPassword || DEFAULT_ADMIN_AUTH_PASS)) {
-              loggedUser = { name: 'Master Admin', username: 'admin', role: 'ADMIN', localFallback: true };
-            }
+          if (foundLocalAdmin) {
+            loggedUser = { name: foundLocalAdmin.name || 'Master Admin', username: foundLocalAdmin.username || 'admin', role: 'ADMIN', localAuth: true };
+          } else if ((uNorm === 'admin' || uNorm === 'master admin') && p === (state.adminAuthPassword || DEFAULT_ADMIN_AUTH_PASS)) {
+            loggedUser = { name: 'Master Admin', username: 'admin', role: 'ADMIN', localAuth: true };
+          }
+          if (!loggedUser && CLOUD_API_URL) {
+            try {
+              const session = await cloudLogin(p);
+              if (uNorm === 'admin' || uNorm === 'master admin') {
+                loggedUser = session;
+                state.adminAuthPassword = p;
+                saveLocal();
+              }
+            } catch (_) {}
           }
           if (!loggedUser) {
-            errText.textContent = 'తప్పు Admin Username లేదా Password.';
+            errText.textContent = 'తప్పు Admin Username లేదా Password. (Default: admin / admin123)';
             err.style.display = 'block';
             return;
           }
@@ -826,8 +830,27 @@
       state.adminAuthPassword = val;
       const adminIdx = state.users.findIndex(x => String(x.username || '').toLowerCase() === 'admin');
       if (adminIdx >= 0) state.users[adminIdx].password = val;
+      else state.users.unshift({ name: 'Master Admin', username: 'admin', password: val, role: 'ADMIN', active: true });
       saveLocal();
       renderUsersTable();
+    }
+
+    function resetAdminDefaultLogin() {
+      state.adminAuthPassword = DEFAULT_ADMIN_AUTH_PASS;
+      const adminIdx = state.users.findIndex(x => String(x.username || '').toLowerCase() === 'admin');
+      if (adminIdx >= 0) {
+        state.users[adminIdx].password = DEFAULT_ADMIN_AUTH_PASS;
+        state.users[adminIdx].active = true;
+      } else {
+        state.users.unshift({ name: 'Master Admin', username: 'admin', password: DEFAULT_ADMIN_AUTH_PASS, role: 'ADMIN', active: true });
+      }
+      saveLocal();
+      document.getElementById('loginRole').value = 'ADMIN';
+      onLoginRoleChange();
+      document.getElementById('loginUser').value = 'admin';
+      document.getElementById('loginPass').value = DEFAULT_ADMIN_AUTH_PASS;
+      document.getElementById('loginErr').style.display = 'none';
+      showToast('Admin default login reset: admin / admin123');
     }
 
     function logout(expired = false) {
@@ -1465,8 +1488,7 @@
         curLen += b.length;
       }
 
-      pushStr('%PDF-1.4
-');
+      pushStr('%PDF-1.4\n');
       offsets.push(curLen);
       pushStr('1 0 obj
 << /Type /Catalog /Pages 2 0 R >>

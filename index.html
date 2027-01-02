@@ -24,6 +24,8 @@
       margin: 0;
       padding: 0;
       width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
       min-height: 100vh;
       font-family: "Segoe UI", Tahoma, Arial, sans-serif;
       background: #f3f6f9 !important;
@@ -49,7 +51,12 @@
       justify-content: space-between;
       gap: 12px;
       border-bottom: 3px solid #ff9933;
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
     }
+    .header-actions { max-width: 100%; }
+    main, section, .card, .table-wrap { max-width: 100%; }
     .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .logo-box {
       width: 48px; height: 48px; border-radius: 6px; flex: 0 0 48px;
@@ -536,7 +543,7 @@
 
   <script>
     const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbxG2ERUnU9tErtortKO2T6fh9PMk57R-bQ23osqHxQGbu1s9ZQdSBa4Sw4E17kKhHIdzw/exec';
-    const STORAGE_KEY = 'NANDA_PORTAL_STATE_V17';
+    const STORAGE_KEY = 'NANDA_PORTAL_STATE_V18';
     const SESSION_KEY = 'NANDA_PORTAL_SESSION_V12';
 
     const defaultMaster = { accounts: [], parties: [], materials: [], billings: [], locations: [] };
@@ -1738,7 +1745,7 @@ stream
     function downloadBackupJSON() {
       const payload = JSON.stringify({
         app: 'NANDA_NUTRITIONS_PORTAL',
-        version: 'V17',
+        version: 'V18',
         exportedAt: new Date().toISOString(),
         state: state
       }, null, 2);
@@ -1933,84 +1940,112 @@ stream
       const tD = document.getElementById('fltToDate').value;
       const d = (fD || tD) ? `${fD || 'Start'} to ${tD || 'Today'}` : 'All Dates';
       const tot = computeReportTotals(reportRows);
-      const W = 842, H = 595, M = 24;
-      const perPage = 14;
-      const totalPages = Math.max(1, Math.ceil(reportRows.length / perPage));
-      const pages = [];
 
-      for (let pg = 0; pg < totalPages; pg++) {
-        const slice = reportRows.slice(pg * perPage, (pg + 1) * perPage);
-        const cmds = [];
-        const rect = (x, y, w, h, fillRgb, strokeRgb, lw = 0.6) => {
-          if (fillRgb) cmds.push(`${fillRgb[0]} ${fillRgb[1]} ${fillRgb[2]} rg ${x} ${y} ${w} ${h} re f`);
-          if (strokeRgb) cmds.push(`${strokeRgb[0]} ${strokeRgb[1]} ${strokeRgb[2]} RG ${lw} w ${x} ${y} ${w} ${h} re S`);
-        };
-        const text = (font, size, x, y, str, rgb, align = 'left') => {
-          const esc = pdfEscape(str);
-          cmds.push('BT');
-          cmds.push(`/${font} ${size} Tf`);
-          cmds.push(`${rgb[0]} ${rgb[1]} ${rgb[2]} rg`);
-          if (align === 'right') {
-            const approxW = esc.length * size * 0.48;
-            cmds.push(`1 0 0 1 ${(x - approxW).toFixed(2)} ${y.toFixed(2)} Tm`);
-          } else {
-            cmds.push(`1 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)} Tm`);
-          }
-          cmds.push(`(${esc}) Tj`);
-          cmds.push('ET');
-        };
+      // Single-page A4 Landscape fit (scales row height & font automatically if many rows)
+      const W = 842, H = 595, M = 18;
+      const tableW = W - M * 2; // 806pt
+      const totalRows = reportRows.length;
 
-        const hdrY = H - M - 56;
-        rect(M, hdrY, W - M * 2, 56, [0.04, 0.24, 0.36], null);
-        rect(M, hdrY, W - M * 2, 4, [1, 0.6, 0.2], null);
-        let tx = M + 10;
-        if (logoInfo) {
-          rect(M + 8, hdrY + 9, 38, 38, [1, 1, 1], null);
-          cmds.push(`q 36 0 0 36 ${(M + 9).toFixed(1)} ${(hdrY + 10).toFixed(1)} cm /Logo Do Q`);
-          tx = M + 54;
+      const hdrH = totalRows > 32 ? 42 : 50;
+      const hdrY = H - M - hdrH;
+      const thH = 20;
+      const thY = hdrY - 8 - thH;
+      const footH = 22;
+      const availH = thY - M - footH - 4;
+      const rowH = Math.max(10.5, Math.min(20, availH / Math.max(1, totalRows)));
+      const fontSize = rowH >= 16 ? 7.2 : (rowH >= 13 ? 6.2 : 5.2);
+      const headFontSize = rowH >= 14 ? 7.3 : 6.4;
+
+      const cmds = [];
+      const rect = (x, y, w, h, fillRgb, strokeRgb, lw = 0.5) => {
+        if (fillRgb) cmds.push(`${fillRgb[0]} ${fillRgb[1]} ${fillRgb[2]} rg ${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f`);
+        if (strokeRgb) cmds.push(`${strokeRgb[0]} ${strokeRgb[1]} ${strokeRgb[2]} RG ${lw} w ${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re S`);
+      };
+      const text = (font, size, x, y, str, rgb, align = 'left') => {
+        const esc = pdfEscape(str);
+        cmds.push('BT');
+        cmds.push(`/${font} ${size} Tf`);
+        cmds.push(`${rgb[0]} ${rgb[1]} ${rgb[2]} rg`);
+        if (align === 'right') {
+          const approxW = esc.length * size * 0.46;
+          cmds.push(`1 0 0 1 ${(x - approxW).toFixed(2)} ${y.toFixed(2)} Tm`);
+        } else {
+          cmds.push(`1 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)} Tm`);
         }
-        text('F2', 14, tx, hdrY + 34, 'NANDA NUTRITIONS — RECORDS REPORT', [1, 1, 1]);
-        text('F1', 8.5, tx, hdrY + 16, `Type: ${t} | Branch: ${a} | Date: ${d}`, [0.84, 0.89, 0.94]);
-        text('F2', 9, W - M - 10, hdrY + 26, `Page ${pg + 1}/${totalPages} | Rows: ${reportRows.length}`, [1, 0.6, 0.2], 'right');
+        cmds.push(`(${esc}) Tj`);
+        cmds.push('ET');
+      };
 
-        const cols = [M, M + 52, M + 114, M + 154, M + 212, M + 318, M + 424, M + 490, M + 532, M + 618, M + 706, M + 762, W - M];
-        const headers = ['Doc', 'Invoice', 'Type', 'Date', 'Branch', 'Party', 'Material', 'Billing', 'Bags', 'Kgs/Tons', 'Amount', 'By'];
-        const thY = hdrY - 30;
-        rect(M, thY, W - M * 2, 22, [0.88, 0.91, 0.94], [0.6, 0.68, 0.76], 0.6);
-        headers.forEach((h, i) => text('F2', 8, cols[i] + 3, thY + 7, h, [0.04, 0.24, 0.36]));
-
-        let ry = thY - 22;
-        slice.forEach((r) => {
-          rect(M, ry, W - M * 2, 22, [1, 1, 1], [0.78, 0.83, 0.88], 0.5);
-          const vals = [
-            String(r.docNo || '').slice(0, 8),
-            String(r.invoiceNo || '-').slice(0, 10),
-            String(r.type || '').slice(0, 6),
-            String(r.date || '').slice(0, 10),
-            String(r.account || '-').slice(0, 10),
-            String(r.partyName || '-').slice(0, 18),
-            String(r.material || '-').slice(0, 18),
-            String(r.billing || '-').slice(0, 11),
-            String(r.bags ?? 0),
-            String(r.weightSummary || '-').slice(0, 14),
-            'Rs.' + formatINR(r.amount).slice(0, 10),
-            String(r.operatorName || '-').slice(0, 10)
-          ];
-          vals.forEach((v, i) => text('F1', 7.5, cols[i] + 3, ry + 7, v, [0.08, 0.12, 0.16]));
-          ry -= 22;
-        });
-
-        if (pg === totalPages - 1) {
-          rect(M, ry, W - M * 2, 24, [0.93, 0.95, 0.97], [0.04, 0.24, 0.36], 0.8);
-          text('F2', 8.5, cols[5] + 3, ry + 8, 'GRAND TOTAL', [0.04, 0.24, 0.36]);
-          text('F2', 8.5, cols[8] + 3, ry + 8, String(tot.bags), [0.04, 0.24, 0.36]);
-          text('F2', 8, cols[9] + 3, ry + 8, `${tot.kg.toFixed(0)}kg/${tot.tons.toFixed(2)}T`, [0.04, 0.24, 0.36]);
-          text('F2', 8.5, cols[10] + 3, ry + 8, 'Rs.' + formatINR(tot.amount), [0.04, 0.24, 0.36]);
-        }
-        pages.push(cmds.join('\n'));
+      // Top Header Banner
+      rect(M, hdrY, tableW, hdrH, [0.04, 0.24, 0.36], null);
+      rect(M, hdrY, tableW, 3.5, [1, 0.6, 0.2], null);
+      let tx = M + 10;
+      if (logoInfo) {
+        const lSize = hdrH - 12;
+        rect(M + 8, hdrY + 6, lSize, lSize, [1, 1, 1], null);
+        cmds.push(`q ${(lSize - 2).toFixed(1)} 0 0 ${(lSize - 2).toFixed(1)} ${(M + 9).toFixed(1)} ${(hdrY + 7).toFixed(1)} cm /Logo Do Q`);
+        tx = M + lSize + 14;
       }
+      text('F2', 13, tx, hdrY + hdrH - 19, 'NANDA NUTRITIONS — RECORDS REPORT (SINGLE PAGE)', [1, 1, 1]);
+      text('F1', 8, tx, hdrY + 10, `Type: ${t} | Branch: ${a} | Date: ${d}`, [0.84, 0.89, 0.94]);
+      text('F2', 8.5, M + tableW - 10, hdrY + hdrH / 2 - 3, `Page 1/1 | Total Rows: ${totalRows}`, [1, 0.6, 0.2], 'right');
 
-      const blob = assembleVectorPdfBlob(pages, logoInfo, true);
+      // All 12 columns widths summing to 806pt
+      const colWidths = [52, 68, 44, 62, 68, 122, 120, 68, 38, 76, 66, 26];
+      const colX = [];
+      let curX = M;
+      for (let i = 0; i < colWidths.length; i++) {
+        colX.push(curX);
+        curX += colWidths[i];
+      }
+      const headers = ['Doc No', 'Invoice', 'Type', 'Date', 'Branch', 'Party', 'Material', 'Billing', 'Bags', 'Kgs/Tons', 'Amount', 'By'];
+
+      rect(M, thY, tableW, thH, [0.88, 0.91, 0.94], [0.55, 0.64, 0.72], 0.6);
+      headers.forEach((h, i) => {
+        const align = (i === 8 || i === 10) ? 'right' : 'left';
+        const px = align === 'right' ? (colX[i] + colWidths[i] - 3) : (colX[i] + 3);
+        text('F2', headFontSize, px, thY + thH / 2 - headFontSize * 0.35, h, [0.04, 0.24, 0.36], align);
+      });
+
+      const fitChars = (w, fs) => Math.max(3, Math.floor((w - 5) / (fs * 0.50)));
+
+      let ry = thY;
+      reportRows.forEach((r, idx) => {
+        ry -= rowH;
+        const bg = (idx % 2 === 1) ? [0.97, 0.98, 0.99] : [1, 1, 1];
+        rect(M, ry, tableW, rowH, bg, [0.78, 0.83, 0.88], 0.4);
+        const rawVals = [
+          String(r.docNo || '-'),
+          String(r.invoiceNo || '-'),
+          String(r.type || '-'),
+          String(r.date || '-'),
+          String(r.account || '-'),
+          String(r.partyName || '-'),
+          String(r.material || '-'),
+          String(r.billing || '-'),
+          String(r.bags ?? 0),
+          String(r.weightSummary || '-'),
+          'Rs.' + formatINR(r.amount),
+          String(r.operatorName || '-')
+        ];
+        rawVals.forEach((v, i) => {
+          const maxC = fitChars(colWidths[i], fontSize);
+          const clipped = v.length > maxC ? v.slice(0, Math.max(1, maxC - 1)) + '.' : v;
+          const align = (i === 8 || i === 10) ? 'right' : 'left';
+          const px = align === 'right' ? (colX[i] + colWidths[i] - 3) : (colX[i] + 3);
+          text('F1', fontSize, px, ry + rowH / 2 - fontSize * 0.35, clipped, [0.08, 0.12, 0.16], align);
+        });
+      });
+
+      const footY = Math.max(M, ry - footH);
+      rect(M, footY, tableW, footH, [0.92, 0.95, 0.98], [0.04, 0.24, 0.36], 0.7);
+      text('F2', 7.5, colX[5] + 3, footY + 7, 'GRAND TOTAL', [0.04, 0.24, 0.36]);
+      text('F2', 7.5, colX[8] + colWidths[8] - 3, footY + 7, String(tot.bags), [0.04, 0.24, 0.36], 'right');
+      text('F2', 7.0, colX[9] + 3, footY + 7, `${tot.kg.toFixed(0)}kg / ${tot.tons.toFixed(2)}T`, [0.04, 0.24, 0.36]);
+      text('F2', 7.5, colX[10] + colWidths[10] - 3, footY + 7, 'Rs.' + formatINR(tot.amount), [0.04, 0.24, 0.36], 'right');
+
+      const blob = assembleVectorPdfBlob([cmds.join('
+')], logoInfo, true);
       const fname = `nanda_report_${new Date().toISOString().slice(0, 10)}.pdf`;
       const url = URL.createObjectURL(blob);
       const aEl = document.createElement('a');
@@ -2020,7 +2055,7 @@ stream
       aEl.click();
       document.body.removeChild(aEl);
       setTimeout(() => URL.revokeObjectURL(url), 2000);
-      showToast(`Downloaded ${fname}`);
+      showToast(`Downloaded ${fname} (Single Page)`);
     }
 
     document.addEventListener('click', (e) => {

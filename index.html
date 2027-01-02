@@ -536,7 +536,7 @@
 
   <script>
     const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbxG2ERUnU9tErtortKO2T6fh9PMk57R-bQ23osqHxQGbu1s9ZQdSBa4Sw4E17kKhHIdzw/exec';
-    const STORAGE_KEY = 'NANDA_PORTAL_STATE_V16';
+    const STORAGE_KEY = 'NANDA_PORTAL_STATE_V17';
     const SESSION_KEY = 'NANDA_PORTAL_SESSION_V12';
 
     const defaultMaster = { accounts: [], parties: [], materials: [], billings: [], locations: [] };
@@ -1738,7 +1738,7 @@ stream
     function downloadBackupJSON() {
       const payload = JSON.stringify({
         app: 'NANDA_NUTRITIONS_PORTAL',
-        version: 'V16',
+        version: 'V17',
         exportedAt: new Date().toISOString(),
         state: state
       }, null, 2);
@@ -1808,11 +1808,11 @@ stream
 
     function renderReportsTable() {
       renderMaterialSummary();
-      const head = '<thead><tr><th>Doc No</th><th>Type</th><th>Date</th><th>Branch</th><th>Party</th><th>Material</th><th>Billing</th><th>Bags</th><th>Kgs/Tons</th><th>Amount ₹</th><th>Entry By</th><th>Slip</th></tr></thead>';
-      const body = reportRows.map(r => `<tr><td>${escapeHtml(r.docNo)}</td><td>${escapeHtml(r.type)}</td><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.account || '-')}</td><td>${escapeHtml(r.partyName)}</td><td>${escapeHtml(r.material)}</td><td>${escapeHtml(r.billing || '-')}</td><td>${r.bags}</td><td>${escapeHtml(r.weightSummary)}</td><td>₹${formatINR(r.amount)}</td><td>${escapeHtml(r.operatorName || '-')}</td><td><button type="button" class="secondary sm" data-slip-key="${escapeHtml(getEntryKey(r))}">Slip</button></td></tr>`).join('');
+      const head = '<thead><tr><th>Doc No</th><th>Invoice No</th><th>Type</th><th>Date</th><th>Branch</th><th>Party</th><th>Material</th><th>Billing</th><th>Bags</th><th>Kgs/Tons</th><th>Amount ₹</th><th>Entry By</th><th>Slip</th></tr></thead>';
+      const body = reportRows.map(r => `<tr><td>${escapeHtml(r.docNo)}</td><td>${escapeHtml(r.invoiceNo || '-')}</td><td>${escapeHtml(r.type)}</td><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.account || '-')}</td><td>${escapeHtml(r.partyName)}</td><td>${escapeHtml(r.material)}</td><td>${escapeHtml(r.billing || '-')}</td><td>${r.bags}</td><td>${escapeHtml(r.weightSummary)}</td><td>₹${formatINR(r.amount)}</td><td>${escapeHtml(r.operatorName || '-')}</td><td><button type="button" class="secondary sm" data-slip-key="${escapeHtml(getEntryKey(r))}">Slip</button></td></tr>`).join('');
       const tot = computeReportTotals(reportRows);
-      const foot = reportRows.length ? `<tfoot><tr style="background:#eef3f7;font-weight:700;color:#0b3c5d;"><td colspan="7" style="text-align:right;">GRAND TOTAL</td><td>${tot.bags}</td><td>${tot.kg.toFixed(1)} kg / ${tot.tons.toFixed(3)} T</td><td>₹${formatINR(tot.amount)}</td><td colspan="2"></td></tr></tfoot>` : '';
-      document.getElementById('reportsTable').innerHTML = head + `<tbody>${body || '<tr><td colspan="12">Get Data బటన్ నొక్కండి లేదా రికార్డులు లేవు</td></tr>'}</tbody>` + foot;
+      const foot = reportRows.length ? `<tfoot><tr style="background:#eef3f7;font-weight:700;color:#0b3c5d;"><td colspan="8" style="text-align:right;">GRAND TOTAL</td><td>${tot.bags}</td><td>${tot.kg.toFixed(1)} kg / ${tot.tons.toFixed(3)} T</td><td>₹${formatINR(tot.amount)}</td><td colspan="2"></td></tr></tfoot>` : '';
+      document.getElementById('reportsTable').innerHTML = head + `<tbody>${body || '<tr><td colspan="13">Get Data బటన్ నొక్కండి లేదా రికార్డులు లేవు</td></tr>'}</tbody>` + foot;
     }
 
     function clearFilters() {
@@ -1973,8 +1973,8 @@ stream
         text('F1', 8.5, tx, hdrY + 16, `Type: ${t} | Branch: ${a} | Date: ${d}`, [0.84, 0.89, 0.94]);
         text('F2', 9, W - M - 10, hdrY + 26, `Page ${pg + 1}/${totalPages} | Rows: ${reportRows.length}`, [1, 0.6, 0.2], 'right');
 
-        const cols = [M, M + 54, M + 96, M + 158, M + 225, M + 345, M + 465, M + 535, M + 575, M + 665, M + 735, W - M];
-        const headers = ['Doc', 'Type', 'Date', 'Branch', 'Party', 'Material', 'Billing', 'Bags', 'Kgs/Tons', 'Amount', 'By'];
+        const cols = [M, M + 52, M + 114, M + 154, M + 212, M + 318, M + 424, M + 490, M + 532, M + 618, M + 706, M + 762, W - M];
+        const headers = ['Doc', 'Invoice', 'Type', 'Date', 'Branch', 'Party', 'Material', 'Billing', 'Bags', 'Kgs/Tons', 'Amount', 'By'];
         const thY = hdrY - 30;
         rect(M, thY, W - M * 2, 22, [0.88, 0.91, 0.94], [0.6, 0.68, 0.76], 0.6);
         headers.forEach((h, i) => text('F2', 8, cols[i] + 3, thY + 7, h, [0.04, 0.24, 0.36]));
@@ -1983,17 +1983,18 @@ stream
         slice.forEach((r) => {
           rect(M, ry, W - M * 2, 22, [1, 1, 1], [0.78, 0.83, 0.88], 0.5);
           const vals = [
-            String(r.docNo || '').slice(0, 9),
-            String(r.type || '').slice(0, 7),
+            String(r.docNo || '').slice(0, 8),
+            String(r.invoiceNo || '-').slice(0, 10),
+            String(r.type || '').slice(0, 6),
             String(r.date || '').slice(0, 10),
-            String(r.account || '-').slice(0, 12),
-            String(r.partyName || '-').slice(0, 22),
-            String(r.material || '-').slice(0, 22),
-            String(r.billing || '-').slice(0, 13),
+            String(r.account || '-').slice(0, 10),
+            String(r.partyName || '-').slice(0, 18),
+            String(r.material || '-').slice(0, 18),
+            String(r.billing || '-').slice(0, 11),
             String(r.bags ?? 0),
-            String(r.weightSummary || '-').slice(0, 16),
-            'Rs.' + formatINR(r.amount).slice(0, 11),
-            String(r.operatorName || '-').slice(0, 11)
+            String(r.weightSummary || '-').slice(0, 14),
+            'Rs.' + formatINR(r.amount).slice(0, 10),
+            String(r.operatorName || '-').slice(0, 10)
           ];
           vals.forEach((v, i) => text('F1', 7.5, cols[i] + 3, ry + 7, v, [0.08, 0.12, 0.16]));
           ry -= 22;
@@ -2001,10 +2002,10 @@ stream
 
         if (pg === totalPages - 1) {
           rect(M, ry, W - M * 2, 24, [0.93, 0.95, 0.97], [0.04, 0.24, 0.36], 0.8);
-          text('F2', 8.5, cols[4] + 3, ry + 8, 'GRAND TOTAL', [0.04, 0.24, 0.36]);
-          text('F2', 8.5, cols[7] + 3, ry + 8, String(tot.bags), [0.04, 0.24, 0.36]);
-          text('F2', 8, cols[8] + 3, ry + 8, `${tot.kg.toFixed(0)}kg/${tot.tons.toFixed(2)}T`, [0.04, 0.24, 0.36]);
-          text('F2', 8.5, cols[9] + 3, ry + 8, 'Rs.' + formatINR(tot.amount), [0.04, 0.24, 0.36]);
+          text('F2', 8.5, cols[5] + 3, ry + 8, 'GRAND TOTAL', [0.04, 0.24, 0.36]);
+          text('F2', 8.5, cols[8] + 3, ry + 8, String(tot.bags), [0.04, 0.24, 0.36]);
+          text('F2', 8, cols[9] + 3, ry + 8, `${tot.kg.toFixed(0)}kg/${tot.tons.toFixed(2)}T`, [0.04, 0.24, 0.36]);
+          text('F2', 8.5, cols[10] + 3, ry + 8, 'Rs.' + formatINR(tot.amount), [0.04, 0.24, 0.36]);
         }
         pages.push(cmds.join('\n'));
       }
